@@ -37,9 +37,16 @@ routing**, on an i5-10400 (6C/12T, dual-channel DDR4, measured 42GB/s, 12MB L3, 
 ## 1. System under test and the boundary of the claim
 
 - Model: SmolLM shapes (`D=576, N=1536`), the 8 experts of layer 8's MLP used as 8-of-2, **real weights, real shapes**.
+  🚨**The two calibers must not be cross-cited**: **real-source** = SmolLM-135M's real weights and real shapes (the archive
+  header literal `[真源]`, w1/w3/w2 together **2.53MB**/expert); **demo-shape** = `D=1024/expert=2048` + `torch.randn` toy
+  weights (gemm one matrix 2MB, SwiGLU three matrices 6MB/expert). **13** archives in `results/` ran on the demo-shape
+  caliber (live criterion `grep -l D=1024 results/*.txt`, recomputed this round) ⇒ the sentence above **does not cover them**:
+  `ebf87c3b`, `3840ec53`, `ee301770` cited in §3.1/§3.2 of this paper and `5bb8a840` cited in §1 are all among them;
+  per-archive inventory: `OPTLOG.md` §5.2z10.
 - **Referee** = a same-architecture 8-of-2 **fp32 dense MoE**, not the original model ⇒ quality is reported as **relative quantities
   only**, and only next to the reference row: "replacing a dense FFN with an MoE at all" already costs
-  **668x / 871x / 1585x** (three bs settings, `fba72657`, `13f8740c`) — inside that reference frame, KL differences between engine
+  **356x / 668x / 871x / 1585x** (four bs settings, `fba72657`, `13f8740c`; the `bs=1` setting = reference row `KL=1.754e+00` ÷
+  that setting's cheapest cell `4.928e-03`, 🚨 `top1=0.00%` on that reference row is a single draw ⇒ only the KL magnitude reads) — inside that reference frame, KL differences between engine
   cells can only be read as "between gc values / between dtypes".
 - Memory is always reported as **peak / steady state** in two columns (high-water and steady state differ by ~200MB, `5bb8a840`).
 - All constants are machine-specific (42GB/s, 250GB/s, 12MB L3, 6C/12T, a desktop steals cores).
@@ -86,7 +93,10 @@ same thing (the `dtrate` probe).
 
 ### 3.3 Dense tax and decode
 
-A zero-traffic expert still pays **35.8us (fp32) / 20.6us (bf16)** per frame (`a1dabef9` conclusion ④); traffic-sparse batching
+A zero-traffic expert still pays **35.8us (fp32) / 20.6us (bf16)** per frame — 🚨those two numbers are a **derived quantity** of
+`64436f8a`, not a native reading in the archive: the same `cat` implementation's `gc=3→8` per-frame difference ÷ 5 experts =
+fp32 `(0.433 − 0.254)/5 = 0.0358ms`, bf16 `(0.318 − 0.215)/5 = 0.0206ms` (endpoints = rows 46 / 48 / 58 / 60 of the block-A
+placed-right table; arithmetic and row inventory in `OPTLOG.md` §5.2z10); traffic-sparse batching
 compresses it to **3.6 / 1.8us** (÷9.9 / ÷11.4), so the best `bs=1` cell is **0.184ms** < the same build on pure CPU **0.279ms**
 = **−34.1%** ⇒ the intuition "under decode you must fall back to pure CPU" is void (`64436f8a`).
 🚨 Batching lands only at `bs=1`: at `bs=128` the traffic path loses **+238.3%** (`25746271`).
@@ -111,8 +121,10 @@ compresses it to **3.6 / 1.8us** (÷9.9 / ÷11.4), so the best `bs=1` cell is **
 
 ⇒ "who is hotter" is a proxy; "who makes int8 pay more KL" is the bill. And that ledger is 8 floats on this machine.
 
-> 🚨**The header-load caliber of `2e7f1cb2`** (the only archive in this repository committed despite a header of
-> `loadavg 0.82/2.63/2.68` above the `<0.8` threshold): ① everything the text takes from it is **ranks and ratios**
+> 🚨**The header-load caliber of `2e7f1cb2`** (a header of `loadavg 0.82/2.63/2.68` above the `<0.8` threshold — it is **one of 7**
+> archives committed anyway, and the earlier claim "the only archive in this repository" is false; the other 6 = `8fb8f1c3` **2.13**,
+> `85281ac9` **0.86**, `6a34d45c` **0.81**, `6a37a7e1` **1.22**, `bb210c99` **1.44**, `556d5e9b` **2.54**; criterion = read the
+> first `loadavg` number of every header against `0.8`, full list and live recomputation in `OPTLOG.md` §5.2z10): ① everything the text takes from it is **ranks and ratios**
 > (Spearman +1.00 in all three segments, cross-segment 0.92~1.11, additivity 0.902/1.070/0.920, `kappa_e` cross-segment +0.16) —
 > **not one absolute µs**; ② `u_e` itself is a **KL = deterministic quantity**: recomputing on the same input is bitwise identical, and
 > core contention changes the **elapsed time**, not the **reading**; ③ line 5 of the archive carries a downgrade notice **printed by the
@@ -238,7 +250,8 @@ is not this paper's question**. Registered as *will not do*.
   One zero-cost pre-scan only (reads gate histograms, builds no arm, times nothing ⇒ not part of the record, earns no realisation),
   on which **no work order was issued** ⇒ this paper gives **no sign, positive or negative**, on what dynamic placement is worth on
   real text; the committed upper-bound anchor belongs to **synthetic drift** only and its round failed the pre-check (corroboration only).
-- **Scale and parallelism**: every measurement is single-node single-GPU with `E=8`/top-2 and a 135M shape; no multi-GPU, no NCCL, no
+- **Scale and parallelism**: every measurement is single-node single-GPU with `E=8`/top-2 and a 135M shape (🚨the two calibers of §1:
+  real-source / demo-shape); no multi-GPU, no NCCL, no
   expert-parallel all-to-all, no 64+ experts, no downstream tasks ⇒ this is **single-node heterogeneity metrology and a placement
   criterion**; for larger scale **not one of these numbers applies**. Nor do we compare numbers with any published MoE inference
   system (not run ⇒ not in a table).

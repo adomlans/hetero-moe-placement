@@ -11,6 +11,8 @@ Model = SmolLM-135M **real weights**, `D=576, N=1536`, the 8 experts of one MLP 
 (real routing is naturally skewed **433x** hottest:coldest). Machine = i5-10400 (6C/12T, DDR4 **measured 42GB/s**,
 12MB L3, no AVX-VNNI) + RTX3060 (skinny-GEMM **measured 250GB/s**).
 
+> 🚨**Two calibers must not be cross-cited**: the sentence above is the **real-source** caliber. **13** verdict tables ran on the **demo-shape** caliber (`D=1024/expert=2048` + `torch.randn` toy weights; live criterion `grep -l D=1024 results/*.txt`) ⇒ when quoting those 13, "real weights, real shapes" must not be written; per-archive list: `writeups/README_en.md` §4 and `OPTLOG.md` §5.2z10.
+
 > 🚨 **This repository contains no "adaptive / dynamic placement works" claim.** Every citable gain comes from **one-shot placement at start-up**.
 > 🚨 We **do not compare numbers with any published MoE inference system** (not run ⇒ not in a table). KTransformers-class systems are read as **motivation** only.
 > 🚨 All constants are **machine-specific** (42GB/s, 250GB/s, 12MB L3, 6C/12T, a desktop steals cores). **What transfers is the method and the conclusion, not the numbers.**
@@ -140,8 +142,17 @@ written here has gone stale inside one round. **What is not translated and will 
 together, and a log rather than a claim — and **`ATTRIBUTION.md`**, whose content is upstream licence text, the scope statements this front page
 already makes in English, and the self-check commands — nothing in it is a measurement.
 
-While translating, **no sentence of the Chinese originals was changed**: the only edit made to any Chinese original is an inserted
-pointer line near the top of the file — machine-checked in each round as `git diff` **added 2 / deleted 0**. The Chinese front
+While translating, **no sentence of a Chinese original was rewritten**: the edit made to the original being translated is an inserted
+pointer line near the top of the file, and that property is stated **as a criterion per knife** rather than as a fixed pair of numbers —
+for the knife you are checking, `git show --numstat --format="" <knife> -- <the Chinese original>` must report **`deleted == 0`**,
+i.e. insertion only. 🚨 **Registered as the fourth public false statement (`OPTLOG §5.2z10`)**: the wording used here used to *be* a
+fixed pair, **added 2 / deleted 0**, and git refutes that pair. Recomputed 2026-11-29 (by the repository owner), the translation knives
+do show `2 added / 0 deleted` on the original each of them translates — with one exception, `writeups/paper_short.md` is `1/0` —
+but **the Chinese front page `README.md` is itself a Chinese original**, and across that same run of knives it reads `676df42` 9/0 ·
+`60612bf` 1/0 · **`2645dde` 2/1** · `4d26a05` 1/0 · `e4739f9` 2/1 · `1abc7d7` 3/2 · `ca3bd1a` 4/0 · `1e7682f` 2/0, so **3 of the 8
+have `deleted != 0`**; and the knife that wrote the sentence quoted just above, `2645dde`, is itself `2/1` ⇒ **it was false at the
+moment it was committed**, which is a different and worse failure than merely going stale. The fixed numbers are therefore gone and
+only the criterion remains. The Chinese front
 page's index was appended to, and **stale pointers were corrected rather than left standing, three of them**: in an early round a
 row that described the English blog1 as the translation of "the row above" (the Chinese original actually sits three rows lower);
 then the header line of `README.md`, which named only two files as the English material after the set had already grown; and in

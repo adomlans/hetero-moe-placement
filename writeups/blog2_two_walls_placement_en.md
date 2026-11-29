@@ -171,6 +171,7 @@ bs=128, going from 256 slots → 1 slot multiplies the slots by **256x** while K
 slot count as well.**
 But **the rule cannot eat KL itself** (§blog1 red line ①: in the gc=0→1 cell L2 and KL point in opposite directions) —
 **what it can eat is the hit distribution (slot count × hit%)**, and KL serves only as acceptance evidence.
+
 > 🚨**Retroactive correction (P1-②c, measured; see §8)**: this sentence is【right in direction, wrong in dimension】—
 > the hit distribution is only a **proxy**, not the ledger. In the artificial-drift segment the within-segment Spearman
 > between "covered traffic %" and measured KL collapses to **+0.60**, while "the sum of the CPU-leg experts' unit prices"
