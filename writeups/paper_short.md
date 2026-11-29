@@ -242,7 +242,7 @@ r4 在"该起效的地方全部起效"：双峰 **11/21 → 0/21**、位次项 `
 ## 8. 复现
 
 ```bash
-cd labml_nn/transformers/glu_variants
+cd <本仓库根目录>
 PY=/home/adom…nts   # 🚨 必须这一个解释器（base 的 3.14 profiler 是坏的）
 ROUNDS=3 ./run_all.sh swapcost      # 价签三刀的装置
 ROUNDS=25 ./run_all.sh dynpair      # 尺子标定（空对照 + 正反序）

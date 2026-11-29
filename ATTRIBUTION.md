@@ -7,8 +7,12 @@ Copyright (c) 2020 Varuna Jayasiri，全文见 `LICENSE`）。本仓库是把其
 `labml_nn/transformers/glu_variants/` 子树抽出来独立成仓，**子树内部的相对位置保持不变**（`writeups/`、`results/` 与各
 `bench_*.py` 之间的相对关系一个都没动）。🚨**但整个子树被提到了仓库根**，所以「每一条复现命令都能逐字照跑」这句在发布副本里
 **当时就是假的**（本轮登记 = `OPTLOG §5.2z10` ⑧）：4 处复现块写的是 `cd labml_nn/transformers/glu_variants`，而该目录在本仓库
-**不存在** ⇒ 正确的照跑规则 = **在仓库根目录跑、把那一行 `cd` 删掉**，其余（`./run_all.sh …`、`writeups/make_ledger.py`、
+**不存在** ⇒ 正确的照跑规则 = **在仓库根目录跑**，其余（`./run_all.sh …`、`writeups/make_ledger.py`、
 `results/…` 这些相对路径）逐字照跑，不必重写。
+🚨**后续处理登记（第三十七刀）**：第三十六刀只**立了规则**（「把那一行 `cd` 删掉」）而**那 4 行仍原样留在发布副本里**
+⇒ 照抄复现块的人第一行就会撞到 `No such file or directory`，规则写在别处救不了他。本刀把 4 处**全部改掉**
+（中文件 → `cd <本仓库根目录>`、英文件 → `cd <repo root>`，与本仓库首屏 `README.md` / `README.en.md` 原有写法统一）
+⇒ 「删掉那一行」这条规则从此**只对第三十六刀及之前的副本**成立，本刀之后的副本里没有那一行可删。
 
 | 内容 | 归属 |
 |---|---|
@@ -37,14 +41,16 @@ PY=/home/adomlans/miniconda3/envs/dl_lab/bin/python; $PY writeups/make_ledger.py
 # ② 体积与文件数（工作树 4.0MB、`.git` 2.9MB，GitHub 无压力。🚨文件数**不在正文抄死** ⇒ 以 `git ls-files | wc -l` 现场输出为准）
 du -sh --exclude=.git . ; git ls-files | wc -l ; du -sh .git
 
-# ③ 口径扫描：这三条都应当是 0 命中 / 只有「否证」语境的命中
+# ③ 口径扫描：下面每一条都应当是 0 命中 / 只有「否证」语境的命中（机器版 = 第 ⑥ 条里的 tools/gv_claim_check.py）
 grep -rn "自适应放置有效\|动态放置有效" --include="*.md" . | grep -v "不含\|不是"
 grep -rn "3\.5x" --include="*.md" .            # 只允许出现在「实测是 1.0x」那句旁边
 
 # ④ 机器用户名路径 = **有意保留**，不是漏脱敏 ⇒ 别顺手批量替换；范围用现场判据现算，正文不抄死
 grep -rl --exclude-dir=.git "/home/adomlans" . | wc -l
 grep -rc --exclude-dir=.git "/home/adomlans" . | awk -F: '$2>0{s+=$2; f++} END{print "次数="s" 文件="f}'
-#   本轮现算 = 次数 112 / 文件 51（其中 results/ 里 98 次 = 归档头行与探针输出）。留着的理由：绝对路径是**复现凭据**的一部分
+#   🚨**读数以这两行自己的现场输出为准 ⇒ 正文不抄死**：抄死过 ⇒ 第三十六刀这里写的是「112 次 / 51 个文件」，本刀落刀前现算已是
+#   **114 / 51**（同一刀内改文档就会漂 ⇒ 见 `OPTLOG §5.2z11` ⑤）。其中大头在 `results/` = 归档头行与探针输出。
+#   留着的理由：绝对路径是**复现凭据**的一部分
 #   （归档头行、解释器路径、探针命令都按绝对路径印出来），换成 ~ 之后那些行就不再能逐字复算。
 #   🚨风险分级要说清：它泄露的是**机器用户名**，与邮箱不同级 —— 联系方式公开面一律不写（§5 差异表第 1 行），
 #   而这个用户名在 GitHub handle 里本来就是公开的。真要发别人复现的副本，这一层替换是**可选项**，不是本仓库的默认口径。
@@ -54,6 +60,16 @@ grep -rc --exclude-dir=.git "/home/adomlans" . | awk -F: '$2>0{s+=$2; f++} END{p
 read -rp "输入要扫的隐私字面串（邮箱/手机号，不留痕）> " P && git grep -I -l -F "$P" $(git rev-list main)   # 空输出 = 全历史 0 命中
 git log --pretty=%ce | wc -l  # 行数随提交增长 ⇒ **不抄死**，只留**不可变锚点**：第三十六刀落刀前 = 36、该刀自身计入后 = 37，此后每提交一次 +1（旧版这里写死「22 行」已作废 ⇒ 那种写法在第三次提交时就会变假话）
 git log --pretty=%ce          # 逐行看，只应是 GitHub noreply
+
+# ⑥ 六道闸门的一条命令版 —— 🚨**脚本本体在本仓库 `tools/` 里** ⇒ 本清单每个绿灯都可在库内被外人复算
+#    `tools/gv_md_check.py`（结构：表列数 / 缺分隔行 / 引用块缺空行）· `tools/gv_num_trace.py`（EN 件数值与 md5 逐字回查中文正本）
+#    `tools/gv_align_check.py`（中英对译件结构 1:1）· `tools/gv_claim_check.py`（红线 + 负结果 scope）
+#    `tools/run_gates.sh`（①结构 ②溯源 ③对齐 ④台账对账 ⑤口径 ⑥计数，聚合退出码；闸门不绿 ⇒ 脚本自己 exit 1）
+bash tools/run_gates.sh
+#    🚨**已知例外（有意为之，不是漏）**：第七道 = **隐私扫描** 那个脚本**不在库内** —— 它要从交互/环境读模式串，而模式串
+#    一旦写进任何被提交的文件 = 断言自伤（所以第 ⑤ 条给的是「现场 `read -rp` 现打、不留痕」那种写法）；
+#    历史改写件 `gv_redact_tree.py` 同理不入库。⇒ 对外可复算的是**六道**，第七道只能由复核者自己现打模式串跑第 ⑤ 条。
+#    （`tools/run_gates.sh` 的头部注释里也明写了同一条边界 ⇒ 不会有人以为六道里包含隐私扫描。）
 ```
 
 ## 4. 我在这个仓库里刻意留下的东西

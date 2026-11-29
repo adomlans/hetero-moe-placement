@@ -86,6 +86,7 @@
 | `dyn_placement.py`、`bench_dyn*.py`、`bench_drifttrack.py`、`combine_drifttrack.py` | 动态放置 + 漂移语料装置 + **跑前写死的 K 树组合器** | 负结果的装置 |
 | `check_redlines.py` | 红线（含「静态档零迁移」「放置无关性」「slot↔专家映射连查」等，抓到过 4 个真 bug） | 想知道闸门长什么样 |
 | `run_all.sh` | 唯一入口：打印机器状态 + 钉死解释器 + 短名→装置 | 复现 |
+| `tools/` | **闸门脚本本体**：结构 / 数字溯源 / 中英对齐 / 口径 四个校验器 + `run_gates.sh`（六道闸门一条命令版，聚合退出码）⇒ 🚨本仓库每个绿灯都能被外人**在库内**复算；**唯一例外 = 隐私扫描有意不入库**（理由在 `ATTRIBUTION.md` §3 第 ⑥ 条） | 想复核「绿灯」本身 |
 | `scan_drift.py`、`probe_b3_machine.sh` | 两个**零判决成本**探针（不建臂、不计时、不参与任何判决树 ⇒ 输出**不进记录**，只用于路线裁决） | 想看「跑之前怎么先算值不值得跑」 |
 
 ---
@@ -111,6 +112,7 @@ ROUNDS=3 ./run_all.sh swapcost       # 迁移价签三刀的装置
 ROUNDS=25 ./run_all.sh dynpair       # 尺子标定（空对照 + 正反序）
 (date; ROUNDS=48 NP=5 ./run_all.sh drifttrackN) 2>&1 | tee /tmp/p1i_drifttrack_r6.txt   # ≈32~40min
 /home/adomlans/miniconda3/envs/dl_lab/bin/python writeups/make_ledger.py   # 出图前先对账，对不上直接退出
+bash tools/run_gates.sh                        # 六道闸门一条命令版（结构/溯源/对齐/对账/口径/计数）⇒ 不绿它自己 exit 1
 ```
 
 依赖：`torch`（CUDA）、`pillow`（出图）、`safetensors` + 权重 `HuggingFaceTB/SmolLM-135M`（≈270MB，

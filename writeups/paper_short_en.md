@@ -286,7 +286,7 @@ same gates, `BS=512`, 20 cells green):
 ## 8. Reproduction
 
 ```bash
-cd labml_nn/transformers/glu_variants
+cd <repo root>
 PY=/home/adomlans/miniconda3/envs/dl_lab/bin/python   # 🚨 this interpreter, not base (its 3.14 profiler is broken)
 ROUNDS=3 ./run_all.sh swapcost      # the three-cuts rig
 ROUNDS=25 ./run_all.sh dynpair      # ruler calibration (empty control + both orders)

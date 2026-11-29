@@ -109,7 +109,12 @@ ROUNDS=3 ./run_all.sh red            # red lines: do the gates still bite
 ROUNDS=25 ./run_all.sh dynpair       # ruler calibration (empty control + both orders)
 (date; ROUNDS=48 NP=5 ./run_all.sh drifttrackN) 2>&1 | tee /tmp/p1i_drifttrack_r6.txt   # ≈32~40min
 /home/adomlans/miniconda3/envs/dl_lab/bin/python writeups/make_ledger.py   # reconciles before drawing; refuses if numbers disagree
+bash tools/run_gates.sh                        # the six gates in one command (structure / traceability / alignment / ledger / claim scope / counts); exits 1 if any is red
 ```
+
+The gate scripts themselves are in `tools/` (**the gates are part of the deliverable**) — that is what makes every green light in this
+repository re-computable by a stranger rather than only by its author. 🚨**One known exception**: the privacy scan is deliberately
+**not** in the repository, because its pattern-reading logic would have to ship the pattern; see `ATTRIBUTION.md` §3 item ⑥.
 
 Commit thresholds this project set for itself: header `loadavg < 0.8`, `ROUNDS ≥ 7`, per-round σ%.
 Verdict tables are run by the author and committed in full (machine state in the header); **anything run by a model is labelled "not part of the record"**.

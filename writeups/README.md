@@ -285,7 +285,7 @@ flip 45.99ms/发、真净 +51.68ms/发）、`H2 T = 0.34`。跨轮 T = 0.86 → 
 ## 8. 复现（硬约束：只有这一台机器、这一个解释器）
 
 ```bash
-cd labml_nn/transformers/glu_variants
+cd <本仓库根目录>
 # 短名: red | real | base | metrics | swap | swiglu | dtype | t14 | dyn | err | decode | dynpair | swapcost | drifttrack
 BS=1,32,128 GC=0,1,3,5,7,8 DTYPES=fp32,bf16 ROUNDS=7 ./run_all.sh swap   # 三方交换表
 BS=128 GC=0,1,3,5,7,8 DTYPES=fp32,bf16 ROUNDS=7 ./run_all.sh swap          # 第二进程凭据(必须单独进程)
@@ -303,6 +303,8 @@ ROUNDS=3  ./run_all.sh swapcost     # 迁移价签：sync vs async_staged（≈3
 - 解释器**必须**是 `/home/adomlans/miniconda3/envs/dl_lab/bin/python`；**无 matplotlib、无网络** ⇒ 两张图是 PIL 手画。
 - 计时表入库门槛：头行 **loadavg < 0.8**、`ROUNDS ≥ 7`、同进程轮转配对 + p50、**禁 min-of-N**。
 - 判决表**由人自跑并贴全文**；模型自跑（冒烟/归因/诊断）一律标「不进记录」。
+- 六道闸门的**一条命令版** = `bash tools/run_gates.sh`（结构 / 溯源 / 对齐 / 对账 / 口径 / 计数 ⇒ 一个聚合退出码，不绿它自己 exit 1），
+  闸门脚本本体就在 `tools/` ⇒ 本仓库每个绿灯都能被外人**在库内**复算。🚨**唯一例外 = 隐私闸门有意不入库**，理由见 `../ATTRIBUTION.md` §3 第 ⑥ 条。
 
 ---
 

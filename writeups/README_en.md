@@ -346,7 +346,7 @@ need the user's nod.
 ## 8. Reproducing (hard constraint: only this one machine, only this one interpreter)
 
 ```bash
-cd labml_nn/transformers/glu_variants
+cd <repo root>
 # short names: red | real | base | metrics | swap | swiglu | dtype | t14 | dyn | err | decode | dynpair | swapcost | drifttrack
 BS=1,32,128 GC=0,1,3,5,7,8 DTYPES=fp32,bf16 ROUNDS=7 ./run_all.sh swap   # the three-way exchange table
 BS=128 GC=0,1,3,5,7,8 DTYPES=fp32,bf16 ROUNDS=7 ./run_all.sh swap          # second-process evidence (must be a separate process)
@@ -364,6 +364,7 @@ ROUNDS=3  ./run_all.sh swapcost     # migration price tag: sync vs async_staged 
 - The interpreter **must** be `/home/adomlans/miniconda3/envs/dl_lab/bin/python`; **no matplotlib, no network** ⇒ the two figures are hand-drawn with PIL.
 - Admission gate for timing tables: header line **loadavg < 0.8**, `ROUNDS ≥ 7`, same-process rotation pairing + p50, **min-of-N forbidden**.
 - Verdict tables are **run by a human who pastes the full text**; anything the model runs itself (smoke/attribution/diagnostic) is marked "does not enter the record".
+- The **one-command version** of the six gates = `bash tools/run_gates.sh` (structure / traceability / alignment / ledger reconciliation / claim scope / counts ⇒ one aggregated exit code, and it exits 1 by itself when anything is red); the gate scripts themselves live in `tools/` ⇒ every green light in this repository is re-computable **inside the repository**, not only on its author's machine. 🚨**The one exception, on purpose**: the privacy gate is deliberately **not** shipped — reason in `../ATTRIBUTION.md` §3 item ⑥.
 
 ---
 
