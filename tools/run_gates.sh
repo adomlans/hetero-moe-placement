@@ -40,7 +40,10 @@ fi
 
 # ── ② 溯源 ────────────────────────────────────────────────────────────────────
 if has 2; then rule "② 数字溯源闸门：$PY tools/gv_num_trace.py（EN 件，清单现算）"
-  mapfile -t EN < <(git ls-files | grep -E '_en\.md$|README\.en\.md$')
+  # 🚨第四十一刀：`git ls-files` 默认把非 ASCII 路径转义成带引号的一行 ⇒ 尾锚 `_en\.md$` 会**静默漏件**
+  #   （同形缺陷第四次：那次是打印给人抄的判据）。今天七个 EN 件名全 ASCII ⇒ 加与不加**都回 7 件**（无行为差），
+  #   但将来新增一个中文名 EN 件就会脱检 ⇒ 两道都换成显式 core.quotePath=false（与第 ⑥ 段一致）
+  mapfile -t EN < <(git -c core.quotePath=false ls-files | grep -E '_en\.md$|README\.en\.md$')
   note "  EN 件 = ${#EN[@]} 件：${EN[*]}"
   "$PY" tools/gv_num_trace.py "${EN[@]}" | sed 's/^/  /'
   rc=${PIPESTATUS[0]}; [ "$rc" -ne 0 ] && { fail=1; note "  🚨溯源闸门退出码 $rc"; } || note "  → 退出码 0"
@@ -52,7 +55,7 @@ if has 3; then rule "③ 中英对齐闸门：$PY tools/gv_align_check.py（配�
   # 🚨`README.en.md` 因此**不参与对齐**：它是 `README.md` 的**改写件**（首屏重写、术语对照表只存在于英文面），
   #    不是逐段对译件 ⇒ 它只过 ② 溯源。对译件必须过本闸门，改写件不必 ⇒ 这条区分是有意为之，不是漏配。
   pairs=0; ens=0
-  for en in $(git ls-files | grep -E '_en\.md$'); do
+  for en in $(git -c core.quotePath=false ls-files | grep -E '_en\.md$'); do
     ens=$((ens+1)); zh="${en%_en.md}.md"
     if ! git ls-files --error-unmatch "$zh" >/dev/null 2>&1; then
       # 🚨第三十九刀修的假绿：旧版这里 continue ⇒ 把中文正本 git mv 走，该 EN 件就**静默脱离对译断言**

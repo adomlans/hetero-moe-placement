@@ -121,10 +121,18 @@ def n_py():    return len([p for p in TRACKED if p.endswith('.py')])
 def n_bench(): return len([p for p in TRACKED if p.endswith('.py') and p.startswith('bench_')])
 def n_refs():  return len(re.findall('HANDOFF', pathlib.Path('OPTLOG.md').read_text(encoding='utf-8')))
 def n_commit():return len(git('rev-list','--count','HEAD').split()) and int(git('rev-list','--count','HEAD').strip())
-REG = [   # (名字, 文档里的写法, 现算值, 现场怎么算（打出来给外人复算）)
- ('.py 总数',       r'仓库共\s*(\d+)\s*个 \.py',              n_py(),      "git ls-files '*.py' | wc -l"),
- ('bench_*.py 数',  r'bench_\*\.py[^\d\n]{0,4}(\d+)\s*个',    n_bench(),   "git ls-files '*.py' | grep -c '^bench_'"),
- ('归档判决表张数', r'(\d+)\s*张(?:判决表|归档| \.txt)',        n_txt(),     "git ls-files results | grep -c '\\.txt$'"),
+# 🚨第四十一刀：判据串一律提成常量，因为**打印给外人抄的那条串本身坏过** ——
+#   `git ls-files results | grep -c '\.txt$'` 在**默认 core.quotePath** 下把非 ASCII 路径转义成
+#   `"results/...txt"` ⇒ 行尾不是 `.txt` ⇒ 现场只回 4（真值 43）= 自描述命令静默说谎。
+#   正确口径 = 显式 `-c core.quotePath=false`（与本文件 git() helper 和第 ⑥ 段一致）。
+HOW_PY    = "git ls-files '*.py' | wc -l"
+HOW_BENCH = "git ls-files '*.py' | grep -c '^bench_'"
+HOW_TXT   = "git -c core.quotePath=false ls-files results | grep -c '\\.txt$'"
+HOW_REFS  = "grep -o HANDOFF OPTLOG.md | wc -l"
+REG = [   # (名字, 文档里的写法, 现算值, 现场怎么算（打出来给外人复算；带现算值的那四条进下面的自检）)
+ ('.py 总数',       r'仓库共\s*(\d+)\s*个 \.py',              n_py(),      HOW_PY),
+ ('bench_*.py 数',  r'bench_\*\.py[^\d\n]{0,4}(\d+)\s*个',    n_bench(),   HOW_BENCH),
+ ('归档判决表张数', r'(\d+)\s*张(?:判决表|归档| \.txt)',        n_txt(),     HOW_TXT),
  ('归档短码个数',   r'(\d+)\s*个短码',                        n_txt(),     "上式逐张取 md5 前 8 ⇒ 数 = 张数"),
  ('HANDOFF 引用处数', r'(\d+)\s*处引用',                      n_refs(),    "grep -o HANDOFF OPTLOG.md | wc -l"),
  ('commit 条数',    r'(\d+)\s*条 commit',                     None,        "git rev-list --count HEAD（🚨会变 ⇒ 只许写判据不许写数）"),
@@ -150,5 +158,16 @@ for name, pat, live, how in REG:
                 print(f'  🚨 {p}:{ln} [{name}] {" + ".join(why)} :: {line.strip()[:88]}')
     lv = ('=' + str(live)) if live is not None else '不许写死（只许写判据）'
     print('  · %-14s 现场现算 = %s · 命中 %d 行 · 判据 = `%s`' % (name, lv, hits, how))
+# 防复发 = 写死成动作：ANCHOR 只判「这行有没有带判据**字样**」，判不出判据本身是坏的
+#   ⇒ 每条**印出来的**现场判据必须自己跑出同一个数，否则口径门 FAIL（第四十一刀，台账 §5.2z16）。
+SELFCHECK = [('.py 总数', HOW_PY, n_py()), ('bench_*.py 数', HOW_BENCH, n_bench()),
+             ('归档判决表张数', HOW_TXT, n_txt()), ('HANDOFF 引用处数', HOW_REFS, n_refs())]
+print('\n--- C自检：上面每条**印出来的**现场判据要能自己跑出同一个数（防"自描述命令说谎"）---')
+for name, cmd, live in SELFCHECK:
+    out = subprocess.run(['bash', '-c', cmd], capture_output=True, text=True).stdout.strip()
+    if out != str(live): bad += 1
+    print(f'  {"OK " if out == str(live) else "🚨"} {name:14s} 判据自己回 {out!r} · python 现算 {live}  :: {cmd}')
+print('  📋边界：`commit 条数` / `受版本控制文件数` 有意**只许写判据不许写数**（每刀都变）⇒ live=None ⇒ 不进自检')
+
 print('\n### 口径断言', 'PASS' if bad==0 else f'FAIL({bad})')
 sys.exit(0 if bad==0 else 1)
