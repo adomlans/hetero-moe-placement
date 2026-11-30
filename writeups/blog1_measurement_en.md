@@ -306,7 +306,8 @@ The "change machines" branch was therefore formally reached — and before spend
    qualification "8% = the offset between same-configuration instances", which closed off the "add more passes" road outright and
    specified the rig change for the next cut. r5 then took it apart: **the magnitude half survived, the attribution half
    ("arm identity") died** ⇒ reclassified as a per-instance one-off. **The value of a negative result depends on whether you
-   measured its cause of death.**
+   measured its cause of death** — on this project all four attempts on dynamic placement landed as unsettled bookings, and
+   what they delivered was four cause-of-death qualifications.
 4. **Division inflates relative error — "is this ruler fit to decide this landing" has to be computed beforehand.** r5's question
    was `T = (1−GAIN[H1]) / (1−GAIN[O1])`: the numerator `1−GAIN[H1]` is only `0.1535`, so the **absolute** scatter of `GAIN`
    itself, `3.8%`, becomes a **20.7% relative error** once divided in; the denominator `1−GAIN[O1]=0.2715` only inflates by

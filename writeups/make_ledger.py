@@ -8,6 +8,13 @@ P0-④b 交付件之一：总账图（两张 PNG）
 🚨 这个脚本【不测任何东西】。它画的全部数字都是从归档判决表里【抄】进来的，
    而且抄对没有不由我决定：draw 之前先跑 verify()，把每个数回 `results/` 逐格对账，
    对不上就 SystemExit 拒绝出图（归档件全是用户自跑的 ⇒ 图不可能编数）。
+   🚨**第三十九刀起，"每个数"包括画布上的注记**。此前 `verify()` 只核 SWAP / 前沿 / 双峰 / LADDER
+   四个数据结构，而注记（"花 110MB ⇒ 快 71.7%…"、"A/d0 …（−83.0%…）"、两张图的读图纪律）
+   是 `T()` 里的**字面串**，改它们闸门一声不响 ⇒ 那句"每张图上的每个数都回归档"当时是超出实际的。
+   现在两件事同时成立：① 注记里的数由已核数据结构**现算**（`CLAIM` / `fig1` 两行降幅 / 双峰那两行）；
+   ② 每一条画上画布的文字在**存盘之前**逐数回查语料（`results/` + `OPTLOG.md` + `README.md` +
+   `writeups/*.md`），查不到就拒绝存盘。唯一白名单 = `CANVAS_WHITELIST` = KL 色阶那六个分桶边界
+   （作图口径不是主张），它有几条由闸门现算印出。
    数据源：
      results/2026-11-21_P0-④a_swap_3way.txt        （主表，date 10:41:44，md5 a1dabef9…）
      results/2026-11-21_P0-④a附_bs128_crossproc.txt（bs=128 单独进程复现轮，date 11:35:42，md5 a6b759d7…）
@@ -85,6 +92,10 @@ LAD = [("T4 基线", 1.758, 6.109), ("+T5", 1.262, 1.463), ("+T6", 0.750, 1.311)
        ("+T12", 0.322, 0.766), ("+T13 v2", 0.295, 0.755), ("+T14", 0.300, 0.756)]
 LAD_OFF = [("+T8 否证", 0.401, 0.847, "T8 等D2H挪worker：否证，留档"),
            ("+T12b", 0.297, 0.706, "T12b 尾图：默认【关】，只当定价用")]
+# 每格的 before 端点（画布上不画，但同样必须是归档里的数）。🚨链式核对不成立：
+# +T5 那格写的是 `1.484 → 1.262`，而它上一行 T4 基线是 1.758 ⇒ 每行的 before 是该行自己重测的基线，
+# 不是上一行的 after。所以这里逐行声明、逐行核，不做「上行 after = 下行 before」那种推演。
+LAD_PREV = {"+T5": (1.484, 3.871), "+T6": (0.886, 1.368)}
 LAD_KEYS = {"T4 基线": "T4 基线", "+T5": "+T5 tok_block", "+T6": "+T6a dense",
             "+T7": "+T7 full graph", "+T9 v1": "+T9 放置规则 v1", "+T11": "+T11 前段融合",
             "+T12": "+T12 单流", "+T13 v2": "+T13 放置规则 v2", "+T14": "+T14 OMP guided",
@@ -125,19 +136,55 @@ def verify():
     k = (b["cfg"], b["bs"], b["gc"], b["dtype"])
     if abs(a1[k]["p50"] - 1.349) > 0.006 or abs(a2[k]["p50"] - 1.735) > 0.006:
         bad.append("双峰两峰对不上: 主表%s / 附%s" % (a1[k]["p50"], a2[k]["p50"]))
-    opt = io.open(os.path.join(GV, "OPTLOG.md"), encoding="utf-8").read().split("\n")
+    # LADDER：🚨行定位**限定在那张表里**。OPTLOG 五千多行，旧版取「首个含 key 的 | 行」⇒
+    #   那张表之外的任何一行都能冒充凭据。口径 = 从表头行 `| 档位 | A/d0 | …` 起截到表尾。
+    lad = ladder_rows()
+    if not lad: bad.append("在 OPTLOG.md 里找不到 LADDER 表的表头行 `| 档位 | A/d0 | C/d0 | …`")
     for name, a, c in LAD + [(x[0], x[1], x[2]) for x in LAD_OFF]:
         key = LAD_KEYS[name]
-        row = next((l for l in opt if l.strip().startswith("|") and key in l), None)
-        if row is None: bad.append("LADDER 找不到行 %s" % key); continue
+        row = lad_row(lad, key)
+        if row is None:
+            bad.append("LADDER 那张表里 %s 命中数不是恰好 1（改名 / 删行 / key 起歧义）" % key); continue
         cells = [c2.strip() for c2 in row.strip().strip("|").split("|")]
         got = []
         for cell in cells[1:3]:
             nums = re.findall(r"[\d.]+", cell.replace("~", ""))
-            got.append(float(nums[-1]) if nums else None)
-        if got[0] is None or abs(got[0] - a) > 0.0051: bad.append("LADDER A %s %s!=%s" % (name, a, got[0]))
-        if got[1] is None or abs(got[1] - c) > 0.0051: bad.append("LADDER C %s %s!=%s" % (name, c, got[1]))
+            if not nums: got.append(None); continue
+            if len(nums) > 2: bad.append("LADDER 格子超出两数（before→after）口径: %r" % cell)
+            got.append((float(nums[-1]), float(nums[0])))
+        for j, (col, want) in enumerate((("A", a), ("C", c))):
+            if got[j] is None: bad.append("LADDER %s %s 空格" % (col, name)); continue
+            if abs(got[j][0] - want) > 0.0051:
+                bad.append("LADDER %s %s after %s!=%s" % (col, name, want, got[j][0]))
+        # 🚨 before 端点也要核：旧版 `nums[-1]` 只取末数 ⇒ 那半句「1.484 →」根本不在判据里
+        if name in LAD_PREV:
+            for j, (col, want) in enumerate((("A", LAD_PREV[name][0]), ("C", LAD_PREV[name][1]))):
+                if got[j] is None: bad.append("LADDER %s %s before 空格" % (col, name))
+                elif abs(got[j][1] - want) > 0.0051:
+                    bad.append("LADDER %s %s before %s!=%s" % (col, name, want, got[j][1]))
     return bad
+
+
+def ladder_rows():
+    """OPTLOG §1 那张 LADDER 表 ⇒ [整行, …]。只在表头行与表尾之间取，那张表之外的一律不算凭据。"""
+    lines = io.open(os.path.join(GV, "OPTLOG.md"), encoding="utf-8").read().split("\n")
+    try:
+        h = next(i for i, l in enumerate(lines) if l.strip().startswith("| 档位"))
+    except StopIteration:
+        return []
+    out = []
+    for l in lines[h + 2:]:
+        if not l.strip().startswith("|"): break
+        out.append(l)
+    return out
+
+
+def lad_row(rows, key):
+    """在那张表内按【首列含 key】取行（首列原文带括号说明，如 `T4 基线 (sparse, tb=1, nt=1)`）。
+    🚨命中 0 条或 >1 条都算失败：一条 = 行被改名/删掉，多条 = key 起歧义，不能靠「取第一条」蒙过去。"""
+    hit = [l for l in rows
+           if key in [c.strip() for c in l.strip().strip("|").split("|")][0]]
+    return hit[0] if len(hit) == 1 else None
 
 # ───────────────────────────── 画图小工具 ─────────────────────────────
 import math
@@ -152,6 +199,7 @@ def canvas(w, h):
 def F(size, bold=False): return ImageFont.truetype(FONT_B if bold else FONT, int(size*S), index=CJK)
 
 def T(d, x, y, s, size=13, fill=None, bold=False, anchor="la"):
+    DRAWN.append(s)          # 🚨画上去的每一条文字都要过 check_canvas（含轴标签）
     d.text((x*S, y*S), s, font=F(size, bold), fill=fill or C.fg, anchor=anchor)
 
 def line(d, pts, fill, w=2, dash=0):
@@ -200,6 +248,38 @@ def kl_color(kl):
         if kl >= thr: return col
     return KL_BUCKETS[-1][2]
 
+# ─────────────────── 画布注记溯源（存盘前的最后一道） ───────────────────
+# 口径：凡是画上画布的文字，里面的每个数值字面串必须能在语料里逐字找到。
+# 语料 = results/ 全部归档 + OPTLOG.md + README.md + writeups/*.md（🚨现算拼出来的，别处另建语料不算）。
+DRAWN = []
+CORPUS = None
+CANVAS_NUM = re.compile(r"-?\d+(?:\.\d+)?(?:e[-+]?\d+)?")
+CANVAS_WHITELIST = {lab for _, lab, _ in KL_BUCKETS}   # KL 色阶分桶边界 = 作图口径，不是主张
+
+def corpus():
+    global CORPUS
+    if CORPUS is None:
+        parts = []
+        for root, _, fs in os.walk(RES):
+            for f in sorted(fs):
+                parts.append(io.open(os.path.join(root, f), encoding="utf-8", errors="replace").read())
+        for extra in (os.path.join(GV, "OPTLOG.md"), os.path.join(GV, "README.md")):
+            parts.append(io.open(extra, encoding="utf-8").read())
+        for f in sorted(os.listdir(HERE)):
+            if f.endswith(".md"): parts.append(io.open(os.path.join(HERE, f), encoding="utf-8").read())
+        CORPUS = "\n".join(parts)
+    return CORPUS
+
+def check_canvas(tag):
+    """返回 [(查无的串, 那条画布文字)]。在 im.save() 之前调 ⇒ 对不上就【没有产物】。"""
+    corp = corpus(); out = []
+    for s in DRAWN:
+        if s in CANVAS_WHITELIST: continue
+        for tok in CANVAS_NUM.findall(s):
+            if tok not in corp: out.append((tok, s[:78]))
+    DRAWN.clear()
+    return out
+
 # ───────────────────────────── fig1 · LADDER ─────────────────────────────
 def fig1(path):
     W, H = 1500, 880
@@ -235,8 +315,15 @@ def fig1(path):
         diamond(d, x, Y(a), 7, C.gray); diamond(d, x, Y(c), 7, C.gray)
         T(d, x, Y(a)-30, "%s A %g" % (nm, a), 11, C.gray, anchor="ma")
         T(d, x, Y(c)+16, "C %g" % c, 11, C.gray, anchor="ma")
-    T(d, x1-8, 172, "A/d0 1.758 → 0.300ms（−83.0%，谷底 T13 0.295）", 16, C.A, bold=True, anchor="ra")
-    T(d, x1-8, 200, "C/d0 6.109 → 0.756ms（−87.6%）—— C 档大头是 T5/T6 把算力墙搬走的", 16, C.C_, bold=True, anchor="ra")
+    # 🚨这两行从前是字面串，且里面那个 −83.0% 与正文六处的 −82.9% 不一致（真值 0.300/1.758−1 = −82.935%）。
+    #   现在算出来：降幅、谷底、谷底档位名全部由 LAD 导 ⇒ 图与正文不可能再各说各话。
+    a_first, a_last = LAD[0][1], LAD[-1][1]
+    c_first, c_last = LAD[0][2], LAD[-1][2]
+    a_min = min(LAD, key=lambda r: r[1])
+    T(d, x1-8, 172, "A/d0 %.3f → %.3fms（−%.1f%%，谷底 %s %.3f）"
+      % (a_first, a_last, (1 - a_last/a_first)*100, a_min[0], a_min[1]), 16, C.A, bold=True, anchor="ra")
+    T(d, x1-8, 200, "C/d0 %.3f → %.3fms（−%.1f%%）—— C 档大头是 T5/T6 把算力墙搬走的"
+      % (c_first, c_last, (1 - c_last/c_first)*100), 16, C.C_, bold=True, anchor="ra")
     T(d, x1-8, 232, "灰色菱形 = 主线之外的两档：+T8 否证留档 / +T12b 默认【关】只当定价用", 13, C.sub, anchor="ra")
     rect(d, x0, y1+66, x1, H-24, (200,204,210))
     notes = [
@@ -247,13 +334,46 @@ def fig1(path):
     ]
     for i, t in enumerate(notes):
         T(d, x0+14, y1+78+i*22, t, 13, C.fg if i == 0 else C.sub, bold=(i == 0))
+    miss = check_canvas("fig1")
+    if miss:
+        print("🚨 fig1 画布注记里有 %d 个数在语料里查不到（⇒ 拒绝存盘）:" % len(miss))
+        for tok, s in miss[:10]: print("   ", tok, "::", s)
+        sys.exit(1)
     im.resize((W, H), Image.LANCZOS).save(path)
     return path
 
 # ───────────────────────────── fig2 · 三方交换 ─────────────────────────────
-CLAIM = {1:  ("bf16", 3, "花 66MB ⇒ 快 21.2%、KL 好 364x", "🚨 bs=1 每帧只有 2 个 slot ⇒ 放置规则在此选不出档（退化）"),
-         32: ("bf16", 5, "花 110MB ⇒ 快 71.7%、KL 好 24x", "规则选 gc=5 = fp32 实测最优；bf16 规则真值 6、实测最优 7"),
-         128:("bf16", 7, "花 155MB ⇒ 快 85.6%、KL 好 66x（两轮同值）", "规则选 gc=5 = fp32 实测最优；放错档欠给 +101~106%")}
+# 绿虚线那句主张。🚨从前三个数（花多少 MB / 快百分之几 / KL 好多少倍）是手抄的字面串，
+#   不在 verify() 的四个数据结构里 ⇒ 改它们闸门一声不响。现在【由 SWAP 算出来】：
+#   ΔMB = 该档稳态 MB − 同 bs 的 bf16 gc=0 基线稳态 MB；快% = 1 − p50/基线 p50；KL 好 = 基线 KL / 该档 KL。
+#   「两轮同值」也是算出来的：bs=128 两轮的这三个数逐位相同（85.6 / 66），所以那句才敢印。
+CLAIM_SUF = {1: "🚨 bs=1 每帧只有 2 个 slot ⇒ 放置规则在此选不出档（退化）",
+             32: "规则选 gc=5 = fp32 实测最优；bf16 规则真值 6、实测最优 7",
+             128: "规则选 gc=5 = fp32 实测最优；放错档欠给 +101~106%"}
+
+def claim_cells(bs):
+    """(基线格, 主张格)：bf16 gc=0 ↔ 该 bs 主张那一档。"""
+    gc = {1: 3, 32: 5, 128: 7}[bs]
+    blk = SWAP[bs]
+    return ([p for p in blk["bf16"] if p[0] == 0][0],
+            [p for p in blk["bf16"] if p[0] == gc][0])
+
+def claim_text(bs):
+    base, hit = claim_cells(bs)
+    txt = "花 %.0fMB ⇒ 快 %.1f%%、KL 好 %.0fx" % (
+        hit[1] - base[1], (1 - hit[2] / base[2]) * 100, base[3] / hit[3])
+    if bs == 128:
+        a1 = parse_swap(MAIN); a2 = parse_swap(FU)
+        same = []
+        for a in (a1, a2):
+            b, h = a[("A", 128, 0, "bf16")], a[("A", 128, 7, "bf16")]
+            same.append("%.1f/%.0f" % ((1 - h["p50"] / b["p50"]) * 100, b["kl"] / h["kl"]))
+        if same[0] != same[1]:
+            raise SystemExit("🚨 bs=128 两轮不同值 %s ⇒ 「两轮同值」那句话不许印" % same)
+        txt += "（两轮同值）"
+    return txt
+
+CLAIM = {bs: ("bf16", {1: 3, 32: 5, 128: 7}[bs], claim_text(bs), CLAIM_SUF[bs]) for bs in (1, 32, 128)}
 
 def fig2(path):
     W, H = 1500, 950
@@ -298,12 +418,16 @@ def fig2(path):
         T(d, px0, py1+50, claim, 13, C.green, bold=True)
         T(d, px0, py1+70, note2, 11, C.sub)
         if bs == 128:   # 跨进程双峰（④b 引用纪律：两峰都画，不选一个当真值）
-            b = BIMODAL; x = X(b["other_peak"][0]); ya, yb = Y(1.349), Y(1.735)
+            # 🚨28.6% 与那两峰的值从前也是字面串。现在两峰取自 BIMODAL.other_peak、
+            #   差幅由两峰现算，σ 取主表那一格的 σ ⇒ 这四个数没有一个是手打的。
+            b = BIMODAL; p_lo, p_hi = b["other_peak"][1], b["other_peak"][2]
+            sig = parse_swap(MAIN)[("A", 128, 3, "bf16")]["sigma"]
+            x = X(b["other_peak"][0]); ya, yb = Y(p_lo), Y(p_hi)
             d.rectangle([ (x-9)*S, (yb-9)*S, (x+9)*S, (yb+9)*S ], outline=C.purple, width=2*S)
             d.rectangle([ (x-9)*S, (ya-9)*S, (x+9)*S, (ya+9)*S ], outline=C.purple, width=2*S)
             line(d, [(x, ya), (x, yb)], C.purple, 2)
-            T(d, x-14, (ya+yb)/2-16, "跨进程双峰 28.6%", 12, C.purple, bold=True, anchor="ra")
-            T(d, x-14, (ya+yb)/2+4, "1.349(主表σ1%) / 1.735(附轮)", 11, C.purple, anchor="ra")
+            T(d, x-14, (ya+yb)/2-16, "跨进程双峰 %.1f%%" % ((p_hi/p_lo - 1) * 100), 12, C.purple, bold=True, anchor="ra")
+            T(d, x-14, (ya+yb)/2+4, "%.3f(主表σ%d%%) / %.3f(附轮)" % (p_lo, sig, p_hi), 11, C.purple, anchor="ra")
     lx, ly = 96, 758
     T(d, lx, ly-4, "KL(P‖Q) 色阶 →", 13, C.fg, bold=True)
     for i, (thr, lab, col) in enumerate(KL_BUCKETS):
@@ -320,6 +444,11 @@ def fig2(path):
     ]
     for i, t in enumerate(notes):
         T(d, 104, 798+i*22, t, 12.5, C.sub)  # 最后一行底边 ~922, 必须留在读图框(940)里面
+    miss = check_canvas("fig2")
+    if miss:
+        print("🚨 fig2 画布注记里有 %d 个数在语料里查不到（⇒ 拒绝存盘）:" % len(miss))
+        for tok, s in miss[:10]: print("   ", tok, "::", s)
+        sys.exit(1)
     im.resize((W, H), Image.LANCZOS).save(path)
     return path
 
@@ -329,6 +458,9 @@ if __name__ == "__main__":
         print("🚨 对账失败 %d 条 —— 拒绝出图（图里的数必须能在 results/ 归档里逐格找到）：" % len(bad))
         for b in bad[:20]: print("   ", b)
         sys.exit(1)
-    print("✅ 对账通过：36 个交换格 + 前沿集合 + 双峰两峰 + 11 行 LADDER 全部与归档逐格一致")
+    print("✅ 对账通过：36 个交换格 + 前沿集合 + 双峰两峰 + 11 行 LADDER(每格两端) 全部与归档逐格一致"
+          "；LADDER 只在表头 `| 档位 | A/d0 | C/d0 | …` 起那张表里定位")
+    print("   画布注记：CLAIM 三件由 SWAP 现算 · fig1 两行降幅由 LADDER 现算 · 双峰差幅由两峰现算"
+          " · 存盘前逐数回查语料，白名单 = KL 色阶 %d 条（现算）" % len(CANVAS_WHITELIST))
     print("wrote", fig1(os.path.join(HERE, "fig1_ladder.png")))
     print("wrote", fig2(os.path.join(HERE, "fig2_exchange.png")))

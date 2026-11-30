@@ -81,11 +81,22 @@ wins (heterogeneity does not pay off under decode).
 
 ```bash
 /home/adomlans/miniconda3/envs/dl_lab/bin/python writeups/make_ledger.py
-# ✅ reconciliation passed: all 36 exchange cells + the frontier set + both bimodal peaks + the 11 LADDER rows match the archives cell by cell
+# ✅ 对账通过：36 个交换格 + 前沿集合 + 双峰两峰 + 11 行 LADDER(每格两端) 全部与归档逐格一致；LADDER 只在表头 `| 档位 | A/d0 | C/d0 | …` 起那张表里定位
+#    画布注记：CLAIM 三件由 SWAP 现算 · fig1 两行降幅由 LADDER 现算 · 双峰差幅由两峰现算 · 存盘前逐数回查语料，白名单 = KL 色阶 6 条（现算）
+# 🚨 上面两行 = 脚本现场输出里「对账回执」那两行的逐字重放（旧版只摘录第一行、漏掉第二行
+#    ⇒ 「命令与结果一并给出 ⇒ 可逐条重放」在摘录层面不成立，本刀补齐；再往下的 wrote 两行是路径不抄）
 ```
 
-🚨 The script **reconciles itself**: `verify()` parses the `results/` archives and the OPTLOG LADDER table directly,
-and **on any mismatch it `SystemExit`s and refuses to draw the figure**. Not one number in the figures is a second
+🚨 The script **reconciles itself, but "reconciles" runs on two different rails** (this cut rewrote the wording to match the code):
+- `verify()` checks four data structures = the exchange cells / the Pareto frontier / both bimodal peaks are reconciled
+  **cell by cell against the `results/` archives**, while the 11 LADDER rows are reconciled **end-to-end against that LADDER
+  table in `OPTLOG §1`** (it does **not** read `results/` ⇒ a cumulative bill has no md5, see the note below the §4 table);
+- the **annotations** on the canvas are **not** what `verify()` checks: they are strings **computed from the data reconciled
+  above**, plus a pass that re-checks every number in them against the corpus before saving (not found ⇒ same `SystemExit`,
+  nothing is saved).
+🚨 This place used to read "every number on the two figures is reconciled back to the archives" — that sentence was then
+beyond what the code did (annotations were literal strings, not in any of the four data structures).
+**On any mismatch it `SystemExit`s and refuses to draw the figure.** Not one number in the figures is a second
 hand-entered copy.
 
 ---
@@ -132,16 +143,18 @@ hand-entered copy.
 > cumulative bill** (`A/d0 1.758→0.300ms −82.9%` / `C/d0 6.109→0.756ms −87.6%`, cited by leg ③ in §1 and by `fig1`)
 > and the two grey diamonds on `fig1` (`+T8` refutation / `+T12b` off by default) = their source is **the LADDER table
 > in `OPTLOG §1`** [a cumulative bill ≠ a single verdict table].
-> ⇒ it is reconciled **cell by cell back into the `results/` archives** by `make_ledger.py`'s `verify()` (any mismatch
-> immediately `SystemExit`s and refuses to draw the figure)
+> ⇒ it is reconciled **end-to-end, cell by cell, against that LADDER table in `OPTLOG §1` itself** by `make_ledger.py`'s
+> `verify()` (🚨 not against `results/`: this row's source *is* OPTLOG and `results/` does not contain it ⇒ saying "reconciled
+> cell by cell back into the `results/` archives" is false for this row; any mismatch immediately `SystemExit`s and refuses
+> to draw the figure)
 > ⇒ "not in this table" = not a single verdict table, **not** "no evidence"; the header sentence "the source of every
 > number in the text" has exactly **this one exception**.
 
-### 4.1 The 10 of the 42 `results/` archives that [did not enter the text] — booked explicitly
+### 4.1 The 10 of the 42 `results/` archives (count: recompute) that [did not enter the text] — booked explicitly
 
 > The 8-character short codes appearing in the deliverables are measured in both directions [script gauge: the first 8
 > md5 characters of `results/*.txt` against the full text of `writeups/*.md`]: after this round filled in the table
-> below = **42 short codes, 0 dangling, all 42 files accounted for** [32 cited in the text + 10 booked in this
+> below = **42 short codes, 0 dangling, all 42 files accounted for** (code count and file count: recompute) [32 cited in the text + 10 booked in this
 > section] ⇒ **zero unbooked**; **before the fill-in it was 32 short codes, with 10 files neither cited in the text
 > nor booked**. [Wording finalised: **"not cited in the text" is a deliberate choice, "unbooked" is the leak** — the
 > two may not be written interchangeably, and the two-meaning phrase "zero citations" may not be used again.]
@@ -339,7 +352,7 @@ need the user's nod.
 | **P2 frozen** | int4, biased packing, VNNI, register blocking, the gc-times-bmm fused graph for `down`, large-bs/prefill tuning | all of it is either on the refutation list or only done with a P0 backstop, see OPTLOG §3/§5.3 |
 | **fp16** | at the toy scale the swiglu intermediate magnitude overflows to nan=223; the overflow did not reproduce on real weights | the only candidate left is bf16 (has an exponent width, 8-bit mantissa) |
 | **the amplitude of the synthetic drift is fixed** (it is not a free parameter); "raise the amplitude and re-judge" is registered as **will not do** | synthetic drift = [the two blocks' god's-eye members all differ] + a zero-reaction-latency oracle ⇒ it is already the ceiling of that question. The reason for not doing this control is **constructive**, not an omission: ① the precondition `bottom_pair` measures **the null-control arms that never fire**, so it is **independent of** stimulus amplitude — bigger drift cannot buy precondition green; ② "would a large effect be resolvable" was already answered by the positive control C1 **passing the stars in 3/3 blocks** (`3efbe364`/`96ecadf1`) | this text **does not claim** "dynamic placement never pays at any amplitude", it is answerable only for **this apparatus at this amplitude** (an amplitude real text does not reach); the derivation is in `paper_short.md` §6.5 |
-| **data sources not in `results/`** | the LADDER 14-knife cumulative bill and the two grey diamonds on `fig1` come from **`OPTLOG §1`** (a ledger table, **no md5**) | the **only exception** to the §4 index header's "the source of every number in the text", registered explicitly below the §4 table; reconciled cell by cell back into the archives by `make_ledger.py verify()` |
+| **data sources not in `results/`** | the LADDER 14-knife cumulative bill and the two grey diamonds on `fig1` come from **`OPTLOG §1`** (a ledger table, **no md5**) | the **only exception** to the §4 index header's "the source of every number in the text", registered explicitly below the §4 table; reconciled end-to-end, cell by cell, against **that `OPTLOG §1` table itself** by `make_ledger.py verify()` (**not** against `results/`) |
 
 ---
 

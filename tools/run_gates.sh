@@ -8,7 +8,9 @@
 #   ① 结构   tools/gv_md_check.py     表列数 / 缺分隔行 / 引用块缺空行        退出码 0 = 全绿
 #   ② 溯源   tools/gv_num_trace.py    每个 EN 件的数值与 md5 逐字回查中文正本   退出码 0 = 全绿
 #   ③ 对齐   tools/gv_align_check.py  中英对译件结构 1:1、数字不丢不造、正文零汉字
-#   ④ 对账   writeups/make_ledger.py  两张图上的每个数回归档，对不上脚本自己 SystemExit
+#   ④ 对账   writeups/make_ledger.py  SWAP/前沿/双峰逐格对回 `results/`、LADDER 逐格对回 `OPTLOG §1`
+#          （它只核这四个数据结构）+ 画布注记一律由已核数据**现算** + 存盘前逐数回查语料，
+#          任一对不上或注记里出现语料查无的数 ⇒ 脚本自己 `SystemExit` 拒绝出图
 #   ⑤ 口径   tools/gv_claim_check.py  红线（不许出现「动态放置有效」的肯定句）+ 负结果 scope
 #   ⑥ 计数   （只报不判）受版本控制文件数 / commit 条数 / 归档张数 / 工作树是否干净
 #
@@ -49,30 +51,41 @@ if has 3; then rule "③ 中英对齐闸门：$PY tools/gv_align_check.py（配�
   # 配对判据：EN 件去掉 `_en` 之后那个中文正本在库内 ⇒ 才算一对。
   # 🚨`README.en.md` 因此**不参与对齐**：它是 `README.md` 的**改写件**（首屏重写、术语对照表只存在于英文面），
   #    不是逐段对译件 ⇒ 它只过 ② 溯源。对译件必须过本闸门，改写件不必 ⇒ 这条区分是有意为之，不是漏配。
-  pairs=0
+  pairs=0; ens=0
   for en in $(git ls-files | grep -E '_en\.md$'); do
-    zh="${en%_en.md}.md"
-    git ls-files --error-unmatch "$zh" >/dev/null 2>&1 || continue
+    ens=$((ens+1)); zh="${en%_en.md}.md"
+    if ! git ls-files --error-unmatch "$zh" >/dev/null 2>&1; then
+      # 🚨第三十九刀修的假绿：旧版这里 continue ⇒ 把中文正本 git mv 走，该 EN 件就**静默脱离对译断言**
+      fail=1; note "  🚨$en 在库内但它的中文正本 $zh 不在 ⇒ 这件 EN 交付物脱离了 1:1 对译断言（配对数下限断言）"
+      continue
+    fi
     pairs=$((pairs+1)); note "  ### $zh  <->  $en"
     "$PY" tools/gv_align_check.py "$zh" "$en" 2>&1 | sed 's/^/  /'
     rc=${PIPESTATUS[0]}; [ "$rc" -ne 0 ] && { fail=1; note "    🚨该对退出码 $rc"; }
   done
-  note "  对齐件数 = $pairs 对（现算）· 另：README.en.md 只过 ②（理由见上）"
+  note "  对齐件数 = $pairs 对 / EN 件（不含 README.en.md）= $ens 件（两个数必须相等 ⇒ 下限断据；现算）"
+  [ "$pairs" -eq "$ens" ] || { fail=1; note "  🚨$pairs != $ens ⇒ 有 EN 交付物没被对译断言覆盖"; }
 fi
 
 # ── ④ 对账 ────────────────────────────────────────────────────────────────────
 if has 4; then rule "④ 台账对账：$LEDGER_PY writeups/make_ledger.py"
   if [ -x "$LEDGER_PY" ]; then
-    b="$(md5sum writeups/fig1_ladder.png writeups/fig2_exchange.png | md5sum | cut -c1-12)"
+    # 🚨第三十九刀修的假绿（两处）：
+    #   a) 旧版基线 = **工作树重画前**的字节 ⇒ 只要把「改了注记的脚本 + 跟着变的图」一起提交，前后就自洽 ⇒ ④ 绿
+    #      （凭据：/tmp/vc3 = committed mutant，合并哈希 8991b04d5307，④ 照绿）；
+    #   b) 于是「字节不变」这条读数的**绿/红取决于工作树脏不脏** ⇒ 同一份发布内容在脏树里绿、在干净树里红。
+    #   现在基线换成 **HEAD 里的 blob**（= 对外发布的那两件产物）⇒ 判据与本机工作树状态**无关**，
+    #   红 = 发布件与「由库内脚本 + 库内归档重画出来的产物」不一致（陈旧 / 手改 / 注记没核）。
+    hb="$( { git show HEAD:writeups/fig1_ladder.png; git show HEAD:writeups/fig2_exchange.png; } | md5sum | cut -c1-12)"
     "$LEDGER_PY" writeups/make_ledger.py 2>&1 | grep -v '^wrote ' | sed 's/^/  /'
     rc=${PIPESTATUS[0]}; [ "$rc" -ne 0 ] && { fail=1; note "  🚨对账退出码 $rc"; }
-    a="$(md5sum writeups/fig1_ladder.png writeups/fig2_exchange.png | md5sum | cut -c1-12)"
-    # 图是产物 ⇒ 重画若产生字节差就**回滚**，闸门不许把工作树弄脏（复现同输入 ⇒ 应当逐字节相同）
-    if [ "$b" != "$a" ]; then
+    a="$( { cat writeups/fig1_ladder.png; cat writeups/fig2_exchange.png; } | md5sum | cut -c1-12)"
+    if [ "$hb" != "$a" ]; then
       git checkout -- writeups/fig1_ladder.png writeups/fig2_exchange.png
-      fail=1; note "  🚨两张图重画后字节变了（$b -> $a）⇒ 已回滚，但这条判失败：同输入必须逐字节相同"
+      fail=1; note "  🚨重画产物与 HEAD 里的发布件字节不符（HEAD $hb -> 重画 $a）⇒ 已回滚，但这条判失败"
+      note "    两种成因都要查：① 库内脚本/归档改了而发布件没跟着提交（陈旧）② 发布件被手改过。修法 = 把重画件提交上去"
     else
-      note "  → 两张图重画后字节不变（$b）⇒ 工作树未被本闸门弄脏"
+      note "  → 重画产物 = HEAD 里的发布件（$hb）⇒ 图不是陈的，且本闸门没把工作树弄脏"
     fi
   else
     fail=1; note "  🚨拿不到 $LEDGER_PY（要 pillow）⇒ 本闸门判失败，不静默跳过；换解释器： LEDGER_PY=<python> bash tools/run_gates.sh 4"
@@ -89,11 +102,23 @@ fi
 if has 6; then rule "⑥ 计数（只报不判）"
   note "  受版本控制文件数 = $(git ls-files | wc -l)（本行现算 ⇒ 正文不许抄死）"
   note "  commit 条数      = $(git rev-list --count HEAD)（同上）"
-  note "  归档             = $(ls results/*.txt 2>/dev/null | wc -l) 张 .txt + $(ls results/dt_r5_dumps/*.json 2>/dev/null | wc -l) 份 r5 dump"
+  # 🚨第三十九刀修的同闸门双口径：旧版这里用 `ls results/*.txt`（工作树列举），而上面「受版本控制文件数」用
+  #   `git ls-files` ⇒ 把一张判决表从版本控制里摘掉，这条读数照旧报原数。现在两条都用 git ls-files（口径一致）
+  note "  归档             = $(git -c core.quotePath=false ls-files results | grep -c '\.txt$') 张 .txt + $(git -c core.quotePath=false ls-files results | grep -c '\.json$') 份 dump（口径 = 受版本控制，与上面两行一致）"
   dirty="$(git status --porcelain | wc -l)"
   note "  工作树未提交改动 = $dirty 行（提交前非 0 是正常的，提交后应为 0）"
 fi
 
 rule "总退出码"
-[ "$fail" -eq 0 ] && { echo "  ✅ 六道闸门全绿（①结构 ②溯源 ③对齐 ④对账 ⑤口径 ⑥计数）⇒ 本仓库的绿灯可对外复算"; exit 0; }
-echo "  🚨有闸门不绿 ⇒ 不许 commit / 不许外发"; exit 1
+NAME=(1:"①结构" 2:"②溯源" 3:"③对齐" 4:"④对账" 5:"⑤口径" 6:"⑥计数")
+RAN=""
+for w in "${WANT[@]}"; do for kv in "${NAME[@]}"; do [ "${kv%%:*}" = "$w" ] && RAN="$RAN ${kv#*:}"; done; done
+ALL="1 ①结构 2 ②溯源 3 ③对齐 4 ④对账 5 ⑤口径 6 ⑥计数"
+if [ "$fail" -eq 0 ]; then
+  if [ "${#WANT[@]}" -eq 6 ]; then
+    echo "  ✅ 六道闸门全绿（$RAN）⇒ 本仓库的绿灯可对外复算"; exit 0
+  fi
+  # 🚨第三十九刀修的假绿：旧版**无条件**印「六道闸门全绿」，即使只传了一个参数 ⇒ 跑子集被替你吹成六道
+  echo "  ✅ 本次**只跑了** $RAN —— 其余闸门本轮**未验证**（$ALL 才是全绿）⇒ 本行不构成「全绿」声明"; exit 0
+fi
+echo "  🚨有闸门不绿（本次跑的：$RAN）⇒ 不许 commit / 不许外发"; exit 1

@@ -262,8 +262,9 @@ is not this paper's question**. Registered as *will not do*.
 - **P2, frozen**: int4, biased packing, VNNI, register tiling, large-bs tuning — all in the disproof list or gated behind P0.
 - **Data that is not in `results/`**: the LADDER 14-cut cumulative ledger (`A/d0 1.758→0.300ms` / `C/d0 6.109→0.756ms`) and the two grey
   diamonds in `fig1` (`+T8` disproof / `+T12b` default-off) come from **the LADDER table in `OPTLOG §1`** ⇒ they **have no md5** (a
-  cumulative ledger is not a single verdict table), but `writeups/make_ledger.py`'s `verify()` **reconciles every cell against the
-  `results/` archives** (the line "all 11 LADDER rows agree cell by cell with the archives" in its output is that check). ⇒ the **only**
+  cumulative ledger is not a single verdict table), but `writeups/make_ledger.py`'s `verify()` **reconciles every cell, both ends,
+  against that LADDER table in `OPTLOG §1` itself** (the line "all 11 LADDER rows (both ends of each cell) agree cell by cell with the
+  archives" in its output is that check; 🚨 not against `results/` — this row's source *is* OPTLOG and `results/` does not contain it). ⇒ the **only**
   exception to "§4 index lists the source of every number in the text", registered explicitly under the table in `writeups/README.md` §4.
 
 ### 7.1 Cross-corpus robustness (reorganising data already held — **not a new measurement**)

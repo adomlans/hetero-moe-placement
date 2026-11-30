@@ -223,7 +223,8 @@ r4 在"该起效的地方全部起效"：双峰 **11/21 → 0/21**、位次项 `
 - **P2 冻结**：int4、biased 打包、VNNI、寄存器分块、大 bs 调优——全部在否证清单里或有 P0 兜底才做。
 - **非 `results/` 的数据源**：LADDER 14 刀累计账（`A/d0 1.758→0.300ms` / `C/d0 6.109→0.756ms`）与 `fig1` 上两个灰菱形
   （`+T8` 否证 / `+T12b` 默认关）出处是 **`OPTLOG §1` 的 LADDER 表** ⇒ 它们**没有 md5**（累计账不是单张判决表），
-  但被 `writeups/make_ledger.py` 的 `verify()` **逐格对回 `results/` 归档**（对账输出里那句「11 行 LADDER 全部与归档逐格一致」就是它）。
+  但被 `writeups/make_ledger.py` 的 `verify()` **逐格两端对回 `OPTLOG §1` 那张 LADDER 表本身**（对账输出里那句「11 行 LADDER(每格两端) 全部与归档逐格一致」就是它；
+  🚨不是对回 `results/` —— LADDER 这条读的就是 OPTLOG，`results/` 里没有它）。
   ⇒ §4 索引头「正文每个数字的出处」的**唯一例外**，已在 `writeups/README.md` §4 表下显式登记。
 
 ### 7.1 跨语料稳健性（已有数据的整理 · **不是新测量**）
