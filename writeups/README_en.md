@@ -136,6 +136,7 @@ hand-entered copy.
 | `2026-11-23_P1-②附6附_磨尺子_drifttrack_r3.txt` | `96ecadf1` | date 20:26:15, header line 4000.449MHz loadavg **0.44/0.56**, 660 rows | re-run of the same K′ tree after fix ⑰ | all gates green (⑥' hard red 0 + transient 1/1029) ⇒ precondition a **green for the first time**; 🚨lands **M0 for the second time** (red e′: O1 ★2 blocks = [], paired `[1.0291, 0.5748, 0.6811]`); bottom_pair 4.18% meets the bar but bottom_seq **16.00%** ⇒ threshold **32.0%** |
 | `2026-11-23_P1-②附6附2_换口径_drifttrack_r4.txt` | `48499173` | date 22:11:10, header line 4000.912MHz loadavg **0.01/0.03**, 686 rows, 305s, ROUNDS=48 ⇒ n=48, main ruler RULER=sum | the only independent variable = the estimator (per-block p50 → block sum): can changing the gauge sharpen the ruler | 🚨lands **M0″ for the third time**: main ruler bottom_pair **8.41%**/bottom_seq **6.94%** ⇒ threshold 16.8% > TARGET 5%; ⭐the main ruler's ★2 detail is empty (bimodality **0/21**), e″ green for the first time (O1 ★2 blocks [1,2]) ⇒ the only red item moves to c″; `O1 GAIN 0.6866` ⇒ ceiling **31.3%** (corroboration only), `H1 T=0.64` |
 | `2026-11-24_P1-②附6附3_B1换装置_drifttrack_r5.txt` | `1f69a7cb` | date 13:01:17, 3511 rows, **five-process** loadavg **0.57/0.74/0.79/0.74/0.72 all <0.8** (idle-gate waits 0/110/110/110/120s), NP=5 ROUNDS=48, wall clock ≈32min | the only independent variable = the replication unit (shots → processes) + randomised arm-creation order: can changing the apparatus sharpen the ruler | 🚨lands **M0‴ for the fourth time**: `bottom_pair` per process `[5.81/5.03/7.42/5.05/4.73]%`, median **5.05%** (vs r4 8.41% = **−3.36pp**) **but still > TARGET=5.0%, short by 0.05pp** ⇒ the landing point may not be ratified; ⭐preconditions a‴/b‴/d‴/e‴ **green simultaneously for the first time** ⇒ only c‴ remains red; `O1 GAIN 0.7285` ⇒ ceiling **27.2%**, `T` cross-process median **0.578** (🚨corroboration only) |
+| `2026-11-30_P1-②附6附6_B6同实例开关_driftonoff_r6.txt` | `4e6c652d` | date 19:30:58, header line `governor=powersave MHz=800.004 loadavg 0.14/0.32/0.64` **<0.8, passes the admission gate**, 2723 rows, **four processes** with wall clock `366~402s` (idle-gate waits 0/120/130/260s), NP=4 ROUNDS=48, main ruler RULER=sum | the only independent variable = the **pairing unit** (cross-instance A1/H1 → [legs-off / legs-on] of one and the same instance) + equal-amount remounting `6 swaps/leg` outside the timing window: does changing the pairing unit sharpen the ruler | 🚨lands **M0⁗ for the fifth time**: ⭐precondition `c⁗`, `bottom_pair⁗` per process `[1.17/3.12/2.92/2.96]%` with cross-process median **2.94%** ≤ TARGET=5.0% ⇒ **green for the first time in six rounds** of the K series (r5 was 5.05%); 🚨the red items go from 1 to **3** — `f⁗` the migration lag `lag⁗` median **7.69%** > 5% ⇒ `threshold⁗` pushed up to **15.4%** (> r5's ≈10.1%), `g⁗` `σ_T` median **0.0804** = **3.65×** `SPACING=0.022` (r5 3.9x ⇒ only 6% lower), `d⁗` the positive control fails the per-block majority; ⇒ `MASK=True`, the question fully masked, and the bet on `K2⁗` refuted. ⭐gate ⑥ **4×1176 = 4704 cells all green** (first-check red 0 / hard red 0 / transient 0) [same-gauge erratum as the 45th cut · pointer added to this row by the 46th cut: the `≈10.1%` in this row is r5's **lowest single-process value**, while the r5 number on the same gauge as `threshold⁗` = **`threshold‴ = 11.8%`** ⇒ the correct rise is `11.8% → 15.4%` (+3.6pp), ledger `OPTLOG` §5.2z14] |
 
 ---
 
@@ -150,11 +151,11 @@ hand-entered copy.
 > ⇒ "not in this table" = not a single verdict table, **not** "no evidence"; the header sentence "the source of every
 > number in the text" has exactly **this one exception**.
 
-### 4.1 The 10 of the 42 `results/` archives (count: recompute) that [did not enter the text] — booked explicitly
+### 4.1 The 10 of the 43 `results/` archives (count: recompute) that [did not enter the text] — booked explicitly
 
 > The 8-character short codes appearing in the deliverables are measured in both directions [script gauge: the first 8
 > md5 characters of `results/*.txt` against the full text of `writeups/*.md`]: after this round filled in the table
-> below = **42 short codes, 0 dangling, all 42 files accounted for** (code count and file count: recompute) [32 cited in the text + 10 booked in this
+> below = **43 short codes, 0 dangling, all 43 files accounted for** (code count and file count: recompute) [33 cited in the text + 10 booked in this
 > section] ⇒ **zero unbooked**; **before the fill-in it was 32 short codes, with 10 files neither cited in the text
 > nor booked**. [Wording finalised: **"not cited in the text" is a deliberate choice, "unbooked" is the leak** — the
 > two may not be written interchangeably, and the two-meaning phrase "zero citations" may not be used again.]
@@ -265,9 +266,13 @@ That conclusion was not designed in, it was forced out by two tables:
 | r3 `§5.2i附` "K′ tree" (sharpening the ruler, only the ruler changes, not the question) | `96ecadf1` | **M0 second time** on account | e′ O1 ★2 blocks = [] (paired `[1.0291, 0.5748, 0.6811]`); bottom_pair 4.18% meets the bar but **bottom_seq 16.00%** ⇒ threshold 32.0% |
 | r4 `§5.2i附2` "K″ tree" (changing the gauge: per-block p50 → block sum) | `48499173` | **M0″ third time** on account | c″ `bottom_pair 8.41%` > TARGET=5.0% (n=48 ≥ N_MIN=45) ⇒ pairing threshold **16.8%** |
 | r5 `§5.2i附3` "K‴ tree" (changing the apparatus: replication unit shots→processes + randomised arm-creation order) | `1f69a7cb` | **M0‴ fourth time** on account | c‴ cross-process `bottom_pair` **median 5.05%** > TARGET=5.0% (short by **0.05pp**) — the other a‴/b‴/d‴/e‴ green together for the first time |
+| r6 `§5.2i附6` "K⁗ tree" (changing the pairing unit: cross-instance → legs-off/legs-on of one instance + equal-amount remounting) | `4e6c652d` | **M0⁗ fifth time** on account | 🚨three reds: `f⁗` `lag⁗` median **7.69%** > TARGET=5.0% ⇒ threshold⁗ **15.4%**, `g⁗` `σ_T` **0.0804** = 3.65× the decision-point spacing, `d⁗` the positive control fails the per-block majority ⇒ the question is fully masked (`MASK=True`); ⭐`c⁗` `bottom_pair⁗` median **2.94%**, green for the first time in six rounds |
 
 (r2 `3efbe364` is the **apparatus-void round**: gate ⑥ 1027/1029 was in fact false red from the predicate of fix ⑰ not
 being updated, measured hard red 0 + transient 2, lands M0 **not ratified**, kept only as a process file.)
+
+(r6 `4e6c652d` is **the only table where the bottom passes and the red is somewhere else**: for the first time the red items of the five rounds
+no longer fall on `bottom_pair` but on **the cost the pairing method carries itself** (`lag⁗ 7.69%` ⇒ threshold⁗ 15.4%) and on **the error band of `T`** (`σ_T` = 3.65× the decision-point spacing).)
 
 **r4's real output = the first time the cause of death was refuted from "sampling noise" and shown to be [a fixed
 arm-identity effect]**. Four pieces of evidence:
@@ -329,6 +334,34 @@ need the user's nod.
 🚨 Boundary: no added shots, no lowering of `TARGET=5.0`/`T_LO=0.60`/`thr_rel=0.05`, not one old table touched,
 `swapper` still defaults to `"sync"`.
 
+**Fifth re-statement (added 2026-11-30, evidence `4e6c652d` = `§5.2i附6`, the B6 same-instance switch round)**: B6 changed the pairing unit from
+"across instances" to "[legs-off / legs-on] of one and the same instance", and the cross-process median of `bottom_pair⁗` fell from `5.05%` to
+**`2.94%`** ⇒ **`c⁗` green for the first time in six rounds**; that much was bought. But the landing point is still **M0⁗ = the fifth booking**,
+because the red items became **the cost of the pairing method itself**: `lag⁗` median **`7.69%`** > `TARGET=5.0%` ⇒ the pairing threshold⁗ is
+pushed up to **`15.4%`** (above r5's ≈10.1%); the median `σ_T` **`0.0804`** = **`3.65×`** the decision-point spacing `SPACING=0.022`
+(r5 was 3.9x ⇒ only a 6% drop)
+
+> **[erratum · the 45th knife]** In the sentence above, writing r5's threshold as `≈10.1%` is **the wrong gauge**: that is the **lowest
+> single-process value** among r5's five processes (p4, evidence `1f69a7cb` L2598); the r5 number on the same gauge as r6's cross-process
+> `threshold⁗` is **`threshold‴ = 11.8%`** (`1f69a7cb` L3455) ⇒ the correct rise = **`11.8% → 15.4%` (+3.6pp)**, not +5.3pp (on the "median of
+> the per-process thresholds" gauge it is `14.1% → 15.4%`). **The conclusion does not change**: the bottom went down and the threshold went up,
+> neither the landing point nor the number of bookings moves. Note also that the two thresholds only share a slot in the formula — the
+> dominant term changed its name (r5 = the rank bottom `bottom_order` / r6 = the migration lag `lag⁗`), they are not the same physical
+> quantity. Not one old character is deleted; ledger: `OPTLOG` §5.2z14. [correction by the 46th knife: this line originally wrote r6's dominant
+> term as `threshold⁗` (that is the name of the **threshold**); the archive's own name is `lag⁗` = `4e6c652d` L2665; the same mistake in three
+> deliverables is corrected together, ledger: `OPTLOG` §5.2z15]
+
+⇒ **"changing the pairing unit compresses the error band of T" is directly refuted**: the resolution bottleneck of `T` is not the pairing unit.
+🚨The uglier item: **the extra-criterion prediction that B6 actually wanted to buy** (the cross-process spread of `T` should collapse relative
+to r5) **is judged "not evaluated"** — landing on `M0⁗` triggers the mask, so the per-process values of `T` are covered together with the
+question ⇒ the r5 reversal to a "one-off per-instance offset" is **neither confirmed nor refuted**. ⇒ **the verdict that this machine's ruler
+is [unfit] is re-stated for the fifth time**, and this was the cleanest characterisation of the five rounds (the bottom already passes, the red
+sits in the pairing cost and in σ_T). **B6 is consumed here**: it = the sixth and last time the ruler is touched ⇒ **the only way back to
+measurement is B3 (change the physical machine, archived as shelved: there is no second machine available)**; and the `d⁗` red turned out to be
+a direction-gauge defect in the combiner's cross-process implementation (the positive control is slower with its leg on by design, yet was
+required to be "faster"), **which does not affect the landing point** (`f⁗/g⁗` are red independently); it is registered as a `fix ⑲` candidate,
+but **fixing it = touching the ruler for the seventh time = forbidden**.
+
 ---
 
 ## 7. Limitations and future work (the honest version, no sugar-coating)
@@ -342,7 +375,7 @@ need the user's nod.
 | **sample resolution** | ✅**catch-up run is in the archive**: the `BS=512` quality table `13f8740c`. The remaining problem is only in the bs=1/128 cells: the top-1 denominator is that cell's bs, T=128 gives only **0.78pp**, T=1 is a **single-token coin** | the bs=512 setting's resolution **0.195pp** is usable; those bs=1 rows are still only readable for the order of magnitude of KL/TV |
 | **the cross-process axis** | methodology 26 was just established: absolute values have second-process evidence only at bs=128, not at bs=1/32 | the 3 bimodal cells (all in bf16, where the CPU leg is heavy) get an interval, not a point |
 | **the noise floor** | A 2~3%, C 8~18%; point-to-point exclusivity ⇒ small differences between adjacent gc are not readable | the only pairing in the tables is that dtype knife, and it still has to pass `配对可用` (pairing-usable) |
-| **one-off per-instance offset** (in r4 it was called "fixed arm-identity effect", **r5 reversed the verdict**) | r4: different arm instances of the same configuration differ stably by **≈8%** (`48499173`); r5 (`1f69a7cb`): cross-process + randomised arm-creation order gives median **5.05%**, `σ_inst≈1.6%`, per-process worst cell `\|Δ%\|` range **4.73~7.42%** ⇒ it does not eat shots (n=25→48), does not eat the estimator (p50/block sum), does not eat the arm-creation order, **and does not eat the process count** | 🚨**this machine cannot resolve arm-to-arm differences below ≈5~7%** ⇒ on **this machine** anything smaller than that claiming "X is faster than Y" may not be read; the "BLK=24 + TARGET=5%" ruler is ruled [unusable], **verdict (fourth time)**. **B5 is killed by offline arithmetic**: `k=3` can buy precondition green (`P≈98%`) but the landing point stays unresolvable (the ±1σ of `T` = 3.9x the decision-point spacing; resolving needs `k≈47` = 329 instances = physically impossible) ⇒ all three ways of buying (more shots / more processes / more instances) are closed together. What transfers is the **measurement method** (pre-set decision tree + null control + per-instance offset check), not the numbers on this machine |
+| **one-off per-instance offset** (in r4 it was called "fixed arm-identity effect", **r5 reversed the verdict**) | r4: different arm instances of the same configuration differ stably by **≈8%** (`48499173`); r5 (`1f69a7cb`): cross-process + randomised arm-creation order gives median **5.05%**, `σ_inst≈1.6%`, per-process worst cell `Δ%` range **4.73~7.42%** ⇒ it does not eat shots (n=25→48), does not eat the estimator (p50/block sum), does not eat the arm-creation order, **and does not eat the process count** | 🚨**this machine cannot resolve arm-to-arm differences below ≈5~7%** ⇒ on **this machine** anything smaller than that claiming "X is faster than Y" may not be read; the "BLK=24 + TARGET=5%" ruler is ruled [unusable], **verdict (fourth time)**. **B5 is killed by offline arithmetic**: `k=3` can buy precondition green (`P≈98%`) but the landing point stays unresolvable (the ±1σ of `T` = 3.9x the decision-point spacing; resolving needs `k≈47` = 329 instances = physically impossible) ⇒ all three ways of buying (more shots / more processes / more instances) are closed together. What transfers is the **measurement method** (pre-set decision tree + null control + per-instance offset check), not the numbers on this machine **🚨[added 2026-11-30 for r6 `4e6c652d` · status = not evaluated]**: B6 wanted to test this attribution with "same-instance legs-off/legs-on pairing", but that round landed on `M0⁗` ⇒ the question was masked together with `T` ⇒ the reversal is **neither confirmed nor refuted** ⇒ citing it may only say "r5's reversal, the test never ran"; fifth re-statement of the final verdict. |
 | **the dense tax** | ✅**fixed** (乙-2d traffic-sparse batching landed): zero-traffic experts per frame **35.8→3.6us(fp32, ÷9.9) / 20.6→1.8us(bf16, ÷11.4)**; after batching the bs=1 best **0.184ms** is **34.1%** faster than the same slice pure CPU `0.279ms` | landing scope = segmented: bs=1 uses traffic, bs≥32 uses cat (at bs=128 traffic loses badly, **+238.3%** `25746271`); evidence `64436f8a` / `f17fc0d0` / `25746271` |
 | **placement rule v2** | ✅delivered and it is the default (`v2 = unit price + compute wall`): over four cells at bs=32 on average **2.8%** dearer, at bs=128 **4/4 hits on the global optimum, average excess 0.0%** (v1 was 61.3% / 114.6%). 🚨**still not fixed**: the two bs=1 cells `A fp32 +7.0%`, `C fp32 +8.1%` (the bf16 side +0.0%) — bs=1 has only 2 slots so the rule's inputs degenerate, and widening the tie_band is not the antidote; also the GPU leg lacks a bs compute term | the old price of a placed-wrong setting (v1 era) measures short by **+101~106%** for fp32; the two bs=1 cells must be cited as [known to be non-optimal for the rule], never as the engine's price |
 | **unmeasured item: natural drift on real text** | "how much would picking the best member per segment actually save on a real corpus" **has never been measured** — only a **zero-cost pre-check** was done (`scan_drift.py`: reads gate histograms only, builds no arm, times nothing ⇒ **enters no record, cashes in nothing**), and its route verdict is "the stimulus itself may not exist, and the one-off price tag far exceeds the amount that could be eaten" ⇒ **no ticket filed** | 🚨this text gives **no conclusion, positive or negative,** on "the gain of dynamic placement on real text"; the ceiling anchor that is in the archive **belongs to synthetic drift only**, and its verdict round did not pass its preconditions (corroboration only) ⇒ this line is registered as an **unmeasured item**, not written up as a negative result |
@@ -372,6 +405,9 @@ ROUNDS=25 ./run_all.sh dynpair      # ruler calibration: three arms on the same 
 ROUNDS=3  ./run_all.sh swapcost     # migration price tag: sync vs async_staged (≈3min)
 # the `§5.2i` series (drift tracking, 7 arms x 3 blocks x 24 frames, n=ROUNDS per cell; this is exactly the one r4 used)
 (date; ROUNDS=48 NP=5 ./run_all.sh drifttrackN) 2>&1 | tee /tmp/p1i_drifttrack_r6.txt   # ≈40min; **per-process** header-line loadavg<0.8 to be admitted (next round number r6; B2/B5 are killed ⇒ it runs again only if B3/B6 get the nod)
+(date; ROUNDS=48 NP=4 ./run_all.sh driftonoff) 2>&1 | tee /tmp/p1i_driftonoff_r6.txt   # ✅run completed on 2026-11-30 = verdict table `4e6c652d` (four processes, wall clock 366~402s + idle-gate waits ⇒ ≈33min end to end)
+# 🚨[correction registered 2026-11-30] the drifttrackN line above was a [stale recipe] left over before B6 started (both the round label r6 and the script name are wrong): B6 used driftonoff / NP=4 / tee name p1i_driftonoff_r6.txt.
+#    and **B6 may not be re-run** (it lands on M0⁗ ⇒ a re-run must land on M0⁗ again; "d⁗ is a false red" is not a ground for re-running). The only way back to measurement is B3 (change machine), and it needs the user's nod.
 ```
 
 - The interpreter **must** be `/home/adomlans/miniconda3/envs/dl_lab/bin/python`; **no matplotlib, no network** ⇒ the two figures are hand-drawn with PIL.

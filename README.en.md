@@ -57,7 +57,7 @@ the sentence outside models like to write — "CPU latency 3ms ⇒ 3.5x" — mea
   per frame ⇒ at `bs=1` the best cell is **0.184ms** < the same build on **pure CPU 0.279ms** = **−34.1%** (`64436f8a`).
   🚨 It lands **only at `bs=1`**; at `bs=128` the traffic path loses badly, **+238.3%** (`25746271`).
 
-**The negative result (four pre-registered trees, four unsettled bookings).** One changed variable per round; the criterion values and the rig code are never touched.
+**The negative result (four pre-registered trees, four unsettled bookings).** One changed variable per round; the criterion values and the rig code are never touched. *(2026-11-30 count update: **five pre-registered trees, five unsettled bookings** — added r6 `4e6c652d` = `M0⁗`, the fifth; no word of this line was deleted.)*
 
 | Round | The single changed variable | Landing | The only red item |
 |---|---|---|---|
@@ -65,6 +65,7 @@ the sentence outside models like to write — "CPU latency 3ms ⇒ 3.5x" — mea
 | r3 `96ecadf1` | Change only the star rule (★ → ★2) | **M0, 2nd time** | oracle ★2 blocks = []; `底_pair 4.18%` passed but **`底_序 16.00%`** ⇒ threshold 32.0% |
 | r4 `48499173` | Change only the estimator (per-block p50 → **block sum**) | **M0″, 3rd time** | `底_pair 8.41%` (bimodal 11/21 → **0/21**, `底_序` 16.00% → 6.94%, both worked, still red) |
 | r5 `1f69a7cb` | Change only the replication unit (pass → **process**, NP=5) + randomise arm build order | **M0‴, 4th time** | per-process `底_pair` `[5.81/5.03/7.42/5.05/4.73]%`, median **5.05%**, short by **0.05pp** |
+| r6 `4e6c652d` | Change only the **pairing unit** (instance-to-instance → legs-off vs legs-on **inside one instance**) + equal-cost dummy migrations hung outside the timed window (6/leg) | **M0⁗, 5th time** | ⭐ median `底_pair⁗` **2.94%**, green for the first time in six rounds; the red items are now three: median `滞后⁗` **7.69%** ⇒ threshold⁗ **15.4%**, median `σ_T` **0.0804** = **3.65×** the spacing between decision points, and the positive control also fails the per-block majority ⇒ `MASK=True`, all seven question values masked |
 
 Qualitative conclusion: this box carries a **per-instance one-off offset** (`σ_inst≈1.6%`, worst-cell per-process range `4.73~7.42%`)
 that **does not respond to the number of passes, to the estimator, to arm build order, or to the number of processes**
@@ -72,6 +73,12 @@ that **does not respond to the number of passes, to the estimator, to arm build 
 The escape hatch "buy one more layer of replication" was **killed offline**: `k=3` buys the pre-check at `P(green)≈98%`, but the
 question still cannot be decided (the `±1σ` on `T` is still **3.9x** the spacing between decision points; deciding needs `k≈47`
 = 329 instances = physically impossible).
+2026-11-30 addition (`4e6c652d`): changing the pairing unit to legs-off vs legs-on **inside the same instance**, and hanging equal-cost dummy
+migrations outside the timed window, did land the floor at **2.94%** — green for the first time in six rounds — but the pairing itself carries a
+**7.69%** lag ⇒ the threshold rises to **15.4%** and `σ_T` **0.0804** is still **3.65×** the spacing between decision points, and the positive control
+also fails the per-block majority ⇒ "**this box's ruler is not qualified to answer**" is restated for the **fifth** time, while the attribution this
+round was meant to test (a one-off per-instance offset) is judged **not evaluated** (the question was masked, so is the off-criterion prediction).
+B6 = the sixth and last knife on the ruler ⇒ **consumed**; what is left on the table is a different physical machine (B3, shelved: no second machine).
 
 ---
 
@@ -108,6 +115,8 @@ PY=/home/adomlans/miniconda3/envs/dl_lab/bin/python   # 🚨 this interpreter, n
 ROUNDS=3 ./run_all.sh red            # red lines: do the gates still bite
 ROUNDS=25 ./run_all.sh dynpair       # ruler calibration (empty control + both orders)
 (date; ROUNDS=48 NP=5 ./run_all.sh drifttrackN) 2>&1 | tee /tmp/p1i_drifttrack_r6.txt   # ≈32~40min
+(date; ROUNDS=48 NP=4 ./run_all.sh driftonoffN) 2>&1 | tee /tmp/p1i_driftonoff_r6.txt   # ≈30~35min (the B6 rig)
+# 🚨 the r6 in the two output filenames above is already used by `4e6c652d` ⇒ these two lines are a TEMPLATE: renumber before any real round; nothing is re-run here (B6 is consumed)
 /home/adomlans/miniconda3/envs/dl_lab/bin/python writeups/make_ledger.py   # reconciles before drawing; refuses if numbers disagree
 bash tools/run_gates.sh                        # the six gates in one command (structure / traceability / alignment / ledger / claim scope / counts); exits 1 if any is red
 ```
@@ -133,11 +142,11 @@ Verdict tables are run by the author and committed in full (machine state in the
 | `writeups/README_en.md` | **English wrap-up index** (the translation of `writeups/README.md`: the claim and its three legs, §2 what is measured, the §4 verdict-table index with freshness credentials, §4.1 the ten files booked explicitly, §6.3 the four unsettled bookings, §7 limitations in the honest version) | EN |
 | `README.md` | Chinese front page (authoritative) | ZH |
 | `writeups/paper_short.md` | Chinese short paper (authoritative) | ZH |
-| `writeups/README.md` | deliverable index: §4 lists all 42 archived tables with their freshness credentials (count: recompute), §4.1 accounts for the 10 that never made the text, §7 limitations (honest version) | ZH (English version above) |
+| `writeups/README.md` | deliverable index: §4 lists all 43 archived tables with their freshness credentials (count: recompute), §4.1 accounts for the 10 that never made the text, §7 limitations (honest version) | ZH (English version above) |
 | `writeups/blog1_measurement.md` / `writeups/blog2_two_walls_placement.md` / `writeups/blog3_real_shape_bf16.md` | measurement discipline / the two walls and the price derivation / real shape + bf16 + decode | ZH (all three blogs now also exist in English above) |
 | `RESUME_onepage.md` / `RESUME_onepage_en.md` | **one-page resume** (the English file is the translation of the Chinese one; identity fields and no e-mail address — contact is via Issues) | ZH + EN (English translated) |
 | `OPTLOG.md` | the lab log itself (4000+ lines: pre-registration, landing, bookings, invalidations) | ZH |
-| `results/` | **42 verdict tables + 5 five-process dumps from r5** (count: recompute) | raw |
+| `results/` | **43 verdict tables + 5 five-process dumps from r5 = 48 files** (count: recompute) | raw |
 
 🚨 **Translation status, stated as a rule instead of a list**: every file in this repository whose prose carries a claim now has
 an English counterpart, and **which** files those are is machine-decidable rather than remembered: `git ls-files | grep -E

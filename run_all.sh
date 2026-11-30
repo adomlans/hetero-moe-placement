@@ -26,6 +26,10 @@
 #   ./run_all.sh swapcost           # 判决表: 迁移价签 sync vs AsyncSwapper(侧 stream+pinned+预存表) —— 「换一次 ~15ms=3~4 帧」这张价签该不该重贴 (P1-②附3)
 #   ./run_all.sh drifttrack         # 判决表: 段内最优成员真的移动时 dyn 滞回开关追不追得上 —— 追踪率 T + oracle-per-block 上限锚 + 反应延迟 (P1-②附6)
 #   ./run_all.sh drifttrackN      # §5.2i附3 B1 换装置轮: NP 个【独立进程】各跑一遍 drifttrack(建臂序各自随机)
+#   ./run_all.sh driftonoff       # §5.2i附6 B6 同实例开关配对轮(r6): NP 个独立进程各跑一遍 bench_driftonoff
+#                                   #   配对单位 = 同一台引擎内 关腿/开腿(第六次也是最后一次动尺子)
+#                                   #   用法: ROUNDS=48 NP=4 ./run_all.sh driftonoff   (冒烟实测每进程≈410s=8s/轮x49+建臂19s, NP=4 串行≈28min+等空载)
+#                                   #   出表后判决表全文贴回; 门槛 header loadavg<0.8; 头载超 0.8 的轮次只读相对值
 #                                 #   + 跨进程组合器印 K‴ 落点 —— 消「臂身份固定效应」, 🚨 不是第五次加发数
 #   ./run_all.sh dtype              # 判决表: GPU 半边热专家权重 fp32->bf16/fp16 —— 每帧少读一半字节值多少 + 放置规则重定价 (乙-2c)
 #   ./run_all.sh dtrate             # 归因探针: 裸 mm(不套图) 的 fp32/bf16/fp16 等效带宽 —— 判断降精该兑现多少、差距卡在哪张算子 (乙-2c)
@@ -94,6 +98,26 @@ case "$1" in                    # 短名 -> 脚本
     done
     echo "== $PY combine_drifttrack.py $OUTD =="
     "$PY" combine_drifttrack.py "$OUTD" || exit 1
+    exit 0;;
+  driftonoff)
+    NPv=${NP:-4}; OUTD=${OUTD:-/tmp/don_r6}
+    mkdir -p "$OUTD"; find "$OUTD" -maxdepth 1 -name 'p*.json' -delete
+    echo "== B6 同实例开关配对轮(§5.2i附6): NP=$NPv 个独立进程 -> $OUTD | 每进程 ROUNDS=${ROUNDS:-48} 逐字不动(🚨 不是第五次加发数; 换的是配对单位) =="
+    for i in $(seq 1 "$NPv"); do
+      # 🚨 等空载闸门(沿用 drifttrackN 的做法): 上一进程的 12 线程会把 1-min loadavg 顶上去。
+      #    每 10s 查一次, <0.8 才起下一个进程; 上限 300s, 超时打印 🚨 但照跑(头载列会记下这笔账)。
+      waited=0
+      while :; do
+        la=$(cut -d' ' -f1 /proc/loadavg)
+        awk -v x="$la" 'BEGIN{exit !(x+0<0.8)}' && break
+        if [ "$waited" -ge 300 ]; then echo "🚨 p$i 等空载超时 ${waited}s loadavg=$la —— 照跑, 头载列记账"; break; fi
+        sleep 10; waited=$((waited+10))
+      done
+      echo "---- 进程 p$i $(date '+%F %T') loadavg=$(cut -d' ' -f1 /proc/loadavg) 等空载=${waited}s ----"
+      BUILD_SEED=$i PROCID=p$i DUMP="$OUTD/p$i.json" "$PY" bench_driftonoff.py || exit 1
+    done
+    echo "== $PY combine_driftonoff.py $OUTD =="
+    "$PY" combine_driftonoff.py "$OUTD" || exit 1
     exit 0;;
   dtype)   set -- bench_dtype.py "${@:2}";;
   dtrate)  set -- bench_dtype_rate.py "${@:2}";;

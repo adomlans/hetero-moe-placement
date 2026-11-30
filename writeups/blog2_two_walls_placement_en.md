@@ -357,6 +357,12 @@ block length 24 frames × collectable ceiling 3.17ms/frame ⇒ the excuse "too e
 whether the dynamic mechanism can actually collect that gain, this box's ruler **is not entitled to answer** (four
 bookings; and that ≈8% offset was re-ruled in r5 as **per-instance one-off**, `σ_inst≈1.6%`, worst per-process cell range
 `4.73~7.42%` — all details in blog1 §9 and README §6.3.)
+Added 2026-11-30 (`4e6c652d` = **the fifth** booking, landing `M0⁗`): once B6 changed the pairing unit to [legs off / legs on of one
+and the same instance], the median of `底_pair⁗` went down to **2.94%** (green for the first time in six rounds), but the pairing's own lag
+**7.69%** pushed the threshold up to **15.4%** and `σ_T` **0.0804** is still **3.65×** the decision-point spacing ⇒ "this box's ruler is not
+entitled to answer" is **reasserted for the fifth time**; and the sentence above about "r5 re-ruled it a per-instance one-off" was judged
+**not evaluated** in r6 (the question is masked) ⇒ **it may not be cited as established**. B6 is consumed (the sixth and last time the ruler
+is touched); the only way out left is a different physical machine (B3, shelved for want of a second machine).
 
 > **The fifth leg's bill**: price tag = one-off **19.9ms** (sync) / ≈4.4ms (async_staged, 🚨needs the user's nod before it
 > becomes the default), with the steady-state term **4.645ms/frame** booked separately; the switch threshold `thr_rel=5%`

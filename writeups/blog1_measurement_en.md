@@ -27,7 +27,7 @@ measured number plus a pointer back to the archived evidence.
 One-sentence conclusion: **on this i5-10400 + RTX3060, the cost of "saying one sentence truly" is about a third of the cost of
 "building the system".**
 (§9 is appendix-like: it takes the four unsettled bookings as its measurement object and shows how a **pre-registered decision
-tree** separates "no effect was measured" from "this machine cannot measure the effect".)
+tree** separates "no effect was measured" from "this machine cannot measure the effect".) [count registered: §9 now holds r1/r3/r4/r5/r6 = **five unsettled bookings**; the sentence above was written when the count stopped at r5.]
 
 ---
 
@@ -226,8 +226,10 @@ however pretty they are — this is what blocks the most common self-deception, 
 against a different threshold". This project paid four unsettled bookings for that (`c299b2b9` K0, `96ecadf1` M0 second time,
 `48499173` M0″ third time, `1f69a7cb` M0‴ fourth time), and what it bought is: **the claim "adaptive" has still not been validly
 assessed once to this day** — that sentence has evidence behind it, it is not modesty.
+The fifth booked table arrived on 2026-11-30 (`4e6c652d`, landing **M0⁗, fifth time**) ⇒ the sentence above **still holds today**, and
+it gained one more layer: on that round even the meta-question **why the ruler is unfit failed to get a verdict** (see the end of §9.2).
 
-### 9.2 Four unsettled bookings, each dying somewhere else
+### 9.2 Four unsettled bookings, each dying somewhere else [the count is **five** now — r6's cause of death (`4e6c652d`) is appended at the end of this section; not one character of the old heading moved]
 
 | Cut | The single changed variable | Landing | Where the only red item was |
 |---|---|---|---|
@@ -235,6 +237,7 @@ assessed once to this day** — that sentence has evidence behind it, it is not 
 | r3 | change only the ruler (★ star → ★2: both clusters must agree in sign) | M0, 2nd time | oracle ★2 blocks = empty; `底_pair 4.18%` passed but `底_序 16.00%` ⇒ threshold 32.0% |
 | r4 | change only the estimator (per-block p50 → block sum) | M0″, 3rd time | `底_pair 8.41%` > 5% (n=48 ≥ N_MIN=45) ⇒ threshold 16.8% |
 | r5 | change only the replication unit (pass → process) + randomise arm build order | M0‴, 4th time | median `底_pair 5.05%` > 5% (**short by 0.05pp** ⇒ the landing may not be ratified) |
+| r6 | change only the **pairing unit** (across instances → legs-off / legs-on of one and the same instance) + equal-amount remounting 6 swaps/leg outside the timing window | M0⁗, fifth time | ⭐median `底_pair⁗` **2.94%**, green for the first time in six rounds; 🚨the red items became three: median `滞后⁗` **7.69%** ⇒ threshold⁗ **15.4%**, `σ_T` **0.0804** = **3.65×** the decision-point spacing, the positive control fails the per-block majority ⇒ the question is fully masked |
 
 r4 is the cut where **the change of basis worked everywhere it was supposed to**: bimodal cells **11/21 → 0/21**, the order term
 `底_序` **16.00% → 6.94%**, the oracle anchor green for the first time. The only red item was still the same one. Only now is it
@@ -244,6 +247,28 @@ r5 changed one more dimension: **the replication unit went from "pass" to "proce
 order randomised), `底_pair` per process `[5.81/5.03/7.42/5.05/4.73]%`, median **5.05%** — 3.36pp below r4's 8.41%, **but it did
 not cross 5%**, so the fourth booking; the difference is that this time a‴/b‴/d‴/e‴ were green simultaneously for the first time
 and the only red item left was `c‴`.
+r6 (`4e6c652d`) changed the **third dimension: the pairing unit**. Instead of comparing instance A against instance B, it compares **[this leg
+switched off] against [the very same leg switched on]**, and outside the timing window both legs are given the **same amount of empty remounting**
+(6 swaps/leg) so that the bill for "carrying something" shows up on both sides at once. The bottom did collapse: `底_pair⁗` per process
+`[1.17/3.12/2.92/2.96]%`, median **2.94%** (r5 was 5.05%) ⇒ **`c⁗` green for the first time in six rounds**. But the landing is still **M0⁗ = the
+fifth booking**, because the red items became three: **the pairing method carries its own lag** (`滞后⁗` median **7.69%** > 5%, which pushes the
+pairing threshold up to **15.4%**, above r5's ≈10.1%); the error band of `T` did not move at all
+
+> **[erratum · the forty-fifth knife]** In the sentence above, writing r5's threshold as `≈10.1%` is **the wrong gauge**: that is the **lowest
+> single-process value** among r5's five processes (p4, evidence `1f69a7cb` L2598); the r5 number on the same gauge as r6's cross-process
+> `threshold⁗` is **`threshold‴ = 11.8%`** (`1f69a7cb` L3455) ⇒ the correct rise = **`11.8% → 15.4%` (+3.6pp)**, not +5.3pp (on the "median of the
+> per-process thresholds" gauge it is `14.1% → 15.4%`). **The conclusion does not change**: the bottom went down and the threshold went up, neither
+> the landing nor the number of bookings moves. Note also that the two thresholds only share a slot in the formula — the dominant term changed its
+> name (r5 = the rank bottom `底_序` / r6 = the migration lag `滞后⁗`), they are not the same physical quantity. Not one old character is deleted;
+> ledger: `OPTLOG` §5.2z14. [correction: this line originally wrote r6's dominant term as `threshold⁗` (that is the name of the **threshold**);
+> the archive's own name is `滞后⁗` = `4e6c652d` L2665; the same mistake in three deliverables is corrected together, ledger: `OPTLOG` §5.2z15]
+
+(`σ_T` median **0.0804** = **3.65×** the decision-point spacing `0.022`, r5 was 3.9x ⇒ only a 6% drop); and the positive control fails the
+per-block majority. 🚨The genuinely scientific output of this knife — the **extra-criterion prediction** that "once the pairing is clean the
+cross-process scatter of `T` should collapse" — was judged **"not evaluated"**: landing on `M0⁗` triggers the mask, so `T` gets covered together
+with the question ⇒ **neither confirmed nor refuted**. So the conclusion of this piece does not change: **after five unsettled bookings "adaptive"
+still has not been validly assessed once**; and B6 = the sixth and last time the ruler is touched ⇒ it is consumed, and the only thing left on the
+table is changing the physical machine (B3, shelved).
 
 ### 9.3 The arm-identity fixed effect (r4's wording, **reclassified in r5**): an 8% **unrelated to ground truth**
 
@@ -307,7 +332,7 @@ The "change machines" branch was therefore formally reached — and before spend
    specified the rig change for the next cut. r5 then took it apart: **the magnitude half survived, the attribution half
    ("arm identity") died** ⇒ reclassified as a per-instance one-off. **The value of a negative result depends on whether you
    measured its cause of death** — on this project all four attempts on dynamic placement landed as unsettled bookings, and
-   what they delivered was four cause-of-death qualifications.
+   what they delivered was four cause-of-death qualifications. [count registered: the fifth one arrived on 2026-11-30 (`4e6c652d`, `M0⁗`), so what these four — now five — rounds delivered is five cause-of-death qualifications; not one old character on this line is deleted.]
 4. **Division inflates relative error — "is this ruler fit to decide this landing" has to be computed beforehand.** r5's question
    was `T = (1−GAIN[H1]) / (1−GAIN[O1])`: the numerator `1−GAIN[H1]` is only `0.1535`, so the **absolute** scatter of `GAIN`
    itself, `3.8%`, becomes a **20.7% relative error** once divided in; the denominator `1−GAIN[O1]=0.2715` only inflates by

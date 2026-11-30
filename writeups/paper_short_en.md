@@ -158,7 +158,7 @@ decision and cannot be the threshold.**
 (A1/A2/A3/C1/H1/H2 all 0 times / 0ms). ⇒ the "saves 20%~27%" seen in earlier dyn tables happened **outside the timed rounds**
 (at start-up), and under the timed caliber it can only be read as **【one-shot placement at start-up】**.
 
-### 6.2 The rig: a corpus whose membership really drifts + four trees, four unsettled bookings
+### 6.2 The rig: a corpus whose membership really drifts + four trees, four unsettled bookings [count update 2026-11-30: **five trees, five unsettled bookings** — r6 `4e6c652d` adds the fifth landing `M0⁗`]
 
 | Cut | The single changed variable | Landing | The only red item |
 |---|---|---|---|
@@ -166,6 +166,7 @@ decision and cannot be the threshold.**
 | r3 `96ecadf1` | Change only the ruler (★ → ★2: both clusters must individually pass and agree in sign) | **M0, 2nd time** | oracle ★2 blocks = []; `底_pair 4.18%` passed but **`底_序 16.00%`** ⇒ threshold 32.0% |
 | r4 `48499173` | Change only the estimator (per-block p50 → **block sum**; criterion values and rig code untouched) | **M0″, 3rd time** | `底_pair 8.41% > 5%` (n=48 ≥ N_MIN=45) ⇒ threshold 16.8% |
 | r5 `1f69a7cb` | Change only the replication unit (**pass → process**, NP=5) and randomise arm build order | **M0‴, 4th time** | cross-process median of `底_pair` **5.05%** > 5% (short by **0.05pp**) — a‴/b‴/d‴/e‴ green simultaneously for the first time |
+| r6 `4e6c652d` | Change only the **pairing unit** (across instances → legs-off / legs-on of one and the same instance) + equal-amount remounting 6 swaps/leg outside the timing window | **M0⁗, 5th time** | ⭐cross-process median `底_pair⁗` **2.94%** ≤ 5% (green for the first time in six rounds); 🚨three red items: `滞后⁗` **7.69%** ⇒ threshold⁗ **15.4%**, `σ_T` **0.0804** = 3.65× the spacing, the positive control fails the per-block majority ⇒ `MASK=True` and the question is fully masked |
 
 (r2 `3efbe364` is the voided-rig round: gate ⑥ 1027/1029 turned out to be a **false red** from an un-updated predicate — measured hard
 reds 0 + transient 2 ⇒ lands at M0, **not ratified**.)
@@ -174,6 +175,27 @@ r4 worked exactly where it was supposed to: bimodality **11/21 → 0/21**, the o
 green for the first time. The single red item was still the same one ⇒ one must answer "why neither more passes nor a better
 estimator fixes it". r5 changed the **unit of replication**: the median of `底_pair` went **8.41% → 5.05%**
 (per-process `[5.81/5.03/7.42/5.05/4.73]%`) = halved, but **did not cross TARGET=5%**, by 0.05pp ⇒ fourth unsettled booking.
+r6 (`4e6c652d`) changed the **pairing unit**: legs-off against legs-on of one and the same instance, with an **equal amount of empty remounting**
+(6 swaps/leg) hung on both legs outside the timing window. The median of `底_pair⁗` went **5.05% → 2.94%** (per-process `[1.17/3.12/2.92/2.96]%`)
+⇒ pre-check `c⁗` **green for the first time in six rounds**; but the red items became three: the pairing carries its own lag `滞后⁗`, median
+**7.69%** > 5% ⇒ threshold⁗ **15.4%** (above r5's ≈10.1%), median `σ_T` **0.0804** = **3.65×** the decision-point spacing
+
+> **[erratum · the forty-fifth knife]** In the sentence above, writing r5's threshold as `≈10.1%` is **the wrong gauge**: that is the **lowest
+> single-process value** among r5's five processes (p4, evidence `1f69a7cb` L2598); the r5 number on the same gauge as r6's cross-process
+> `threshold⁗` is **`threshold‴ = 11.8%`** (`1f69a7cb` L3455) ⇒ the correct rise = **`11.8% → 15.4%` (+3.6pp)**, not +5.3pp (on the "median of
+> the per-process thresholds" gauge it is `14.1% → 15.4%`). **The conclusion does not change**: the bottom went down and the threshold went up,
+> neither the landing nor the number of bookings moves. Note also that the two thresholds only share a slot in the formula — the dominant term
+> changed its name (r5 = the rank bottom `底_序` / r6 = the migration lag `滞后⁗`), they are not the same physical quantity. Not one old
+> character is deleted; ledger: `OPTLOG` §5.2z14. [correction: this line originally wrote r6's dominant term as `threshold⁗` (that is the name of
+> the **threshold**); the archive's own name is `滞后⁗` = `4e6c652d` L2665; the same mistake in three deliverables is corrected together, ledger:
+> `OPTLOG` §5.2z15]
+
+(`SPACING=0.022`; r5 was 3.9x ⇒ only a 6% drop ⇒ **the resolution bottleneck of `T` is not the pairing unit**), and the positive control fails
+the per-block majority ⇒ landing **M0⁗, the fifth booking**. 🚨This paper therefore **withdraws the "established" status of an attribution that
+was taking shape**: r6 had planned to use the clean pairing to test r5's reclassification to a **per-instance one-off offset**, but that
+extra-criterion prediction was judged **"not evaluated"** (the mask covers `T` along with the question) ⇒ the reclassification is **neither
+confirmed nor overturned**, and this paper cites it only as "not evaluated". B6 = the sixth and last time the ruler is touched ⇒ **consumed**;
+to decide this again the only option left is a different physical machine (B3, shelved for want of a second usable machine).
 
 ### 6.3 Qualification: arm-identity fixed effect ≈8% → **per-instance one-off offset** (this paper's technical contribution)
 
@@ -298,3 +320,6 @@ ROUNDS=25 ./run_all.sh dynpair      # ruler calibration (empty control + both or
 **The discipline of this paper is itself part of the deliverable**: criteria written down before the run, landings evaluated by code,
 a failed pre-check blocking the question, the primary ruler designated before the run (no picking a favourite between two rulers),
 and not one old table touched. The four unsettled bookings are the price list of that discipline.
+The fifth price list arrived on 2026-11-30 as `4e6c652d` (M0⁗, the fifth booking): what it bought is not an answer but **the fact
+that some answers cannot be bought with this rig** — the bottom now passes (`2.94%`), what is red has moved to the pairing method's
+own cost and to the error band of `T`, and the attribution that was supposed to be tested was judged **not evaluated**.
