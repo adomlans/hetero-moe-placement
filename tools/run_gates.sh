@@ -26,6 +26,9 @@ PY="${PY:-python3}"
 LEDGER_PY="${LEDGER_PY:-/home/adomlans/miniconda3/envs/dl_lab/bin/python}"
 export PYTHONUTF8=1
 WANT=("$@"); [ ${#WANT[@]} -eq 0 ] && WANT=(1 2 3 4 5 6)
+# 🚨第四十二刀守卫（只收紧不放宽）：编号只认 1~6。实测 `bash tools/run_gates.sh 48`（把刀号误当参数）
+#   ⇒ 旧版一个闸门都不跑却 exit 0，聚合行印「本次只跑了」（后面是空的）⇒ 这种 rc=0 会被误读成「六道绿」
+for w in "${WANT[@]}"; do case "$w" in 1|2|3|4|5|6) ;; *) echo "🚨未知闸门编号 '$w'（只认 1 2 3 4 5 6）⇒ 空跑不算绿" >&2; exit 2 ;; esac; done
 has() { local w; for w in "${WANT[@]}"; do [ "$w" = "$1" ] && return 0; done; return 1; }
 fail=0; note() { printf '%s\n' "$*"; }
 rule() { printf '\n=== %s ===\n' "$*"; }

@@ -331,7 +331,7 @@ ROUNDS=3  ./run_all.sh swapcost     # 迁移价签：sync vs async_staged（≈3
 #    且 **B6 这张表已禁重跑**（落 M0⁗ ⇒ 重跑必然仍 M0⁗；不许以「d⁗ 是假红」为由重跑）。要再动测量只剩 B3（换机器），且需用户点头。
 ```
 
-- 解释器**必须**是 `/home/adomlans/miniconda3/envs/dl_lab/bin/python`；**无 matplotlib、无网络** ⇒ 两张图是 PIL 手画。
+- 解释器**必须**是 `/home/adomlans/miniconda3/envs/dl_lab/bin/python`；**无 matplotlib、无网络** ⇒ 两张图是 PIL 手画。  　🚨**「无网络」只对 HF 成立（第 42 刀勘误）**：今日现测 `pypi.org` = **HTTP 200**、`huggingface.co` = **Connection refused** ⇒ 正确口径 = **HF 不可达**（权重与语料只能本地）、**PyPI 可达**；另「跑 committed 脚本 ⇒ 与入库图逐字节相同」这条回执**只在 `Pillow >= 11.0` 上成立**（逐版本实测 `11.0.0 / 11.3.0 / 12.2.0 / 13.0.0` 与入库件逐字节相同，`9.4.0` 与 `10.2.0/10.4.0` 各成一家族）。
 - 计时表入库门槛：头行 **loadavg < 0.8**、`ROUNDS ≥ 7`、同进程轮转配对 + p50、**禁 min-of-N**。
 - 判决表**由人自跑并贴全文**；模型自跑（冒烟/归因/诊断）一律标「不进记录」。
 - 六道闸门的**一条命令版** = `bash tools/run_gates.sh`（结构 / 溯源 / 对齐 / 对账 / 口径 / 计数 ⇒ 一个聚合退出码，不绿它自己 exit 1），

@@ -122,6 +122,9 @@ ROUNDS=25 ./run_all.sh dynpair       # 尺子标定（空对照 + 正反序）
 bash tools/run_gates.sh                        # 六道闸门一条命令版（结构/溯源/对齐/对账/口径/计数）⇒ 不绿它自己 exit 1
 ```
 
+
+- 🚨**「跑 committed 脚本 ⇒ 与入库图逐字节相同」这条回执的成立条件 = `Pillow >= 11.0`**（闸门④ 同样带这条前提）：逐版本实测 `11.0.0 / 11.3.0 / 12.2.0 / 13.0.0` 与入库件逐字节相同，`9.4.0` 与 `10.2.0/10.4.0` 各成一家族 ⇒ 拿旧家族那几个版本复算会得到一条**假红**（重画 ≠ HEAD）；差异只在笔画光栅化，画布上每个数一字不差。账在 `OPTLOG.md` §5.2z17。
+- 🚨**闸门编号只认 1~6**：`bash tools/run_gates.sh` **不带参数** = 六道全跑；传进一个不在 1~6 里的数（例如把刀号 `48` 误当参数）旧版会**空跑并回 rc=0** ⇒ 现已加守卫：未知编号立刻 **exit 2**（只收紧不放宽）。
 依赖：`torch`（CUDA）、`pillow`（出图）、`safetensors` + 权重 `HuggingFaceTB/SmolLM-135M`（≈270MB，
 联网自动下；离线就从 `~/.cache/huggingface/hub/models--HuggingFaceTB--SmolLM-135M` 拷）；AVX2 扩展由
 `torch.utils.cpp_extension` 现场编译（需 `g++` + `ninja`，首次 import ≈10s）。
