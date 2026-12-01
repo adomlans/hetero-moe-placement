@@ -23,6 +23,16 @@ P0-④b 交付件之一：总账图（两张 PNG）
    图上按纪律把两峰都画出来并标注，不选一个当"真值"。
 """
 import io, os, re, sys
+# 🚨第四十三刀：钉死 LC_CTYPE（只收紧，不改判据）。凭据 §5.2z18 = 同一份脚本 + 同一份归档，
+#   在 LC_CTYPE=zh_CN.UTF-8 下画出的字节 = `36ef76f883eb` 族，在非 CJK locale 下 = `eb32edd5b080` 族，
+#   像素差 fig1 12,201 / fig2 21,279 个（数字一个字不差，差在**字形位置**：raqm 把当前 locale 的语言交给
+#   HarfBuzz ⇒ 语言条件化的 OpenType 字距/替换命中不同）。不钉死 ⇒ 闸门④ 的「重画 = HEAD 字节」
+#   在这台机上永远做不到。钉死后三种 locale 全部 = `eb32edd5b080` = 入库发布件 ⇒ **零重画**。
+import locale as _loc
+try:
+    _loc.setlocale(_loc.LC_CTYPE, "C.UTF-8")
+except _loc.Error:
+    _loc.setlocale(_loc.LC_CTYPE, "C")
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))

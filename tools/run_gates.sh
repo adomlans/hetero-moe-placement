@@ -100,6 +100,9 @@ if has 4; then rule "④ 台账对账：$LEDGER_PY writeups/make_ledger.py"
       git checkout -- writeups/fig1_ladder.png writeups/fig2_exchange.png
       fail=1; note "  🚨重画产物与 HEAD 里的发布件字节不符（HEAD $hb -> 重画 $a）⇒ 已回滚，但这条判失败"
       note "    两种成因都要查：① 库内脚本/归档改了而发布件没跟着提交（陈旧）② 发布件被手改过。修法 = 把重画件提交上去"
+      note "    🚨第三种成因（第四十三刀登记，§5.2z18）= 产物字节由**环境**决定：LC_CTYPE 参与 raqm→HarfBuzz 的语言条件化字距，"
+      note "      同一份脚本在 zh_CN.UTF-8 与非 CJK locale 下画出两族字节（库里已钉死 LC_CTYPE ⇒ 本闸门不再随环境变）。红时现场一并印出："
+      note "      LC_CTYPE=${LC_CTYPE:-未设} LC_ALL=${LC_ALL:-未设} LANG=${LANG:-未设} LEDGER_PY=$("$LEDGER_PY" -V 2>&1 | head -1) PIL=$(LC_ALL=C "$LEDGER_PY" -c 'import PIL;print(PIL.__version__)' 2>/dev/null)"
     else
       note "  → 重画产物 = HEAD 里的发布件（$hb）⇒ 图不是陈的，且本闸门没把工作树弄脏"
     fi
