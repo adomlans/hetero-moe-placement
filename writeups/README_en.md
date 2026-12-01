@@ -246,7 +246,7 @@ only gap is the change-of-corpus cell (KL/A 0.85 vs oracle 0.59), and the replac
 🚨 cross-policy p50 in dyn rounds is **unreadable** (noise floor 15~39%: no rotation between policies + desktop core
 grabbing); only the mechanism column and the quality column may be read.
 
-### 6.3 Drift and migration: in **this project's four attempts** dynamic placement was never validly assessed even once (an honest account)
+### 6.3 Drift and migration: in **this project's four attempts** dynamic placement was never validly assessed even once (an honest account)[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
 
 **Conclusion first**: every **quotable** gain this project has about placement comes from **a one-off placement at
 start-up** (choosing the resident set by the unit price `u_e`), not from "moving experts along with the traffic drift".
@@ -257,7 +257,7 @@ That conclusion was not designed in, it was forced out by two tables:
 | `d9d54f5b` (dynpair r2, n=25) | **0 decisions per arm in the scoring round** (A1/A2/A3/C1/H1/H2 all 0 times/0ms) | that "saves 20%~27%" in the earlier dyn tables happened **outside the scoring round**, and can only be read as [a one-off placement at start-up] |
 | `48499173` (drifttrack r4, n=48) | the scoring round did fire (H1 144 times/2208ms, H2 96 times/1489ms), but **the three questions may not be read** | having decisions ≠ being assessed; assessment requires the ruler to pass its preconditions first |
 
-**Four pre-set decision trees, four times all died on [the ruler's preconditions]; the question was never read once**
+**Four pre-set decision trees, four times all died on [the ruler's preconditions]; the question was never read once**[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
 (every criterion was written before the run and never changed afterwards):
 
 | knife | archive | landing point | the only red item (all other preconditions green) |
@@ -424,4 +424,4 @@ ROUNDS=3  ./run_all.sh swapcost     # migration price tag: sync vs async_staged 
 | `blog1_measurement.md` | 26 rules of measurement + pre-set decision trees | the cost of "telling the truth" on this machine: three error axes, two kinds of memory, two kinds of scale; 🚨§9: how a pre-set decision tree separates "no effect was measured" from "no effect could be measured", and how that ≈8% offset was reversed into "one-off per instance" by our own data |
 | `blog2_two_walls_placement.md` | the two walls and the placement rule | on the CPU side the byte wall and the compute wall cross at ≈5 slot, on the GPU side you pay by weight byte ⇒ the rule needs both legs + a tie-breaking rule; 🚨§8: the fourth leg is the **unit price**, hit% is only its proxy; 🚨§9: the fifth leg is the **migration price tag**, and once it is measured the gain collapses to "a one-off placement at start-up" |
 | `blog3_real_shape_bf16.md` | real shapes and reduced precision | the price of reduced precision rises with gc to −52%, the two separate bills int8:bf16 = 274~364x, zero-traffic experts 35us per frame |
-| `paper_short.md` | the short paper (self-contained version) | four sections: the unit-price criterion (`u_e`, hitting the measured optimum in 3/3 segments) → the two walls + the dense tax → three knives on the migration price tag → 🚨**the negative result for dynamic placement** [= none of this project's four attempts passed its preconditions + the quantitative proof that the ruler is unusable, **not** a conclusion that "dynamic placement is ineffective"]; every number carries its archive md5 in parentheses |
+| `paper_short.md` | the short paper (self-contained version) | four sections: the unit-price criterion (`u_e`, hitting the measured optimum in 3/3 segments) → the two walls + the dense tax → three knives on the migration price tag → 🚨**the negative result for dynamic placement** [= none of this project's four attempts passed its preconditions + the quantitative proof that the ruler is unusable, **not** a conclusion that "dynamic placement is ineffective"]; every number carries its archive md5 in parentheses [Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.] |

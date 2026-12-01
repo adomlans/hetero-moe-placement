@@ -74,10 +74,19 @@ TRIGGER = {
 }
 # B scope：必须与主题词**同行共现**
 SCOPE = {   # 只收**已在定稿里出现的措辞**，不收我自己临时编的说法
+ # 【公开面第四十五刀扩表】旧词表只认「四 / four」⇒ **正文越陈旧反而越绿**（这就是那次「正文口径大面积停在
+ #   四次」能活过六道门的根因，同类计数错第五次）。现把「五次挂账 / 五棵判决树 / five unsettled bookings / five
+ #   decision trees」一并收进来 —— 收的仍是**定稿里已存在的措辞**：中文见首屏「五棵判决树、五次挂账」那行行尾
+ #   追加件与本次追加件，英文见本次英文追加件，没有一条是我临时编的说法。
+ # 🚨这是**扩表不是放松**：主题词与 scope 措辞「同行共现」这条判据一个字未动，只是允许限定里写**对的次数**。
  'zh': [r'本(仓库|项目)的四次尝试', r'四次跑前写死的判决树',
-        r'(四次|四棵)[^。|]{0,10}(挂账|尝试|打脸|判决树)'],
+        r'(四次|四棵)[^。|]{0,10}(挂账|尝试|打脸|判决树)',
+        r'本(仓库|项目)的五次尝试', r'五棵跑前写死的判决树',
+        r'(五次|五棵)[^。|]{0,10}(挂账|尝试|打脸|判决树)'],
  'en': [r'\bfour (pre-registered|attempts|pre-committed|unsettled|refutations|bookings|trees)\b',
-        r'\bfour (pre-set|kill(ed)?|dead)\b'],
+        r'\bfour (pre-set|kill(ed)?|dead)\b',
+        r'\bfive (pre-registered|attempts|pre-committed|unsettled|refutations|bookings|trees)\b',
+        r'\bfive (pre-set|kill(ed)?|dead)\b'],
 }
 
 def lang(p): return 'en' if re.search(r'(_en|\.en)\.md$', p) else 'zh'

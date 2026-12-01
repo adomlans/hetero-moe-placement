@@ -19,8 +19,8 @@ routing**, on an i5-10400 (6C/12T, dual-channel DDR4, measured 42GB/s, 12MB L3, 
    (AVX2 `maddubs` ceiling) cross at ≈5 CPU-resident experts; the GPU side pays by weight bytes (`ebf87c3b`, `0bdd9f58`).
 3. **Zero-traffic experts still pay (the dense tax), and it can be removed.** After traffic-sparse batching:
    **35.8→3.6us (fp32) / 20.6→1.8us (bf16)** per frame, so `bs=1` decode becomes **34.1% faster than the pure-CPU path** of the same build (`64436f8a`).
-4. **Negative result (the headline; scope = this paper's four attempts)**: **dynamic placement — moving experts as traffic drifts —
-   was never validly evaluated once across four pre-registered, pre-committed decision trees.** All four trees died at the *ruler
+4. **Negative result (the headline; scope = this paper's four attempts)**: **dynamic placement — moving experts as traffic drifts —[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
+   was never validly evaluated once across four pre-registered, pre-committed decision trees.** All four trees died at the *ruler[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
    pre-check*. The final qualitative cause, called "arm-identity fixed effect ≈8%" in r4 and **reclassified in r5 as a
    per-instance one-off offset** (`σ_inst≈1.6%`, worst-cell per-process range 4.73~7.42%): engine instances built from literally the
    same configuration carry a stable offset unrelated to ground truth, and it **does not respond to the number of passes, to the
@@ -150,7 +150,7 @@ decision and cannot be the threshold.**
 
 ---
 
-## 6. Negative result: dynamic placement was not evaluated once in this project's four attempts, plus a quantitative proof that the ruler is unfit
+## 6. Negative result: dynamic placement was not evaluated once in this project's four attempts, plus a quantitative proof that the ruler is unfit[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
 
 ### 6.1 Observation: the timed rounds never fired
 
@@ -319,7 +319,7 @@ ROUNDS=25 ./run_all.sh dynpair      # ruler calibration (empty control + both or
 
 **The discipline of this paper is itself part of the deliverable**: criteria written down before the run, landings evaluated by code,
 a failed pre-check blocking the question, the primary ruler designated before the run (no picking a favourite between two rulers),
-and not one old table touched. The four unsettled bookings are the price list of that discipline.
+and not one old table touched. The four unsettled bookings are the price list of that discipline.[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
 The fifth price list arrived on 2026-11-30 as `4e6c652d` (M0⁗, the fifth booking): what it bought is not an answer but **the fact
 that some answers cannot be bought with this rig** — the bottom now passes (`2.94%`), what is red has moved to the pairing method's
 own cost and to the error band of `T`, and the attribution that was supposed to be tested was judged **not evaluated**.

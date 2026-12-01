@@ -26,7 +26,7 @@ This piece sorts them into four things: **three error axes, two kinds of memory,
 measured number plus a pointer back to the archived evidence.
 One-sentence conclusion: **on this i5-10400 + RTX3060, the cost of "saying one sentence truly" is about a third of the cost of
 "building the system".**
-(§9 is appendix-like: it takes the four unsettled bookings as its measurement object and shows how a **pre-registered decision
+(§9 is appendix-like: it takes the four unsettled bookings as its measurement object and shows how a **pre-registered decision[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
 tree** separates "no effect was measured" from "this machine cannot measure the effect".) [count registered: §9 now holds r1/r3/r4/r5/r6 = **five unsettled bookings**; the sentence above was written when the count stopped at r5.]
 
 ---
@@ -182,7 +182,7 @@ instance being compared** — 乙-1 compared against an fp32 reference taken at 
 | pairing | only rows marked [pairing usable] ✓ are read | +29.9% was read as "bf16 is slower" |
 | archiving | `results/` + md5 + date line + machine state in the header; anything run by a model is labelled "not part of the record" | `/tmp` is cleared at boot; a paste-back with no credential is the same as not having that table |
 | criteria | **written down before the run** in the docstring and in OPTLOG, not changeable afterwards; the landing is evaluated by code, which prints the ex-ante prediction | afterwards picking a threshold that explains things = turning measurement into storytelling (§9) |
-| ruler pre-check | if the empty control group's `底_pair ≤ TARGET` does not pass, the three questions behind it **may not be read**; the only landing is "booked" | "no effect was measured" misread as "there is no effect"; all four unsettled bookings here are exactly this |
+| ruler pre-check | if the empty control group's `底_pair ≤ TARGET` does not pass, the three questions behind it **may not be read**; the only landing is "booked" | "no effect was measured" misread as "there is no effect"; all four unsettled bookings here are exactly this [Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.] |
 | more than one ruler | the primary ruler is **designated before the run** (e.g. RULER=sum); the corroborating ruler is printed too but **does not participate in the landing** | accepting after the run whichever of the two rulers' tree fits = choosing the basis after the fact |
 
 ---
@@ -331,7 +331,7 @@ The "change machines" branch was therefore formally reached — and before spend
    qualification "8% = the offset between same-configuration instances", which closed off the "add more passes" road outright and
    specified the rig change for the next cut. r5 then took it apart: **the magnitude half survived, the attribution half
    ("arm identity") died** ⇒ reclassified as a per-instance one-off. **The value of a negative result depends on whether you
-   measured its cause of death** — on this project all four attempts on dynamic placement landed as unsettled bookings, and
+   measured its cause of death** — on this project all four attempts on dynamic placement landed as unsettled bookings, and[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
    what they delivered was four cause-of-death qualifications. [count registered: the fifth one arrived on 2026-11-30 (`4e6c652d`, `M0⁗`), so what these four — now five — rounds delivered is five cause-of-death qualifications; not one old character on this line is deleted.]
 4. **Division inflates relative error — "is this ruler fit to decide this landing" has to be computed beforehand.** r5's question
    was `T = (1−GAIN[H1]) / (1−GAIN[O1])`: the numerator `1−GAIN[H1]` is only `0.1535`, so the **absolute** scatter of `GAIN`

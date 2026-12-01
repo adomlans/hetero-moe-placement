@@ -27,8 +27,8 @@ Model = SmolLM-135M **real weights**, `D=576, N=1536`, the 8 experts of one MLP 
 1. **What it is**: a *measurement study* of expert placement for CPU+GPU MoE inference on one ordinary desktop, which delivers a
    **unit-price criterion `u_e`** (0 free parameters, one 8-float offline table) whose chosen resident set **is** the
    measured-KL-minimal one in **3/3 corpus segments**, plus a cost map of the two CPU walls.
-2. **What it is not**: it is not a claim that adaptive placement pays. Across **four pre-registered decision trees**,
-   dynamic placement was **never validly evaluated once** — all four trees died at the *ruler pre-check* — and the paper
+2. **What it is not**: it is not a claim that adaptive placement pays. Across **four pre-registered decision trees**,[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
+   dynamic placement was **never validly evaluated once** — all four trees died at the *ruler pre-check* — and the paper[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
    gives the quantitative reason **why this ruler fails on this machine**.
 3. **Where the boundary is**: the constants do not travel (they are this box's), the scale does not travel
    (single node, single GPU, `E=8`/top-2, 135M shape), and no number here is a comparison with a published system.
@@ -90,7 +90,7 @@ B6 = the sixth and last knife on the ruler ⇒ **consumed**; what is left on the
    frame KL differences between engine cells can only be read as "between gc values / between dtypes". The corpus is an
    **out-of-domain** readme patchwork and there is **no held-out ppl** ⇒ absolute ppl is meaningless.
 3. **If the pre-check fails, the question may not be read.** Criterion, thresholds and landing are all **written down before the run**
-   and evaluated by code; the pre-check (is the ruler fit) is separate from the question (the science). Four unsettled bookings are the price list of that discipline.
+   and evaluated by code; the pre-check (is the ruler fit) is separate from the question (the science). Four unsettled bookings are the price list of that discipline.[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
 
 ---
 
@@ -139,7 +139,7 @@ Verdict tables are run by the author and committed in full (machine state in the
 | `writeups/blog1_measurement_en.md` | **English blog1** (metrology: three error axes, two memory columns, two kinds of scales, ten gates, and how the ruler got proven unfit) | EN |
 | `writeups/blog2_two_walls_placement_en.md` | **English blog2** (the two walls, placement rule v1→v2, the four missing legs and the fifth: the price tag of a migration) | EN |
 | `writeups/blog3_real_shape_bf16_en.md` | **English blog3** (real shape and bf16: which conclusions survive, the price of dropping precision, the two bills paid separately, the Pareto frontier) | EN |
-| `writeups/README_en.md` | **English wrap-up index** (the translation of `writeups/README.md`: the claim and its three legs, §2 what is measured, the §4 verdict-table index with freshness credentials, §4.1 the ten files booked explicitly, §6.3 the four unsettled bookings, §7 limitations in the honest version) | EN |
+| `writeups/README_en.md` | **English wrap-up index** (the translation of `writeups/README.md`: the claim and its three legs, §2 what is measured, the §4 verdict-table index with freshness credentials, §4.1 the ten files booked explicitly, §6.3 the four unsettled bookings, §7 limitations in the honest version) | EN [Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.] |
 | `README.md` | Chinese front page (authoritative) | ZH |
 | `writeups/paper_short.md` | Chinese short paper (authoritative) | ZH |
 | `writeups/README.md` | deliverable index: §4 lists all 43 archived tables with their freshness credentials (count: recompute), §4.1 accounts for the 10 that never made the text, §7 limitations (honest version) | ZH (English version above) |
