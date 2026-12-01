@@ -29,6 +29,16 @@ WANT=("$@"); [ ${#WANT[@]} -eq 0 ] && WANT=(1 2 3 4 5 6)
 # 🚨第四十二刀守卫（只收紧不放宽）：编号只认 1~6。实测 `bash tools/run_gates.sh 48`（把刀号误当参数）
 #   ⇒ 旧版一个闸门都不跑却 exit 0，聚合行印「本次只跑了」（后面是空的）⇒ 这种 rc=0 会被误读成「六道绿」
 for w in "${WANT[@]}"; do case "$w" in 1|2|3|4|5|6) ;; *) echo "🚨未知闸门编号 '$w'（只认 1 2 3 4 5 6）⇒ 空跑不算绿" >&2; exit 2 ;; esac; done
+# 🚨第四十二刀守卫二（只收紧）：闸门 ④ 会**改写工作树**（重画两张 PNG，不符还会 git checkout 回滚）⇒ 两个闸门并发、
+#   或「闸门与 commit / --amend 并发」会竞态出一条**与内容无关的红**（实测：同一 HEAD `7f00849` 上一轮红、随后连跑两次全绿
+#   且图字节 = HEAD）。故整轮跑之前先抢一把非阻塞锁，抢不到 ⇒ exit 3，不与在跑的那次互踩。锁文件放 .git/ 内 ⇒ 不被跟踪。
+LOCK="${GATES_LOCK:-$G/.git/gates.lock}"
+if command -v flock >/dev/null 2>&1; then
+  exec 9>"$LOCK" || { echo "🚨打不开锁文件 $LOCK" >&2; exit 3; }
+  flock -n 9 || { echo "🚨已有一个 run_gates.sh 在跑（锁 $LOCK）⇒ 并发会让 ④ 竞态出假红，本次不跑" >&2; exit 3; }
+else
+  echo "ℹ 本机无 flock ⇒ 并发守卫不生效（有意不静默：④ 改写工作树，并发会出假红）" >&2
+fi
 has() { local w; for w in "${WANT[@]}"; do [ "$w" = "$1" ] && return 0; done; return 1; }
 fail=0; note() { printf '%s\n' "$*"; }
 rule() { printf '\n=== %s ===\n' "$*"; }
