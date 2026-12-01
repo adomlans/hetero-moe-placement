@@ -208,4 +208,4 @@ is deliberately not published**.
 　　changed not a single byte (tip tree identical, diff = 0 bytes).
 　　**Measured update (2026-11-26)**: the force-push landed (remote tip = `ca3bd1a`) and a **fresh clone measures 0 across full history**;
 　　but fetching the discarded old tip SHA explicitly still retrieves the old history ⇒ the sentence above about retained objects is a
-　　measurement, not modesty (only a GitHub Support request or deleting and recreating the repository would remove them for good).
+　　measurement, not modesty (only a GitHub Support request or deleting and recreating the repository would remove them for good).  (Knife forty-six addendum: the remote tip quoted in the parentheses above was a live reading frozen into the body text and is stale by now; remote state has to be recomputed on the spot, the check being `git ls-remote --heads <deploy-key URL> main`, and the body text of this repository is **not** allowed to hard-code a remote short code again.)
