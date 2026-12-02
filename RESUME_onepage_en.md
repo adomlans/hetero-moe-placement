@@ -43,6 +43,7 @@ one i5-10400 + RTX3060, no team, no server, **everything checkable is in the rep
 - Checks: within-segment Spearman **+1.00 in all three segments**; across segments 23 cells 0.92~1.11; additivity predicted/measured 0.902/1.070/0.920;
   **in 3/3 corpus segments the resident set it selects is the segment's measured-KL minimum**; the old hotness/coverage criterion is **1.60x more expensive** on the drifting segment.
 - Its boundary was measured as well: cross-domain `kappa_e` has an inter-segment Spearman of only **+0.16** ⇒ in production you **carry one price table per domain**.
+- An extra deliverable, **the literature-positioning note** (ZH + EN): who sits in which slot, a not-found list, and the exact search strings each row came from — **no performance numbers at all** ⇒ `writeups/related_work.md`.
 
 ## 3. One cost map + two real gains
 
