@@ -15,7 +15,11 @@ import re, sys, pathlib, collections
 ROOT=pathlib.Path(__file__).resolve().parents[1]   # 仓库根 = tools/ 的上一层 ⇒ 不写死任何人的家目录路径
 zh=[ROOT/'README.md', ROOT/'RESUME_onepage.md', ROOT/'ATTRIBUTION.md', ROOT/'OPTLOG.md',
     ROOT/'writeups/paper_short.md', ROOT/'writeups/README.md', ROOT/'writeups/blog1_measurement.md',
-    ROOT/'writeups/blog2_two_walls_placement.md', ROOT/'writeups/blog3_real_shape_bf16.md']
+    ROOT/'writeups/blog2_two_walls_placement.md', ROOT/'writeups/blog3_real_shape_bf16.md',
+    # 第五十八刀登记：`writeups/related_work.md` 是 `related_work_en.md` 的中文正本 ⇒ 必须进语料，
+    # 否则英文面凡是引它的内容一律「溯源失败」。🚨本清单是**写死的** ⇒ 每新建一件中文交付件都要在这里
+    # 登记一次（「语料清单改成现算」= 已登记的尾巴，本刀不动任何闸门判据）
+    ROOT/'writeups/related_work.md']
 corpus=''.join(p.read_text(encoding='utf-8') for p in zh if p.exists())
 # 允许清单：结构编号 / 纯文本编号 / 本仓翻译自身产生的东西
 ALLOW={'42','5','8','47','329','3','2','1','0','6','12','24','25','48','1024','2048','135','9','10','1.0','135'}

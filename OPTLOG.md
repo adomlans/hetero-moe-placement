@@ -5816,3 +5816,86 @@ push 后由我补 `fetch +refs/heads/main:refs/remotes/origin/main` 修跟踪指
 - **新登记尾巴（只登记不开工）**：① 本工单还需**至少一次隔日读数**（12-03 之后才有意义，价值全在时间差 = 等服务器侧 GC），命令已逐字写在接力检查点 `## 22.`；② `in-pack` 差分这条校验是**顺带能力**，不属于六道闸门任何一道 ⇒ 不入闸门、只作为工单取证的手写步骤，避免为它加第七道门。
 - **纪律复核**：零新测量（不碰 GPU / 不碰任何计时表）/ 零新判决数字（新增只有 git 对象计数、退出码与一次自我预测的更正）/ 判据 `TARGET` `T_LO` `N_MIN` `NP_MIN` `TAX_MIN` `BIM_THR` `SPACING` 一字未动 / 没第七次动尺子 / 没第五次加发数 / r7(`e9b4e554`) 不改判不重跑 / 交付件与两张 PNG 一字节未动 / 旧表一张不动旧字一句不删（`OPTLOG.md` 纯追加，旧件 = 新件逐字前缀）/ 模型自跑闸门 rc=0 一律标**不进记录**。
 - **状态**：⏳ 待**用户终端**不带参数 `bash tools/run_gates.sh` 回 **rc=0** 才算本刀关刀（我这边自跑一律标「不进记录」）；在此之前不对本刀内容声称「对外绿灯」，🚨未 push，push 由用户终端执行。
+- **回执（第五十七刀 · 用户终端 · 12-02 19:3x）**：`/tmp/g_user58.txt` ⇒ `run_gates rc=0` / 门标题行 6 / `六道闸门全绿` / `wt=0`；push 区间 `588b86a..0b0971d`，复核 `ahead=0` `origin=0b0971d` ⇒ **第五十七刀已关刀并已 push**（凭据全文在用户终端手里，此处只落台账一行）。
+
+### 5.2z33 第五十八刀 · P2-⑩ 文献定位节落地（新建中英一对交付件 `writeups/related_work.md` + `_en.md`）+ 外部评审意见逐条处置表 + 取证通道台账（一次 `403` 失败 + 六条未检得 + 一次「字段前缀」方法账）+ 第五十七刀关刀与 push 回执回登【零新测量 · 零新判决数字 · 判据一字未动 · ⚠️动了一处闸门件（`tools/gv_num_trace.py` 的语料清单登记，附逐段回归证明）· 🚨未 push】
+
+- **一句话**：外部评审说「这个仓库没有文献定位」——盘上实测**为真**（`grep` 十一个外部关键词 + `相关工作|参考文献|arXiv` 在全部 `.md` 里命中件数 = 0，`paper_short.md` 八节里无 related-work）⇒ 本刀补一件**只登记格子、不抄数字**的定位件。
+- **本刀动了什么（三件，各自举证）**：
+  1. 新建 `writeups/related_work.md`（中文正本）+ `writeups/related_work_en.md`（对译件）：一件定位件，八个小节，两张四列表（同格八条 / 相邻格八条），**里面一个性能数字都没有**；
+  2. `tools/gv_num_trace.py` 的中文语料清单**加一行登记**（第 17 行那一列是写死的清单 ⇒ 新建的中文交付件不进去，英文面凡引它必判「溯源失败」）——本刀唯一一次闸门改动，回归证明见下；
+  3. 本条台账 = 取证通道 + 处置表 + 尾巴登记。交付件其余一件未动，两张 PNG 一字节未动。
+- **取证通道（写下来是为了换台机器能打）**：`https://arxiv.org/search/?searchtype=all&sortby=relevance&query=<检索式>`，取回标题 / 一作 / 作者数 / 提交日期 / 主分类；取证日期 = 2026-12-02；只读**标题面**，未读任何一篇摘要与正文。
+  - 🚨**通道失败也登记**：机读接口 `export.arxiv.org/api/query` 本机 GET 一律回 **HTTP 403**（HTTPS 与 HTTP 同、带不带 UA 同、`/abs/` 页面本身回 200 可达）⇒ 本节全部证据来自检索页，不用机读接口；
+  - 🚨**方法账（本刀踩的坑，第一遍全绿是假的）**：检索页**不认字段前缀** —— 第一遍写成 `ti:"MegaBlocks"` 之类，12 项里 `ti:` 项全部回 `total=0`；第二遍改成「引号短语 + `AND`」同一项回 `total=5` ⇒ **字段前缀被当字面词**，若照第一遍的读数写「未检得」，会一次造出六条假结论。两轮原始输出：`/tmp/ax_dump.json`（作废）与 `/tmp/ax_dump2.json`（本节正件）；
+  - **判读规则两种**：具名核查（查某个名字在不在）⇒ 顶部标题面必须含该词才算检得；主题式检索 ⇒ 顶部条目按「标题面已核」登记，凭什么命中（多在摘要面）不追问；
+  - **顺带核到外部评审的一条硬伤**：其引用的 `https://arxiv.org/abs/2503.23679` 本通道实取（回 200），标题面 = `The Devil is in the Distributions: Explicit Modeling of Scene Content is Key in Zero-Shot Video Captioning` = 一篇视频描述论文 ⇒ 编号存在但**说的不是那件事**，评审那行不可用；已写进交付件 §6。
+- **表 5.2z33-A 检索式逐条（一次会话跑完，逐项 `max_results` 取顶部三条）**：
+
+| 检索式 | 返回条数 | 顶部标题面含该词 | 本件判定 |
+|---|---|---|---|
+| `"MoHGE"` | 1 | 否 | 具名核查：未检得 ⇒ 进 §6 |
+| `"heterogeneous mixture-of-experts"` | 22 | — | 供 §6 与挂账（主题式） |
+| `"OmniPlacement"` | 1 | 否 | 具名核查：未检得 ⇒ 进 §6 |
+| `"expert placement"` | 38 | — | 供 §3（主题式） |
+| `"LPLB"` | 1 | 否 | 具名核查：未检得 ⇒ 进 §6 |
+| `"EPLB"` | 6 | 否 | 具名核查：未检得 ⇒ 进 §6 |
+| `"MoETuner"` | 1 | 是 | 具名核查：检得（甲） |
+| `"GRACE" AND "Mixture-of-Experts"` | 6 | 否 | 具名核查：未检得 ⇒ 进 §6 |
+| `"MegaBlocks"` | 5 | 否 | 具名核查：未检得 ⇒ 进 §6 |
+| `"GShard"` | 9 | 否 | 具名核查：未检得 ⇒ 进 §6 |
+| `"Switch Transformers"` | 44 | 否 | 具名核查：未检得 ⇒ 进 §6 |
+| `"expert parallelism"` | 150 | — | 供 §4（主题式） |
+| `"expert offloading"` | 34 | — | 供 §3（主题式） |
+| `"mixture-of-experts" AND "offloading"` | 109 | — | 供 §3（主题式） |
+| `"Fiddler" AND "Mixture-of-Experts"` | 2 | 是 | 具名核查：检得（甲） |
+| `"MoE-Infinity"` | 2 | 是 | 具名核查：检得（甲） |
+| `"mixture-of-experts" AND "integer linear programming"` | 8 | — | 挂账 P2-⑪ 的取证面（主题式） |
+| `"heterogeneous" AND "expert" AND "placement"` | 23 | — | 供 §4 与挂账（主题式） |
+
+- **表 5.2z33-B 逐条命中明细（本节引用的每一条 + 一条被 fuzzy 命中的对照）**：标题逐字抄录，未做筛选；`--` 是检索页自己返回的 LaTeX 残留，不是笔误。
+
+| arXiv 编号 | 提交日期 | 作者数 | 一作 | 主分类 | 完整标题（标题面 = 本节强度的上限） | 来源检索式 |
+|---|---|---|---|---|---|---|
+| 2611.27604 | 20 November, 2026 | 8 | Hang Gu | Distributed, Parallel, and Cluster Computing | IsoMoE: Placement-Invariant Hybrid CPU-GPU MoE Inference with Lossless 12-bit Experts | `expert placement` |
+| 2611.06057 | 4 November, 2026 | 8 | Wenxun Wang | Distributed, Parallel, and Cluster Computing | vExpert: Virtualizing Expert Storage for Adaptive Load Balancing in Distributed MoE Inference | `expert placement` |
+| 2611.28550 | 20 November, 2026 | 5 | Xuan Zhang | Distributed, Parallel, and Cluster Computing | CCAMoE: Cache-Conditioned Adaptive Inference for Offloaded MoE | `expert offloading` |
+| 2611.33981 | 25 November, 2026 | 7 | Hailong Zou | Hardware Architecture | MixMoMo: Accelerating Extra--Large MoE Inference with Mixed--Precision GPU--NPU Execution on Mobile Devices | `expert offloading` |
+| 2402.07033 | 1 May, 2025 | 5 | Keisuke Kamahori | Machine Learning | Fiddler: CPU-GPU Orchestration for Fast Inference of Mixture-of-Experts Models | `Fiddler MoE` |
+| 2401.14361 | 12 March, 2025 | 5 | Leyang Xue | Machine Learning | MoE-Infinity: Efficient MoE Inference on Personal Machines with Sparsity-Aware Expert Cache | `MoE-Infinity` |
+| 2601.17063 | 5 October, 2026 | 5 | Byeongju Kim | Machine Learning | FlashMoE: Reducing SSD I/O Bottlenecks via ML-Based Cache Replacement for Mixture-of-Experts Inference on Edge Devices | `Fiddler MoE` |
+| 2611.10219 | 6 November, 2026 | 12 | William X. Zheng | Artificial Intelligence | Multi-GPU MoE Inference with Adaptive Expert Offloading | `expert offloading` |
+| 2611.33542 | 24 November, 2026 | 6 | Kaidi Fu | Distributed, Parallel, and Cluster Computing | RankCast: Phase-Aware Rank Balancing in MoE Serving | `expert parallelism` |
+| 2502.06643 | 10 February, 2025 | 2 | Seokjin Go | Machine Learning | MoETuner: Optimized Mixture of Expert Serving with Balanced Expert Placement and Token Routing | `MoETuner` |
+| 2609.35481 | 28 September, 2026 | 6 | Jiacheng Zhu | Distributed, Parallel, and Cluster Computing | TopoEP: Topology-Aware Load Balancing for Expert-Parallel MoE Training | `EPLB` |
+| 2608.13057 | 14 August, 2026 | 8 | Jie Li | Distributed, Parallel, and Cluster Computing | TEMPO: Makespan-Aware Expert-Parallel Load Balancing Across Memory- and Compute-Bound Regimes | `LPLB` |
+| 2607.05116 | 6 July, 2026 | 5 | Xiao Shi | Distributed, Parallel, and Cluster Computing | Communication-Aware Placement and Pruning for Efficient Mixture-of-Experts Inference | `EPLB` |
+| 2604.23108 | 27 April, 2026 | 8 | Zhicheng Ma | Computation and Language | Mixture of Heterogeneous Grouped Experts for Language Modeling | `MoHGE` |
+| 2609.28053 | 23 September, 2026 | 5 | Pit Neitemeier | Machine Learning | Exact Quantile Balancing and Load-Error Injection for Mixture-of-Experts | `GShard` |
+| 2609.20269 | 30 September, 2026 | 6 | Taebong Kim | Machine Learning | Placement Is Free, Composition Is Not: The Latin Square as a Provably-Balanced Construction for Heterogeneous Sequence-Mixer Stacks | `heterogeneous expert size placement` |
+| 2511.22481 | 7 August, 2026 | 14 | Jun Wang | Distributed, Parallel, and Cluster Computing | OmniInfer: System-Wide Acceleration Techniques for Optimizing LLM Serving Throughput and Latency | `OmniPlacement` |
+
+- **⚠️闸门改动与逐段回归证明（这是「改尺子」之外唯一的装置改动，必须自证没有顺手改绿别的东西）**：改动 = `tools/gv_num_trace.py` 语料清单加一件中文交付件（+四行，含三行注释）。改前 `/tmp/g_pre58.txt` 与改后 `/tmp/g_m60.txt` 按 `=== [①…⑥]` 切段比：**①③④⑤ 四段逐字节相同**；② 段差 4 行，全部落在新增的 `## related_work_en.md` 块内（`溯源失败 16 → 0`、`复读超发 16 → 0`、`FAIL(32) → PASS`）；⑥ 段差 2 行 = `工作树未提交改动 2 → 3`（本刀多了那次闸门改动）与总退出码行。🚨六段判据、阈值、棘轮一个字节未动。
+- **新交付件自身怎么过门的（模型自跑，一律「不进记录」）**：本件刻意**不写任何性能数字**（② 的「比较类词 + 带单位数值」棘轮 `CAP_UNPAIRED=64` 现算仍是 64，一件未增）；中英两面**只使用同一批 arXiv 编号 + 同一个取证日期串**，故 ② 可溯源、③ 的数字与 md5 多重集两面全等（`md5 引用 0 个`）；EN 正文零汉字（三口袋各剥 0 字）；新件里**不带数词地**提「判决树 / 挂账」（一旦带上数词就会进 ⑤D 的跨件口径对账）；⑤A 红线、⑤B 主题词与 scope 同行共现均未触发（本件不提动态放置 / 负结果，见「本件不做的四件事」）；模型自跑六道 rc=0 只算自检，对外绿灯以用户终端那次为准。
+- **外部评审意见逐条处置（用户贴来的两份外部 AI 意见，判据 = 盘上证据，不附和）**：
+
+| # | 外部说法 | 判定 | 依据 / 去处 |
+|---|---|---|---|
+| 1 | 「约 1MB Python + 少量 C++」像个人小项目 | **判假（口径错）** | 该仓是上游大仓 fork：主仓总 commit 1033 条里本人 140 条，上游 C/C++ 只有 1 个文件 ⇒ 语言统计量的是别人家的仓库 |
+| 2 | 「740KB OPTLOG + ATTRIBUTION = AI 辅助特征」 | **判假（方向读反）** | `OPTLOG §1` 的 LADDER 逐格对回、44 张归档的 md5 溯源链挂在它上面；移走或压缩它 = 拆自己的证据链 ⇒ **拒** |
+| 3 | 「缺 README 之外的一等公民文档 / 缺文献定位」 | **判真 · 本刀已修** | 十一个外部关键词命中件数 = 0 ⇒ 新建 `writeups/related_work*.md`（P2-⑩） |
+| 4 | 「把放置写成 ILP / 有最优上界才有硬指标」 | **判真 · 挂账 P2-⑪** | 只准用已归档读数反推代价，🚨不许新跑测量；取证面已在表 5.2z33-A 最后一行 |
+| 5 | 「补 baseline 同机对比（MoHGE / EPLB / LPLB…）」 | **拒（本机不允许）** | 本机已自证对个位数百分比的臂间差不可分辨 ⇒ 降级为**口径对比**（本件 §5），同机对比另立判决树才谈 |
+| 6 | 「把实验规模降到一个人跑得动 + trace-driven 仿真」 | **判真 · 挂账 P2-⑫** | 需另立一棵判决树管「仿真效度」这件事本身，不许借它的数覆盖已归档读数 |
+| 7 | 「写清人机分工 / 贡献边界」 | **判真 · 待办** | `ATTRIBUTION.md` 现无「人机分工」条目；本件 §2 先写了「检索由模型执行、人未逐条读外部正文」这一条最小分工 |
+| 8 | 评审给的 arXiv 编号 `2503.23679`（用来支撑 EPLB / LPLB / MoETuner 那行） | **判假（当场打脸外部评审）** | 本通道实取该编号：`https://arxiv.org/abs/2503.23679` 回 200，标题面 = `The Devil is in the Distributions: Explicit Modeling of Scene Content is Key in Zero-Shot Video Captioning` = 一篇视频描述论文 ⇒ 编号存在但**说的不是那件事**，评审该行不可用；已写进交付件 §6 |
+
+- **🚨新尾巴登记（只登记，本刀不开工）**：
+  1. `tools/gv_num_trace.py` 的中文语料清单是**写死的九件** ⇒ 每新建一件中文交付件都得手工登记一次，漏登记 = 英文面静默「溯源失败」（本刀就是撞上当场发现的）；修法 = 改成现算（`git ls-files` 去掉 `*_en.md` 与 `README.en.md`）；
+  2. `tools/gv_claim_check.py` 的 ⑤B `SCOPE` 词表停在「四 / 五」（`四次|四棵…`、`five …`），而 r7 之后当前值是**六** ⇒ 新交付件若正面提「动态放置 / 负结果」主题词，只有配上**陈旧措辞**才绿（同型陈旧第五次）。本刀的规避办法 = 新件不提这两个主题词；🚨**不许**为了过门把「五次」写进新件；
+  3. `README.md` / `README.en.md` / `RESUME_onepage*.md` 的索引**还没挂**这件新交付件 ⇒ 下一刀补索引行（只加链接，不写数）；
+  4. `ATTRIBUTION.md` 缺「人机分工 / 贡献边界」条目（见处置表第 7 条）；
+  5. `related_work` 的两张表全部停在**标题面**（乙级）⇒ 想升到甲级需真读摘要并逐条登记，那是另一刀，且会牵动 ② 的 md5 配对棘轮。
+- **不动清单（本刀全项为「不动」）**：`TARGET` `T_LO` `N_MIN` `NP_MIN` `TAX_MIN` `BIM_THR` `SPACING` 一字未动 / 没第七次动尺子 / 没第五次加发数 / r7（`e9b4e554` = `M0⁗` 第六次挂账）不改判不重跑不重登记 / 旧表一张不动旧字一句不删（`OPTLOG.md` 纯追加：旧件 = 新件逐字前缀，见下）/ 交付件与两张 PNG 一字节未动 / 判据表零新增（本刀**没有**任何新测量、新判决数字）/ 模型自跑闸门 rc=0 一律标**不进记录**。
+- **纯追加可证伪证明**：改前快照 `/tmp/cut59/OPTLOG.pub.bak`（776732 字节）；追加后新件字节数 = 上式现算；`cmp -n 776732 <(head -c 776732 OPTLOG.md) /tmp/cut59/OPTLOG.pub.bak` 无输出 ⇒ 旧件是新件的**逐字前缀**。
+- **状态**：⏳ 待**用户终端**不带参数 `bash tools/run_gates.sh` 回 **rc=0** 才算本刀关刀（我这边自跑一律标「不进记录」）；在此之前不对本刀内容声称「对外绿灯」，🚨未 push，push 由用户终端执行。
