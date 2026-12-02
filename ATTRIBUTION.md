@@ -17,7 +17,7 @@ Copyright (c) 2020 Varuna Jayasiri，全文见 `LICENSE`）。本仓库是把其
 | 内容 | 归属 |
 |---|---|
 | `hetero_moe_int8.py`、`avx_gemv_int8.cpp`、`pre_fused.py`、`dyn_placement.py`、`gpu_traffic.py`、`real_smollm.py`、`budget_check.py`、`combine_drifttrack.py`、`combine_driftonoff.py`、`check_redlines.py`、`bench_*.py`(bench 件数与 .py 总数一律现算 ⇒ 判据口径见 `tools/run_gates.sh` 第 ⑥ 段，正文不抄死)、`run_all.sh`、`sweep_aff.sh`、`scan_drift.py`、`probe_b3_machine.sh` | **本项目的工作** |
-| `writeups/`（5 篇 + 2 张图 + `make_ledger.py`）、`results/`（**43 张判决表 + 5 份 r5 进程 dump = 48 个文件**（张数/件数一律现算为准，口径见 `tools/run_gates.sh` 第 ⑥ 段））、`OPTLOG.md` | **本项目的工作** |
+| `writeups/`（5 篇 + 2 张图 + `make_ledger.py`）、`results/`（**44 张判决表 + 5 份 r5 进程 dump = 49 个文件**（张数/件数一律现算为准，口径见 `tools/run_gates.sh` 第 ⑥ 段））、`OPTLOG.md` | **本项目的工作** |
 | `simple.py`、`simple.ipynb`、`experiment.py`、`benchmark_engine.py`、`__init__.py` | 上游教程文件，**本仓库有意未收录**（不是本项目的工作；且本地工作副本处于学习期改动状态，不适合发布） |
 | `triton_moe_kernel.py` | 学习期试验件，与主线结论**无关**，保留只为完整 |
 | `HANDOFF.md` | **内部交接台账**（协作协议 + 本机绝对路径 + 逐轮状态行），**有意未收录** ⇒ `OPTLOG.md` 里 23 处「HANDOFF」引用读作内部台账，**不影响任何复现命令** |

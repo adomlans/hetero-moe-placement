@@ -356,13 +356,16 @@ anchor O1 (the probe knows each block's answer and has zero reaction latency, bu
 block length 24 frames × collectable ceiling 3.17ms/frame ⇒ the excuse "too expensive to bother" does not exist.** As for
 whether the dynamic mechanism can actually collect that gain, this box's ruler **is not entitled to answer** (four
 bookings; and that ≈8% offset was re-ruled in r5 as **per-instance one-off**, `σ_inst≈1.6%`, worst per-process cell range
-`4.73~7.42%` — all details in blog1 §9 and README §6.3.)
+`4.73~7.42%` — all details in blog1 §9 and README §6.3.) ⇒ **[public-face, newest cut: now = six decision trees / six bookings**, r7 `e9b4e554` is at the end of this section]
 Added 2026-11-30 (`4e6c652d` = **the fifth** booking, landing `M0⁗`): once B6 changed the pairing unit to [legs off / legs on of one
 and the same instance], the median of `底_pair⁗` went down to **2.94%** (green for the first time in six rounds), but the pairing's own lag
 **7.69%** pushed the threshold up to **15.4%** and `σ_T` **0.0804** is still **3.65×** the decision-point spacing ⇒ "this box's ruler is not
 entitled to answer" is **reasserted for the fifth time**; and the sentence above about "r5 re-ruled it a per-instance one-off" was judged
 **not evaluated** in r6 (the question is masked) ⇒ **it may not be cited as established**. B6 is consumed (the sixth and last time the ruler
 is touched); the only way out left is a different physical machine (B3, shelved for want of a second machine).
+
+Added 2026-12-02 (`e9b4e554` = **the sixth** booking, `M0⁗`, the single changed variable = **the machine**: the same ruler moved onto a second physical machine `B3`, criteria and `ROUNDS=48` not one character changed): the landing **does not move**, but 'where the red is' changed — `底_pair⁗` median **`1.02%`** and `滞后⁗` **`2.54%`** both meet the bar ⇒ threshold⁗ goes from `15.4%` to **`5.08%`**, and the one true red left is `σ_T` at **`0.0391` = `1.78×`** the decision-point spacing (the lowest of six rounds and still unfit).
+⇒ 'this ruler is not entitled to answer' is **reasserted for the sixth time**, and from now on it is **no longer the bill of one particular machine**: changing the machine pressed the error band down to its lowest of six rounds and it is still red. 🚨That sentence 'mathematically reachable' stays the **strongest** thing this section is entitled to say; not one word may be added to it.
 
 > **The fifth leg's bill**: price tag = one-off **19.9ms** (sync) / ≈4.4ms (async_staged, 🚨needs the user's nod before it
 > becomes the default), with the steady-state term **4.645ms/frame** booked separately; the switch threshold `thr_rel=5%`

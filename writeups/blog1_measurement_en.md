@@ -229,7 +229,9 @@ assessed once to this day** — that sentence has evidence behind it, it is not 
 The fifth booked table arrived on 2026-11-30 (`4e6c652d`, landing **M0⁗, fifth time**) ⇒ the sentence above **still holds today**, and
 it gained one more layer: on that round even the meta-question **why the ruler is unfit failed to get a verdict** (see the end of §9.2).
 
-### 9.2 Four unsettled bookings, each dying somewhere else [the count is **five** now — r6's cause of death (`4e6c652d`) is appended at the end of this section; not one character of the old heading moved]
+The sixth booked table arrived on 2026-12-02 (`e9b4e554`, landing on **`M0⁗` the sixth time**): this time **the machine changed** (the same ruler and the same `K⁗` tree moved onto a second physical machine, code name `B3`, the criteria not one character changed) and the landing did not move one step ⇒ this piece's sentence is **reasserted for the sixth time**, and this time even 'where the red is' changed: both the floor and the pairing cost met the bar, and the only red left is the error band of `T`.
+
+### 9.2 Four unsettled bookings, each dying somewhere else [the count is **five** now — r6's cause of death (`4e6c652d`) is appended at the end of this section; not one character of the old heading moved] [**public-face, newest cut: now six** — the cause of death of r7 `e9b4e554` (change of machine) has been added at the end of this section; not one character of the old heading moved]
 
 | Cut | The single changed variable | Landing | Where the only red item was |
 |---|---|---|---|
@@ -238,6 +240,7 @@ it gained one more layer: on that round even the meta-question **why the ruler i
 | r4 | change only the estimator (per-block p50 → block sum) | M0″, 3rd time | `底_pair 8.41%` > 5% (n=48 ≥ N_MIN=45) ⇒ threshold 16.8% |
 | r5 | change only the replication unit (pass → process) + randomise arm build order | M0‴, 4th time | median `底_pair 5.05%` > 5% (**short by 0.05pp** ⇒ the landing may not be ratified) |
 | r6 | change only the **pairing unit** (across instances → legs-off / legs-on of one and the same instance) + equal-amount remounting 6 swaps/leg outside the timing window | M0⁗, fifth time | ⭐median `底_pair⁗` **2.94%**, green for the first time in six rounds; 🚨the red items became three: median `滞后⁗` **7.69%** ⇒ threshold⁗ **15.4%**, `σ_T` **0.0804** = **3.65×** the decision-point spacing, the positive control fails the per-block majority ⇒ the question is fully masked |
+| r7 | **change the machine only** (same ruler, same tree → a second physical machine `B3`; criteria and number of samples not one character changed ⇒ it is not 'polishing the ruler once more') | M0⁗ the sixth booking | only `g⁗` is left: median `σ_T` **`0.0391` = `1.78×`** the spacing (the lowest of six rounds, still `> 1`). ⭐`底_pair⁗` **`1.02%`** and `滞后⁗` **`2.54%`** both turn green ⇒ threshold⁗ `15.4% → 5.08%` |
 
 r4 is the cut where **the change of basis worked everywhere it was supposed to**: bimodal cells **11/21 → 0/21**, the order term
 `底_序` **16.00% → 6.94%**, the oracle anchor green for the first time. The only red item was still the same one. Only now is it
@@ -269,6 +272,13 @@ cross-process scatter of `T` should collapse" — was judged **"not evaluated"**
 with the question ⇒ **neither confirmed nor refuted**. So the conclusion of this piece does not change: **after five unsettled bookings "adaptive"
 still has not been validly assessed once**; and B6 = the sixth and last time the ruler is touched ⇒ it is consumed, and the only thing left on the
 table is changing the physical machine (B3, shelved).
+
+Added again 2026-12-02 (`e9b4e554` = **the sixth** booking, the single changed variable = **the machine**): this round **bought more than any round before it, yet the landing did not move one step**.
+`底_pair⁗` cross-process median went from `2.94%` to **`1.02%`** (the lowest of six rounds) and `滞后⁗` from `7.69%` to **`2.54%`** ⇒ **`c⁗` and `f⁗` are both green**, and threshold⁗ goes from `15.4%` to **`5.08%`**;
+the one true red is `g⁗`: median `σ_T` **`0.0391` = `1.78×`** the decision-point spacing `0.022` (`3.9x → 3.65x → 1.78x`, monotonically closer **and still unfit**) ⇒ `MASK` stays in force ⇒ 🚨not one of the seven numbers of the question is printed,
+and r5's re-rank to a 'one-off per-instance offset' is **judged not evaluated for two rounds running**. ⭐**The only sentence this piece therefore re-words**: the load-bearing column that bet on 'a clean machine cannot buy away the asymmetry of who runs first' **was the wrong bet** (`f⁗` turned green),
+while **the reason for the landing is now only `g⁗`** ⇒ 🚨it may not be written as 'the ruler has been polished clean' (the resolution of `T` is still short by `1.78×`); the printed red of `d⁗` (an instrument defect with a hard-coded direction) may not be used as a reason for the landing, nor may it justify a re-run.
+One more stale wording corrected: the sentence above saying 'there is no second machine available (`B3`, shelved)' **expires as of this cut** — `B3` has been spent; the old words stay but **may not be copied again**.
 
 ### 9.3 The arm-identity fixed effect (r4's wording, **reclassified in r5**): an 8% **unrelated to ground truth**
 

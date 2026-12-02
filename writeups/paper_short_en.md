@@ -158,7 +158,7 @@ decision and cannot be the threshold.**
 (A1/A2/A3/C1/H1/H2 all 0 times / 0ms). ⇒ the "saves 20%~27%" seen in earlier dyn tables happened **outside the timed rounds**
 (at start-up), and under the timed caliber it can only be read as **【one-shot placement at start-up】**.
 
-### 6.2 The rig: a corpus whose membership really drifts + four trees, four unsettled bookings [count update 2026-11-30: **five trees, five unsettled bookings** — r6 `4e6c652d` adds the fifth landing `M0⁗`]
+### 6.2 The rig: a corpus whose membership really drifts + four trees, four unsettled bookings [count update 2026-11-30: **five trees, five unsettled bookings** — r6 `4e6c652d` adds the fifth landing `M0⁗`]  [count update 2026-12-02: **six trees, six bookings** (r7 `e9b4e554` is new = `M0⁗` the sixth, the single changed variable = **the machine**) · not one character of the old heading or of the old bracket note moved]
 
 | Cut | The single changed variable | Landing | The only red item |
 |---|---|---|---|
@@ -167,6 +167,7 @@ decision and cannot be the threshold.**
 | r4 `48499173` | Change only the estimator (per-block p50 → **block sum**; criterion values and rig code untouched) | **M0″, 3rd time** | `底_pair 8.41% > 5%` (n=48 ≥ N_MIN=45) ⇒ threshold 16.8% |
 | r5 `1f69a7cb` | Change only the replication unit (**pass → process**, NP=5) and randomise arm build order | **M0‴, 4th time** | cross-process median of `底_pair` **5.05%** > 5% (short by **0.05pp**) — a‴/b‴/d‴/e‴ green simultaneously for the first time |
 | r6 `4e6c652d` | Change only the **pairing unit** (across instances → legs-off / legs-on of one and the same instance) + equal-amount remounting 6 swaps/leg outside the timing window | **M0⁗, 5th time** | ⭐cross-process median `底_pair⁗` **2.94%** ≤ 5% (green for the first time in six rounds); 🚨three red items: `滞后⁗` **7.69%** ⇒ threshold⁗ **15.4%**, `σ_T` **0.0804** = 3.65× the spacing, the positive control fails the per-block majority ⇒ `MASK=True` and the question is fully masked |
+| r7 `e9b4e554` | **change the machine only** (same ruler, same `K⁗` tree → a second physical machine `B3`; criteria and number of samples not one character changed) | **M0⁗ the sixth** | ⭐the one true red = `g⁗` median `σ_T` **`0.0391` = `1.78×`** `SPACING=0.022` (`3.9x → 3.65x → 1.78x`, monotonically closer and still `> 1`); `底_pair⁗` **`1.02%`** and `滞后⁗` **`2.54%`** both green ⇒ threshold⁗ **`5.08%`**; the printed red of `d⁗` = an instrument defect, not a reason for the landing |
 
 (r2 `3efbe364` is the voided-rig round: gate ⑥ 1027/1029 turned out to be a **false red** from an un-updated predicate — measured hard
 reds 0 + transient 2 ⇒ lands at M0, **not ratified**.)
@@ -319,7 +320,9 @@ ROUNDS=25 ./run_all.sh dynpair      # ruler calibration (empty control + both or
 
 **The discipline of this paper is itself part of the deliverable**: criteria written down before the run, landings evaluated by code,
 a failed pre-check blocking the question, the primary ruler designated before the run (no picking a favourite between two rulers),
-and not one old table touched. The four unsettled bookings are the price list of that discipline.[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
+and not one old table touched. The four unsettled bookings are the price list of that discipline.[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.] [public-face, newest cut: now = **six decision trees / six bookings**, r7 `e9b4e554` is the last row of the table in §6.2 · old wording kept, not deleted]
 The fifth price list arrived on 2026-11-30 as `4e6c652d` (M0⁗, the fifth booking): what it bought is not an answer but **the fact
 that some answers cannot be bought with this rig** — the bottom now passes (`2.94%`), what is red has moved to the pairing method's
 own cost and to the error band of `T`, and the attribution that was supposed to be tested was judged **not evaluated**.
+
+The sixth price list is `e9b4e554` of 2026-12-02 (M0⁗ the sixth): this time **the single changed variable is the machine** — the same ruler, the same `K⁗` tree, criteria and number of samples not one character changed, the landing still `M0⁗` and the question still never once read. It bought two pieces of new knowledge that **outlive the landing**: (i) `g⁗` is **the only truly red criterion that stayed red across all six rounds**, and `σ_T / decision-point spacing` walks monotonically `3.9x → 3.65x → 1.78x`; (ii) the bet this paper originally placed on '`滞后⁗` is truly red' **was wrong** (on the second machine `2.54%` turned green) ⇒ **the reason for this paper's landing point is written as `g⁗` only, from now on**. 🚨The scope limit stays as before: say only 'this ruler fails on two physical machines', never 'the ruler has been polished clean', and cite none of the masked readings of the question (r5's re-rank is **not evaluated for two rounds running**).
