@@ -26,7 +26,7 @@ one i5-10400 + RTX3060, no team, no server, **everything checkable is in the rep
 
 - Built a rig whose membership really does drift (7 arms × 3 blocks × 24 frames, with an **empty control** / a **positive control** / an **oracle upper-bound anchor**);
   **before each run** the pre-conditions, the question and the prediction were written into the docstring, and the landing is evaluated by code.
-- Four trees, four unsettled bookings, and the only red item was always the empty-control floor: `底_pair` 6.91% → 4.18% → 8.41% → **5.05%**
+- Four trees, four unsettled bookings, and the only red item was always the empty-control floor: `底_pair` 6.91% → 4.18% → 8.41% → **5.05%** [Count update, knife fifty-four: now six decision trees, six unsettled bookings; old wording kept, not deleted.]
   (cross-process NP=5, short by **0.05pp** of `TARGET=5%`) ⇒ the landing is **never ratified**.
 - The root cause was located: **a one-off per-instance offset** (`σ_inst≈1.6%`, per-process worst-cell range `4.73~7.42%`) — it
   **does not respond to more passes** (n=25→48), **not to the estimator** (p50 / block sums), **not to arm build order**, **not to the process count**
