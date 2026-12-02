@@ -11,8 +11,13 @@
 读法:
   ① 同 shape 下 bf16 时间 ≈ fp32 的一半 => kernel 没问题, 差距在别处;
   ② 末尾两行 torch.sum 是这块卡的【纯读上限】(实测 ~300-310GB/s), 是所有的分母。
+复现口径（第六十二刀补钉，来自外部评审尾巴「固定随机种子」）: 每抽一张随机权重之前都 torch.manual_seed(SEED),
+  ⇒ 本探针**此后**的每一行逐位可复现。🚨但**已入库的那两个读数（纯读上限 311/302GB/s）是补钉之前的活种子跑出来的**
+  —— 旧读数一律保持原样、不重跑也不撤账；为什么不必重跑（纯读带宽对权重取值不敏感）与逐件三问判决
+  见公开面 OPTLOG §5.2z36 与主线 §5.2z30。
 """
 import torch, time, statistics
+SEED = 42                       # 与 bench_dyn.py / bench_rule_sweep.py / bench_driftonoff.py 同口径（项目惯例 42）
 def t(fn, iters=400):
     for _ in range(50): fn()
     torch.cuda.synchronize(); v=[]
@@ -28,6 +33,7 @@ for M in (1,4,32):
     for dt in (torch.float32, torch.bfloat16, torch.float16):
         nm=str(dt).split('.')[-1]
         for tag,(xs,ws) in SHAPES.items():
+            torch.manual_seed(SEED)              # 🚨逐次抽权重前重钉 => 每个 M×dtype×shape 行逐位可复现
             x=torch.randn(M,xs[1],device='cuda',dtype=dt)
             w=torch.randn(*ws,device='cuda',dtype=dt)
             us=t(lambda: x@w); mb=ws[0]*ws[1]*w.element_size()/2**20
@@ -36,6 +42,7 @@ for M in (1,4,32):
 print("== 纯读上限对照(torch.sum) ==")
 for dt in (torch.bfloat16, torch.float32):
     n=GC*2*N*D
+    torch.manual_seed(SEED)                      # 同上: 「纯读上限」这个分母也要逐位可复现
     w=torch.randn(n,device='cuda',dtype=dt)
     us=t(lambda: torch.sum(w))
     print(f"{str(dt).split('.')[-1]:<9} {w.numel()*w.element_size()/2**20:6.1f}MB {us:7.3f}ms {w.numel()*w.element_size()/2**30/(us/1e3):6.0f}GB/s")
