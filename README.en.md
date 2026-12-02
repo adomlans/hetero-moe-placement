@@ -147,6 +147,7 @@ Verdict tables are run by the author and committed in full (machine state in the
 | `writeups/blog1_measurement.md` / `writeups/blog2_two_walls_placement.md` / `writeups/blog3_real_shape_bf16.md` | measurement discipline / the two walls and the price derivation / real shape + bf16 + decode | ZH (all three blogs now also exist in English above) |
 | `RESUME_onepage.md` / `RESUME_onepage_en.md` | **one-page resume** (the English file is the translation of the Chinese one; identity fields and no e-mail address — contact is via Issues) | ZH + EN (English translated) |
 | `OPTLOG.md` | the lab log itself (4000+ lines: pre-registration, landing, bookings, invalidations) | ZH |
+| `CHANGELOG.md` | release log: which public snapshot got pinned as a tag, what that version ships, what it explicitly does not ship, and what it leaves open (every statement carries a recompute command; no SHA and no second version list are copied there) | ZH |
 | `results/` | **44 verdict tables + 5 five-process dumps from r5 = 49 files** (count: recompute) | raw |
 
 🚨 **Translation status, stated as a rule instead of a list**: every file in this repository whose prose carries a claim now has

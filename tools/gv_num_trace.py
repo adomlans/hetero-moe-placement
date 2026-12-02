@@ -19,7 +19,11 @@ zh=[ROOT/'README.md', ROOT/'RESUME_onepage.md', ROOT/'ATTRIBUTION.md', ROOT/'OPT
     # 第五十八刀登记：`writeups/related_work.md` 是 `related_work_en.md` 的中文正本 ⇒ 必须进语料，
     # 否则英文面凡是引它的内容一律「溯源失败」。🚨本清单是**写死的** ⇒ 每新建一件中文交付件都要在这里
     # 登记一次（「语料清单改成现算」= 已登记的尾巴，本刀不动任何闸门判据）
-    ROOT/'writeups/related_work.md']
+    ROOT/'writeups/related_work.md',
+    # 第六十刀登记：`CHANGELOG.md`（发布记录）是根目录中文交付件，且被 `README.en.md` 的目录地图引用
+    # ⇒ 按上面那条「每新建一件中文交付件都要在这里登记一次」的规矩进语料。🚨本改动只**加宽中文正本**
+    #   （EN 侧可溯源集合变大），EN 侧判据「字面串必须来自中文正本 / 复读不得超发 / 未配对主张棘轮」一字未动
+    ROOT/'CHANGELOG.md']
 corpus=''.join(p.read_text(encoding='utf-8') for p in zh if p.exists())
 # 允许清单：结构编号 / 纯文本编号 / 本仓翻译自身产生的东西
 ALLOW={'42','5','8','47','329','3','2','1','0','6','12','24','25','48','1024','2048','135','9','10','1.0','135'}

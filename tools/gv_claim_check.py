@@ -37,10 +37,14 @@ def git(*a):
     return subprocess.run(['git','-c','core.quotePath=false',*a],capture_output=True,text=True).stdout
 
 TRACKED=[p for p in git('ls-files').split('\n') if p]
+# 第六十刀登记：根目录新增交付物 `CHANGELOG.md`（发布记录）⇒ 进 A/B 扫描集，**不是**加豁免。
 FILES=[p for p in TRACKED if p.endswith('.md') and (
-    re.match(r'^(README(\.en)?\.md|RESUME_onepage(_en)?\.md)$',p) or p.startswith('writeups/'))]
+    re.match(r'^(README(\.en)?\.md|RESUME_onepage(_en)?\.md|CHANGELOG\.md)$',p) or p.startswith('writeups/'))]
 # D 读侧：根目录长得像交付物的 .md，却不在命名规格里 ⇒ 静默脱检 = 违规
+# 第六十刀改的是**排除条件的来源**：原来靠手写名单，现在先问「它在不在 FILES 里」⇒
+# 🚨只收紧不放宽：凡进了 A/B 扫描集的根目录 md 才算有归属；没进的（含 ATTRIBUTION / OPTLOG 那两条有意排除）仍旧报。
 ORPHAN=[p for p in TRACKED if re.match(r'^[A-Za-z][A-Za-z0-9_]*\.md$',p)
+        and p not in FILES
         and p not in ('README.md','README.en.md','RESUME_onepage.md','RESUME_onepage_en.md','ATTRIBUTION.md','OPTLOG.md')]
 
 # A 红线：语言 -> 主张形态的正则（**肯定句**才算违规）

@@ -88,6 +88,7 @@
 | `writeups/make_ledger.py` | **两张图的生成脚本，自带对账**：`verify()` 把交换格 / 前沿 / 双峰逐格对回 `results/` 归档、把 LADDER 逐格对回 **`OPTLOG §1` 那张表**（累计账没有 md5 ⇒ 它是 §4 索引头的唯一例外），画布注记一律由这些**已核数据现算**、存盘前再逐数回查语料，**对不上就 `SystemExit` 拒绝出图** | 想验证「图上没有一个数是手填的第二次」 |
 | `results/` | **44 张判决表全文 + 5 份 r5 五进程 dump**（合计 49 个文件，张数/件数以现算为准）。每张的头行是机器状态（date / MHz / loadavg）= 保鲜凭据 | 证据链 |
 | `OPTLOG.md` | 实验日志原件（4000+ 行，含每轮的**事前预测**、落点、挂账、作废记录） | 想看全过程 |
+| `CHANGELOG.md` | **发布记录**：哪一版公开面被钉成了 tag、那一版对外给什么、明确不给什么、遗留什么；每件事都附一条**现算**命令（本文件故意不抄 SHA、也不抄第二份版本号清单） | 想知道「能不能引用它、该引用哪一版」的人 |
 | `hetero_moe_int8.py` + `avx_gemv_int8.cpp` | 引擎本体：CPU 侧 int8/AVX2 GEMV + GPU 侧常驻专家 + worker 重叠 + CUDA Graph | 想看代码 |
 | `dyn_placement.py`、`bench_dyn*.py`、`bench_drifttrack.py`、`combine_drifttrack.py` | 动态放置 + 漂移语料装置 + **跑前写死的 K 树组合器** | 负结果的装置 |
 | `check_redlines.py` | 红线（含「静态档零迁移」「放置无关性」「slot↔专家映射连查」等，抓到过 4 个真 bug） | 想知道闸门长什么样 |
