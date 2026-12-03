@@ -125,6 +125,8 @@ The gate scripts themselves are in `tools/` (**the gates are part of the deliver
 repository re-computable by a stranger rather than only by its author. 🚨**One known exception**: the privacy scan is deliberately
 **not** in the repository, because its pattern-reading logic would have to ship the pattern; see `ATTRIBUTION.md` §3 item ⑥.
 
+- **Knob file and run snapshot (this cut)**: `./run_all.sh --config FILE <short-name>` (older spelling: `CONF=FILE ./run_all.sh <short-name>`) gathers one round's switches into a plain `KEY=VALUE` text, one key per line, `#` starts a comment. Only when a config is given does the entry point print a run snapshot: the knob file's own hash, `HEAD`, the dirty-file count, the interpreter version, the target script's hash, the hash of the ruler `bench_driftonoff.py`, plus every key's value from that file ⇒ any archived table can be traced back to the exact switches it was run with. Key names are limited to uppercase letters, digits and underscores; keys that could hijack the execution environment (`PATH`, `LD_PRELOAD`, `GIT_*`) are refused outright with a non-zero exit, before anything runs. 🚨With no config these functions print nothing at all ⇒ the default path stays byte-identical to the archived runs (smoke receipts in the matching `OPTLOG.md` section).
+
 Commit thresholds this project set for itself: header `loadavg < 0.8`, `ROUNDS ≥ 7`, per-round σ%.
 Verdict tables are run by the author and committed in full (machine state in the header); **anything run by a model is labelled "not part of the record"**.
 

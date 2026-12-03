@@ -38,6 +38,11 @@
 #   ./run_all.sh swap              # 判决表: 显存↔延迟↔质量 三方交换(真权重, 逐点独占 + dtype 轮转配对 + 跨bench对账闸门) (P0-④a)
 #   ./run_all.sh dyn               # 判决表: 运行时【动态专家放置】值不值 —— 三方(延迟/质量/迁移成本)同格 + 决策日志 + 迁移不改数值闸门 (P1-②)
 #   ./run_all.sh exact               # 判决表: CPU kernel 有没有算错 —— 真kernel vs 理想int32 vs 饱和仿真 (T10)
+#   ./run_all.sh --config 文件 driftonoff  # 开关文件 = 一行一个 KEY=VALUE（# 开头是注释），
+#                                   #   等价的旧写法：CONF=文件 ./run_all.sh driftonoff。
+#                                   #   给了配置才打印「配置快照」：开关文件自身 md5 / HEAD / 脏件数 / 解释器 /
+#                                   #   目标脚本 md5 / 尺子 bench_driftonoff.py 的 md5 / 文件里每个键的值。
+#                                   # 🚨 不给配置时这两个函数一个字都不往外印 ⇒ 默认路径与历史归档逐字节相同。
 #   ./run_all.sh hetero_moe_int8.py   # 也接受真文件名, 原样透传
 cd "$(dirname "$0")"
 # 🚨 上面那段"用法"是注释, 每行都必须以 # 开头 —— 2025-11-20 我插新的一行时漏了 #,
@@ -46,6 +51,42 @@ cd "$(dirname "$0")"
 [ -n "$RUN_ALL_GUARD" ] && { echo "🚨 run_all.sh 被递归调用了(用法注释少了 # ?)" >&2; exit 99; }
 export RUN_ALL_GUARD=1   # 🚨 必须 export, 子进程才看得见
 export PYTHONIOENCODING=utf-8
+# ---- 开关文件 + 配置快照。🚨不给 --config/CONF 时下面两个函数一字不出 ⇒ 默认路径与历史归档逐字节相同 ----
+GV_KEYS=()
+gv_load_conf() {
+  [ -f "$CONF" ] || { echo "🚨 --config 指向的文件不存在: $CONF" >&2; exit 98; }
+  local ln key val n=0
+  while IFS= read -r ln || [ -n "$ln" ]; do
+    ln="${ln%$'\r'}"
+    ln="${ln#"${ln%%[![:space:]]*}"}"; ln="${ln%"${ln##*[![:space:]]}"}"
+    case "$ln" in ''|'#'*) continue;; esac
+    case "$ln" in
+      *=*) key="${ln%%=*}"; val="${ln#*=}";;
+      *)   echo "🚨 开关文件里这行不是 KEY=VALUE: $ln" >&2; exit 98;;
+    esac
+    case "$key" in [A-Z]*[A-Z0-9_]) : ;; *) echo "🚨 键名只能是大写字母/数字/下划线、且不能以数字开头: $ln" >&2; exit 98;; esac
+    case "$key" in PATH|HOME|LD_PRELOAD|LD_LIBRARY_PATH|DYLD_*|BASH_ENV|ENV|IFS|PROMPT_COMMAND|RUN_ALL_GUARD|GIT_*|SSH_*|GPG_*)
+      echo "🚨 拒收能劫持执行环境的键: $key" >&2; exit 98;;
+    esac
+    export "$key=$val"; GV_KEYS+=("$key"); n=$((n+1))
+  done < "$CONF"
+  GV_NKEYS=$n
+}
+gv_snap() {
+  [ -n "${CONF:-}" ] || return 0
+  local t="${1:-}"
+  echo "== 配置快照 CONF=$CONF md5=$(md5sum "$CONF" | cut -c1-32) 已载入 ${GV_NKEYS:-0} 个键 entry=$GV_ENTRY =="
+  echo "   git=$(git rev-parse --short HEAD 2>/dev/null) 脏件=$(git status --porcelain 2>/dev/null | grep -vc '^??') 解释器=$("$PY" -V 2>&1)"
+  [ -n "$t" ] && [ -f "$t" ] && echo "   目标脚本 $t md5=$(md5sum "$t" | cut -c1-32)"
+  [ -f bench_driftonoff.py ] && echo "   尺子 bench_driftonoff.py md5=$(md5sum bench_driftonoff.py | cut -c1-32) 判「尺子没被动过」：拿这个值跑 git log --oneline -- bench_driftonoff.py，最近不该出现改动"
+  local k; for k in "${GV_KEYS[@]:-}"; do [ -n "$k" ] && echo "   键 $k=${!k}"; done
+}
+if [ "${1:-}" = "--config" ]; then
+  [ -n "${2:-}" ] || { echo "🚨 --config 后面要跟开关文件路径" >&2; exit 98; }
+  CONF="$2"; shift 2
+fi
+GV_ENTRY="${1:-（无参数 = 默认主表）}"
+[ -n "${CONF:-}" ] && gv_load_conf
 PY=${PY:-$HOME/miniconda3/envs/dl_lab/bin/python}   # 🚨 别用 base 的 python3.14(profiler 是坏的)
 echo "== 机器状态 =="
 echo "governor=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)" \
@@ -94,6 +135,7 @@ case "$1" in                    # 短名 -> 脚本
         sleep 10; waited=$((waited+10))
       done
       echo "---- 进程 p$i $(date '+%F %T') loadavg=$(cut -d' ' -f1 /proc/loadavg) 等空载=${waited}s ----"
+      gv_snap bench_drifttrack.py
       BUILD_SEED=$i PROCID=p$i DUMP="$OUTD/p$i.json" "$PY" bench_drifttrack.py || exit 1
     done
     echo "== $PY combine_drifttrack.py $OUTD =="
@@ -114,6 +156,7 @@ case "$1" in                    # 短名 -> 脚本
         sleep 10; waited=$((waited+10))
       done
       echo "---- 进程 p$i $(date '+%F %T') loadavg=$(cut -d' ' -f1 /proc/loadavg) 等空载=${waited}s ----"
+      gv_snap bench_driftonoff.py
       BUILD_SEED=$i PROCID=p$i DUMP="$OUTD/p$i.json" "$PY" bench_driftonoff.py || exit 1
     done
     echo "== $PY combine_driftonoff.py $OUTD =="
@@ -128,5 +171,6 @@ case "$1" in                    # 短名 -> 脚本
   dyn)     set -- bench_dyn.py "${@:2}";;
   err)     set -- bench_err.py "${@:2}";;
 esac
+gv_snap "${1:-}"
 echo "== $PY $* =="
 exec "$PY" "$@"
