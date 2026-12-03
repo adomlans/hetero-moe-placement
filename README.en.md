@@ -150,6 +150,7 @@ Verdict tables are run by the author and committed in full (machine state in the
 | `RESUME_onepage.md` / `RESUME_onepage_en.md` | **one-page resume** (the English file is the translation of the Chinese one; identity fields and no e-mail address — contact is via Issues) | ZH + EN (English translated) |
 | `OPTLOG.md` | the lab log itself (4000+ lines: pre-registration, landing, bookings, invalidations) | ZH |
 | `CHANGELOG.md` | release log: which public snapshot got pinned as a tag, what that version ships, what it explicitly does not ship, and what it leaves open (every statement carries a recompute command; no SHA and no second version list are copied there) | ZH |
+| GitHub release page for the pinned snapshot | the public shop window for that version: what it ships, what it explicitly does not ship, what stays open, plus three recompute commands at the end; the URL and the note about what this machine cannot verify are kept in `CHANGELOG.md` only, deliberately not repeated here | deciding whether it is citable and which snapshot to cite |
 | `results/` | **44 verdict tables + 5 five-process dumps from r5 = 49 files** (count: recompute) | raw |
 
 🚨 **Translation status, stated as a rule instead of a list**: every file in this repository whose prose carries a claim now has

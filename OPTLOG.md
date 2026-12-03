@@ -6083,3 +6083,34 @@ in-pack − $(git rev-list --objects $(git rev-parse main) | wc -l)  ∈  {84, 8
 
 
 **🚨自伤登记（本刀第二处，被同一把可逆性检查逮住）**：往 `README.en.md` 插那一段时，我把切片赋值写成了 `M[j:j+1]=[新段,'']` —— 这不是「在锚点前插入」而是**替换掉锚点那一行**，当场删掉了旧的两行（`Commit thresholds this project set for itself: ...` 与 `Verdict tables are run by the author ...`）。可逆性检查报 `纯插入=False 丢失 2 行` ⇒ 立刻从 `/tmp/cut66/README.en.bak` 整件恢复、改用 `新 = 旧[:j] + [段,''] + 旧[j:]` 重做，复核 `纯插入=True 213→215 行`。**教训落字：插入永远写「拼接」，不写切片赋值；切片赋值的默认语义是替换。**
+
+### 5.2z40 第六十七刀 · 对外展窗登记 = Release 页面挂上 `CHANGELOG.md` + 尾巴状态表 + 「本机无法自证页面存在」这笔未证事项【零新测量 · 零新读数 · 判据一字未动 · 装置件一字节未碰 · 第 66 刀关刀回执搭车回登】
+
+**这一刀在干什么（一句话）**：所有者在网页上基于已钉住的 tag 手工建了 Release 页面并把 URL 贴回 ⇒ 本刀只做**登记**：URL 只抄一处（`CHANGELOG.md`）、两面目录地图各加一行指向它、尾巴状态表同步，并当场登记「这台机器无法自证该页面存在」这笔未证事项。不开工新测量、不动判据、不动 tag。
+
+**外部输入（所有者网页操作后贴回 = 本刀唯一凭据）**：`https://github.com/adomlans/hetero-moe-placement/releases/tag/v0.1.0`
+
+**tag 一字未动（先把这件事钉死）**：`v0.1.0` 仍钉 `9d87ee1`（annotated 对象 `70e70ad0…`）。建 Release 页面**不需要**动 tag，本刀也没动 ⇒ 页面是 tag 的展窗，不是替代品，也不是第二份版本号清单。
+
+**改件清单（六件，全部纯插入 / 纯追加）**：
+
+| 件 | 落点 | 性质 | 行数 |
+|---|---|---|---|
+| `CHANGELOG.md` | EOF 追加一节「追加 · 2026-12-03 · 这一版的对外展窗建好了」 | 纯追加 | 45→67 |
+| `README.md` | §1 目录地图 `CHANGELOG.md` 行之后 +1 行 | 纯插入（拼接式） | 199→200 |
+| `README.en.md` | 同位 +1 行（🚨零阿拉伯数字：`three` 拼写、不写数字） | 纯插入（拼接式） | 216→217 |
+| `OPTLOG.md`（本件） | 本节 | 纯追加 | —— |
+| 主线 `OPTLOG.md` | `§5.2z36`（插在 `### 5.3 P2` 之前） | 纯插入 | 镜像短节 |
+| 主线 `HANDOFF.md` | §3 末 +1 条 blockquote | 纯插入 | 一行级 |
+
+**为什么 URL 只抄一份**：本仓自立的反漂移口径写在 `CHANGELOG.md` 头部 ——「同一句话抄第二个地方，就是给自己多造一处会漂移的地方」。⇒ URL 只进 `CHANGELOG.md` 一处；两面 README 的新行只写「指向 `CHANGELOG.md`」，🚨连 tag 名都不写（要 tag 名请现算 `git describe --tags --abbrev=0`），以免变成第二份版本号清单。
+
+**🚨未证事项（照登，不粉饰）**：这台机器**没有**到 `api.github.com` 的 HTTPS 出口 —— 两次 `curl` 都返回「连接被拒绝」（含一次申请网络出口后重试仍失败）。⇒ 两件事**都没有机器凭据**：① 该页面存在且指向 `v0.1.0`；② 页面正文与准备的草稿逐字相同。现有凭据只有「所有者在网页上操作 + 贴回 URL」。要补机器凭据请在**有出口的机器**上跑 `curl -sS https://api.github.com/repos/adomlans/hetero-moe-placement/releases/tags/v0.1.0 | head -c 200`（该读数不进任何判决表）。
+
+**可逆性证明（逐件贪心子序列检查，`difflib` 不作准）**：`CHANGELOG.md` 纯插入 45→67 丢失 0 行 / `README.md` 纯插入 199→200 丢失 0 行 / `README.en.md` 纯插入 216→217 丢失 0 行 / 主线两件见下。备份 = `/tmp/cut67/`（`CHANGELOG.md` `README.md` `README.en.md` `OPTLOG.pub.bak` `OPTLOG.main.bak` `HANDOFF.main.bak`）。**本刀零自伤**：插入一律写拼接 `旧[:j+1]+[新行]+旧[j+1:]`，不用切片赋值（上一刀把这条教训落过字）。
+
+**闸门（模型自跑 ⇒ 不进记录）**：`bash tools/run_gates.sh 1/2/3/5` 四条各自 rc=0（④ 需 pillow、留给用户终端那条一并跑）。主线 `gv_md_check.py HANDOFF.md OPTLOG.md` 见关刀读数。
+
+**搭车回登第 66 刀关刀回执（纯台账，不单独成刀）**：用户终端凭据 `/tmp/g_user66.txt` ⇒ 六道 rc=0 / 门标题行 6 / 绿字「六道闸门全绿」/ wt=0 / push `50fb3b5..ed89914` / `ahead=0` / `tag钉=9d87ee1`；同条命令现算出的**明日新侧押数 = 541**（= `git rev-list --objects origin/main | wc -l`，已登记进检查点，若 tip 再推进须重算）。
+
+**尾巴（照旧只登记不动工）**：钉死随机种子（逐件核会牵动已归档读数 = 属新测量，等点头）、`P2-⑪` 形式化与最优上界、`P2-⑫` trace-driven 仿真、**12-04 A 工单 `5065130` 最后一天复测**（判据一字未动：旧 tip 取回须 rc≠0 且 stderr 含 `not our ref`；前置对照当前 tip rc=0）。
