@@ -254,13 +254,19 @@ def run_ladder(E, rho_list, phi, n_inst, seed, kappa_hi, out, ctr):
         xs = seq[obj]
         out.append("> **阶梯自检（目标 %s）**：单价序 delta 均值 按 rho 升序的序列 = %s ⇒ **单调不降 = %s**（逆序对数 %d / 共 %d 对）；"
                    "首尾差 = %+.6f（末减首）。这一行进表体、进押数 ⇒ 主张成不成都是这张表自己印出来的。" % (
-                       obj, " < ".join("%.6f" % v for v in xs), "是" if inversions(xs) == 0 else "否",
-                       inversions(xs), len(xs) * (len(xs) - 1) // 2, xs[-1] - xs[0]))
+                       obj, " < ".join("%.6f" % nz(v) for v in xs), "是" if inversions(xs) == 0 else "否",
+                       inversions(xs), len(xs) * (len(xs) - 1) // 2, nz(xs[-1] - xs[0])))
         xs = [v for (r, v) in zip(rho_list, seq[obj]) if r != 1.0]
-        out.append("> **阶梯自检补充（目标 %s）**：**剔掉 `rho = 1` 那一档**（同尺寸 ⇒ 预算按个数等价 ⇒ 单价序必然命中精确最优，这一档是平凡档，留着它等于自欺）"
-                   "之后按 rho 升序的序列 = %s ⇒ **单调不降 = %s**（逆序对数 %d / 共 %d 对）；首尾差 = %+.6f。" % (
-                       obj, " < ".join("%.6f" % v for v in xs), "是" if inversions(xs) == 0 else "否",
-                       inversions(xs), len(xs) * (len(xs) - 1) // 2, xs[-1] - xs[0]))
+        # K-1 guard（第八十六刀）：剔完 `rho = 1` 若还有档 ⇒ 逐字节走原路径；空列表不再取 `xs[-1]`
+        if xs:
+            out.append("> **阶梯自检补充（目标 %s）**：**剔掉 `rho = 1` 那一档**（同尺寸 ⇒ 预算按个数等价 ⇒ 单价序必然命中精确最优，这一档是平凡档，留着它等于自欺）"
+                       "之后按 rho 升序的序列 = %s ⇒ **单调不降 = %s**（逆序对数 %d / 共 %d 对）；首尾差 = %+.6f。" % (
+                           obj, " < ".join("%.6f" % nz(v) for v in xs), "是" if inversions(xs) == 0 else "否",
+                           inversions(xs), len(xs) * (len(xs) - 1) // 2, nz(xs[-1] - xs[0])))
+        else:
+            out.append("> **阶梯自检补充（目标 %s）**：**剔掉 `rho = 1` 那一档**之后**没有档剩下**（本阶梯只给了 `rho = 1` 这一档 ⇒ 剔完是空列表）"
+                       "⇒ **单调不降 = 不适用**、**逆序对数 = 不适用**、**首尾差 = 不适用**：空列表的逆序对恒为 0、`xs[-1]` 无定义 ⇒ 拿空列表判「是」就是自欺。"
+                       "这一行同样进表体、进押数 ⇒ 「只给平凡档」这条路径由表自己印成「不适用」，既不崩也不是假绿。" % obj)
     # ---- 表 3-附：跨序 delta **均值**对照（第八十一刀补的装置位 · 与表 3 同一批实例 · 进表体、进押数）----
     out += ["", "### 表 3-附 - 跨序 delta 均值对照（与表 3 同一批实例同一份 `scan_cell` · 只补均值不看最大值 · E=%d 与 phi=%g 钉死）" % (E, phi),
             "", HDR1B, RULE1B, "", NOTE1B, ""]
