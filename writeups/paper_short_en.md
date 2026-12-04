@@ -133,6 +133,8 @@ compresses it to **3.6 / 1.8us** (÷9.9 / ÷11.4), so the best `bs=1` cell is **
 > ⇒ it **remains a valid verdict table**, but **only ranks/ratios may be quoted**. This boundary is also in the freshness-credential
 > column of the corresponding row of `writeups/README.md` §4.
 
+🚨**The criterion of this section is now formalised (archived by the seventy-second cut, short code `b5e13add`)**: "pick the resident subset by unit price" is written as an integer knapsack — choose a set of experts inside the residency budget so that the cost on the CPU leg is minimal; the **exact optimum** under that same form comes from dynamic programming cross-checked cell by cell against brute force (120 synthetic instances per cell, zero timing, zero measurement). The readings: in the same-size cells (`rho` = 1) the unit-price order picks exactly that optimum, the `delta` mean is `0.0000` and the "unit-price order = optimum" share is `100%`; when the size ratio is raised to `rho` = 16 the gap rises to `0.0189` (gauge A) and `0.0024` (gauge B), the worst single cell being `0.2778`, while the popularity order in the same cell reaches `0.7913` ⇒ the transferable output of this repository therefore gains one more **upper-bound gauge**: "how far from optimal" stops being an adjective and becomes a computable number bounded between zero and one; 🚨it rewrites not one existing `u_e` reading in this section.
+
 ---
 
 ## 5. Three cuts at the migration price tag (each cut overturned the previous caliber)

@@ -61,12 +61,13 @@ So this section keeps only two kinds of checkable material — **the retrieval r
 | `vExpert` · 2611.06057 | virtualised expert storage plus adaptive load balancing | distributed inference | the cross-device premise is not inside this repository's apparatus |
 | `HybriMoE` · 2504.05897 | hybrid CPU-GPU scheduling plus cache management for MoE inference | machine scale not stated at title level | it spends its effort on how **scheduling and caching** run at execution time, this repository on the **measurement and the price tag** of a one-shot opening placement; and there is no cross-device leg in this rig ⇒ not one of its readings can be checked here |
 | `MoE-Lightning` · 2411.11217 | high-throughput MoE inference on memory-constrained GPUs | memory-constrained GPU (constrained hardware here too) | the constraint is the shared premise; but its title-level claim is **throughput** while this repository measures only **unit price and resolution** ⇒ this section exchanges no numbers with it |
+| `Ostinato` · 2611.11533 | low-latency CPU-GPU MoE inference for local agents | the title says "local", no machine scale given | its title-level claim is the **latency of a runtime rig**, this repository measures **the unit-price criterion for a one-off placement at start-up**; and there is no agent-style request stream in this rig ⇒ this section exchanges no numbers with it |
 
 ## 4. Neighbouring cells: serving-level placement, in-cluster load balancing, training-side heterogeneity
 
 | Short name · identifier | Objective read off the title line | Measurement condition read off the title line | Difference of wording versus this repository |
 |---|---|---|---|
-| `MoETuner` · 2502.06643 | serving-level balanced expert placement jointly with token routing | serving-level system, scale not stated in the title | it treats placement as a **decision variable**; this repository stops at "is the single unit-price scalar enough" and is not formalised yet |
+| `MoETuner` · 2502.06643 | serving-level balanced expert placement jointly with token routing | serving-level system, scale not stated in the title | it treats placement as a **decision variable**; this repository stops at "is the single unit-price scalar enough" and is not formalised yet [**knife seventy-six**: the scope of that half-sentence narrows — this repository has by now written the short paper's criterion in that section as an integer knapsack and given the exact optimal bound under the same form (short code `b5e13add`, citation slot in section four of that file); 🚨**the runtime layer is still not formalised** · old wording kept, not deleted] |
 | `TopoEP` · 2609.35481 | topology-aware load balancing for expert-parallel **training** | training time | training time and inference time are two questions; this repository has no training experiment |
 | `TEMPO` · 2608.13057 | makespan-aware expert-parallel load balancing across memory-bound and compute-bound regimes | expert-parallel cluster | same shape of reading as this repository's "two walls", different scale: it is at cluster scale, this repository measures the crossover on one CPU leg |
 | `Communication-Aware Placement and Pruning` · 2607.05116 | communication-aware placement together with pruning for MoE inference | scale not stated in the title | it couples pruning with placement; this repository does not move one byte of weights |
@@ -75,6 +76,7 @@ So this section keeps only two kinds of checkable material — **the retrieval r
 | `Exact Quantile Balancing and Load-Error Injection` · 2609.28053 | construction of the balancing metric itself plus load-error injection | evaluation-methodology level | it asks how to construct a balancing metric, this repository asks whether the ruler resolves anything at all; this repository puts the second question first |
 | `Placement Is Free, Composition Is Not` · 2609.20269 | placement is cheap and composition is the hard part; a provably balanced Latin-square construction | constructive / proof route | the closest item to this repository's intuition, but it is a proof route and this repository is a measurement route ⇒ different criteria, different objects |
 | `RankCast` · 2611.33542 | phase-aware rank balancing during serving | MoE serving system | the object it adjusts is a parallel group, not a resident expert set |
+| `Physically Partitioned KVCache` · 2609.14507 | load balancing between CPU and GPU, the entry point is a physically partitioned KVCache format | neither model scale nor machine scale stated at title level | it moves **KVCache**, not expert membership ⇒ a different layer from this repository's `u_e` criterion ⇒ it lands in the neighbouring cell rather than the same one |
 
 ## 5. Why none of the above is a counterexample
 
@@ -102,6 +104,11 @@ of them on the **same channel**:
   what the acronym denotes was not verified.
 - `GRACE` (as a named system): several hits returned, but none of the top three title lines contains the term ⇒ judged **not
   retrieved at title level**; if the term appears elsewhere in a body text, this channel did not read that far.
+- Added again on 12-04, through the **fetch-by-identifier** channel of that same machine-readable endpoint
+  `https://export.arxiv.org/api/query?id_list=2611.11533,2609.14507` — the one new row added to each of the two tables above;
+  retrieval date = 2026-12-04, HTTP `200`, `entry=2`, returned revision numbers = `v2` and `v1`;
+  🚨this round read only the title line and the identifier in the response body, and the two new rows quote none of the abstracts (that `KTransformers` side-evidence in §6 is a pre-existing entry from another round);
+  there is no `arxiv:comment` field at all ⇒ venue and acceptance cannot be checked ⇒ this file states no venue.
 - `MegaBlocks` / `GShard` / `Switch Transformers`: each returned a relevance-ordered list, but **no top hit's title line is
   one of those original works** ⇒ judged "the originals did not surface on this channel", and nothing here rests on them.
 - 🚨The same review offered an arXiv identifier `2503.23679` as support. This channel **did** retrieve that identifier, and its
