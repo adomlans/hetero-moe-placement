@@ -303,6 +303,7 @@ same gates, `BS=512`, 20 cells green):
   `{0,2,1} → {0,5,2}`**, and only for gc≥5 do the two corpora agree ⇒ at the small-gc end, "static placement done right" is
   **a function of the corpus**. This is the same axis as §4's "`kappa_e` cross-segment Spearman only +0.16 ⇒ one price table per domain".
 - 🚨**Caliber**: this corpus was very likely seen during pre-training ⇒ this subsection claims only **robustness to a corpus change in
+- **A platform-side booking that never came due (finalized on the deadline day)**: the pre-force-push commit is still fetchable by SHA, so the object-GC criterion in ticket `Ticket 5065130` was never met; every round's verbatim reading and the criterion itself live in the lab log, and this file deliberately does not copy the round count (copying it once is what makes it drift). It is a platform fact, so it is not evidence for any claim here and it does not enter any decision tree.
   relative terms**, and is **not written up as a strict held-out**; neither corpus gives an absolute scale.
 
 ---
