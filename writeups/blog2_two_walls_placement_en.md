@@ -337,7 +337,7 @@ bimodality, and its conclusion is the hardest one here:
 done at start-up), and under the metering basis it can only be read as **【one-off placement at start-up】**: pick the
 resident set by §8's unit-price criterion, **then move nothing for the rest of the frames**.
 This is not evidence that "dynamic placement is useless" (see below) — it is evidence that **it was never assessed**:
-all four attempts on dynamic placement in this project landed as unsettled bookings.[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
+all four attempts on dynamic placement in this project landed as unsettled bookings.[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.] [Count update, knife seventy-four, public face: now six decision trees and six unsettled bookings; old wording kept, not deleted.]
 
 ### 9.3 An upper-bound anchor only says how much is collectable, not that you can collect it
 

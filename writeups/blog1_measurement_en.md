@@ -341,7 +341,7 @@ The "change machines" branch was therefore formally reached — and before spend
    qualification "8% = the offset between same-configuration instances", which closed off the "add more passes" road outright and
    specified the rig change for the next cut. r5 then took it apart: **the magnitude half survived, the attribution half
    ("arm identity") died** ⇒ reclassified as a per-instance one-off. **The value of a negative result depends on whether you
-   measured its cause of death** — on this project all four attempts on dynamic placement landed as unsettled bookings, and[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.]
+   measured its cause of death** — on this project all four attempts on dynamic placement landed as unsettled bookings, and[Count update, knife forty-five: now five decision trees, five unsettled bookings; old wording kept, not deleted.] [Count update, knife seventy-four, public face: now six decision trees and six unsettled bookings; old wording kept, not deleted.]
    what they delivered was four cause-of-death qualifications. [count registered: the fifth one arrived on 2026-11-30 (`4e6c652d`, `M0⁗`), so what these four — now five — rounds delivered is five cause-of-death qualifications; not one old character on this line is deleted.]
 4. **Division inflates relative error — "is this ruler fit to decide this landing" has to be computed beforehand.** r5's question
    was `T = (1−GAIN[H1]) / (1−GAIN[O1])`: the numerator `1−GAIN[H1]` is only `0.1535`, so the **absolute** scatter of `GAIN`
