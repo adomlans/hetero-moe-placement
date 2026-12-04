@@ -157,45 +157,95 @@ def quant(xs, p):
     return xs[min(len(xs) - 1, int(p * len(xs)))]
 
 
+# ---------- 一个扫描格的公共算法（表 1 与表 3 共用同一份代码 ⇒ 两张表口径逐字同源） ----------
+def scan_cell(E, rho, phi, n_inst, seed, kappa_hi, ctr, brute_e_max=10, brute_cap=120):
+    """跑 n_inst 个合成实例，返回 {目标: 一行} —— 列口径 = HDR1（14 格），表 1 / 表 3 共用。
+    `brute_e_max` / `brute_cap` 只影响「DP 精确解 vs 暴力穷举」的交叉核对格数（打印在自检行，不进表体）。"""
+    d = {obj: {name: [] for name in ORDER_NAMES} for obj in ("A", "B")}
+    gp = {obj: [] for obj in ("A", "B")}
+    exact_frac = {obj: 0.0 for obj in ("A", "B")}
+    hit_opt = {obj: 0 for obj in ("A", "B")}
+    for k in range(n_inst):
+        rng = random.Random("pgscan-%d-%d-%d-%.3f-%d" % (seed, E, rho, phi, k))
+        wts, freq, u = make_instance(rng, E, rho, kappa_hi)
+        M = int(round(phi * sum(wts)))
+        for obj in ("A", "B"):
+            vals = vals_for(obj, freq, u)
+            tot = sum(vals)
+            o = opt_dp_cost(vals, wts, M)
+            if E <= brute_e_max and ctr["brute"] < brute_cap:      # 交叉核对：DP 精确解 vs 暴力穷举
+                b = opt_brute_cost(vals, wts, M)
+                assert abs(b - o) < 1e-9 * max(1.0, abs(o)), ("DP/暴力不一致", E, rho, phi, k, obj, b, o)
+                ctr["brute"] += 1
+            scale = tot if abs(tot) > EPS else 1.0
+            exact_frac[obj] += o / scale
+            for (name, order) in orders(vals, freq, wts):
+                g = pack_by_order(wts, M, order)
+                c = tot - sum(vals[i] for i in g)
+                d[obj][name].append((c - o) / scale)
+                if name == N_ORDER:
+                    gp[obj].append(c / o if o > EPS else 1.0)
+                    if (c - o) / scale <= 1e-9:
+                        hit_opt[obj] += 1
+    res = {}
+    for obj in ("A", "B"):
+        res[obj] = (obj, exact_frac[obj] / n_inst,
+                    sum(d[obj][N_ORDER]) / n_inst, quant(d[obj][N_ORDER], 0.95), max(d[obj][N_ORDER]),
+                    hit_opt[obj] / n_inst, max(d[obj][N_RATIO]), max(d[obj][N_HEAT]), max(d[obj][N_IDX]),
+                    sum(gp[obj]) / n_inst)
+    return res
+
+
+def fmt1(res, E, rho, phi, n_inst):
+    """把 scan_cell 的结果印成 HDR1 那一行（打印面唯一的 nz / 格式化位置）。"""
+    obj, ex, d_mean, d_p95, d_max, hit, r_max, h_max, i_max, gap_mean = res
+    return ("| {} | {} | {} | {} | {} | {:.4f} | {:.4f} | {:.4f} | {:.4f} | {:.0%} | {:.4f} | {:.4f} | {:.4f} | {:.4f} |".format(
+        "A(sum u_e)" if obj == "A" else "B(sum hit*u_e)", E, rho, phi, n_inst, ex,
+        nz(d_mean), nz(d_p95), nz(d_max), hit, nz(r_max), nz(h_max), nz(i_max), gap_mean))
+
+
 def run_scan(E_list, rho_list, phi_list, n_inst, seed, kappa_hi, out, ctr):
     out += ["### 表 1 - 合成实例扫描（每格 %d 个实例 · 种子 %d · kappa 抽样上界 %g）" % (n_inst, seed, kappa_hi),
             "", HDR1, RULE1, "", NOTE1, ""]
     for E in E_list:
         for rho in rho_list:
             for phi in phi_list:
-                d = {obj: {name: [] for name in ORDER_NAMES} for obj in ("A", "B")}
-                gp = {obj: [] for obj in ("A", "B")}
-                exact_frac = {obj: 0.0 for obj in ("A", "B")}
-                hit_opt = {obj: 0 for obj in ("A", "B")}
-                for k in range(n_inst):
-                    rng = random.Random("pgscan-%d-%d-%d-%.3f-%d" % (seed, E, rho, phi, k))
-                    wts, freq, u = make_instance(rng, E, rho, kappa_hi)
-                    M = int(round(phi * sum(wts)))
-                    for obj in ("A", "B"):
-                        vals = vals_for(obj, freq, u)
-                        tot = sum(vals)
-                        o = opt_dp_cost(vals, wts, M)
-                        if E <= 10 and ctr["brute"] < 120:      # 交叉核对：DP 精确解 vs 暴力穷举
-                            b = opt_brute_cost(vals, wts, M)
-                            assert abs(b - o) < 1e-9 * max(1.0, abs(o)), ("DP/暴力不一致", E, rho, phi, k, obj, b, o)
-                            ctr["brute"] += 1
-                        scale = tot if abs(tot) > EPS else 1.0
-                        exact_frac[obj] += o / scale
-                        for (name, order) in orders(vals, freq, wts):
-                            g = pack_by_order(wts, M, order)
-                            c = tot - sum(vals[i] for i in g)
-                            d[obj][name].append((c - o) / scale)
-                            if name == N_ORDER:
-                                gp[obj].append(c / o if o > EPS else 1.0)
-                                if (c - o) / scale <= 1e-9:
-                                    hit_opt[obj] += 1
+                res = scan_cell(E, rho, phi, n_inst, seed, kappa_hi, ctr)
                 for obj in ("A", "B"):
-                    row = ("A(sum u_e)" if obj == "A" else "B(sum hit*u_e)", E, rho, phi, n_inst,
-                           exact_frac[obj] / n_inst,
-                           nz(sum(d[obj][N_ORDER]) / n_inst), nz(quant(d[obj][N_ORDER], 0.95)), nz(max(d[obj][N_ORDER])),
-                           hit_opt[obj] / n_inst, nz(max(d[obj][N_RATIO])), nz(max(d[obj][N_HEAT])), nz(max(d[obj][N_IDX])),
-                           sum(gp[obj]) / n_inst)
-                    out.append("| {} | {} | {} | {} | {} | {:.4f} | {:.4f} | {:.4f} | {:.4f} | {:.0%} | {:.4f} | {:.4f} | {:.4f} | {:.4f} |".format(*row))
+                    out.append(fmt1(res[obj], E, rho, phi, n_inst))
+
+
+def inversions(xs):
+    """逆序对数：度量「序列离单调不降有多远」，0 = 单调不降。"""
+    return sum(1 for i in range(len(xs)) for j in range(i + 1, len(xs)) if xs[j] < xs[i] - 1e-15)
+
+
+def run_ladder(E, rho_list, phi, n_inst, seed, kappa_hi, out, ctr):
+    """表 3 = rho 阶梯：**E 与 phi 钉死，只动 rho** ⇒ 这一张是「单价序离精确最优的差距随异构度上升」这句话的考核位。
+    列口径与表 1 逐字相同（同一份 `scan_cell` + `fmt1`）；单调性与逆序对数在表尾自印，进表体、进押数。"""
+    if list(rho_list) != sorted(rho_list):
+        raise SystemExit("🚨--rho-ladder 必须升序（单调性考核位的定义域就是升序的 rho）")
+    out += ["### 表 3 - rho 阶梯（E=%d 与 phi=%g 钉死 · 只动 rho=%s · 每格 %d 个实例 · 种子 %d · kappa 抽样上界 %g）" % (
+        E, phi, ",".join(("%g" % r) for r in rho_list), n_inst, seed, kappa_hi),
+            "", HDR1, RULE1, "", NOTE1, ""]
+    seq = {obj: [] for obj in ("A", "B")}
+    for rho in rho_list:
+        res = scan_cell(E, rho, phi, n_inst, seed, kappa_hi, ctr, brute_e_max=E, brute_cap=4096)
+        for obj in ("A", "B"):
+            seq[obj].append(res[obj][2])          # 第 3 位 = 单价序 delta 均值（未经 nz 的原始值）
+            out.append(fmt1(res[obj], E, rho, phi, n_inst))
+    out.append("")
+    for obj in ("A", "B"):
+        xs = seq[obj]
+        out.append("> **阶梯自检（目标 %s）**：单价序 delta 均值 按 rho 升序的序列 = %s ⇒ **单调不降 = %s**（逆序对数 %d / 共 %d 对）；"
+                   "首尾差 = %+.6f（末减首）。这一行进表体、进押数 ⇒ 主张成不成都是这张表自己印出来的。" % (
+                       obj, " < ".join("%.6f" % v for v in xs), "是" if inversions(xs) == 0 else "否",
+                       inversions(xs), len(xs) * (len(xs) - 1) // 2, xs[-1] - xs[0]))
+        xs = [v for (r, v) in zip(rho_list, seq[obj]) if r != 1.0]
+        out.append("> **阶梯自检补充（目标 %s）**：**剔掉 `rho = 1` 那一档**（同尺寸 ⇒ 预算按个数等价 ⇒ 单价序必然命中精确最优，这一档是平凡档，留着它等于自欺）"
+                   "之后按 rho 升序的序列 = %s ⇒ **单调不降 = %s**（逆序对数 %d / 共 %d 对）；首尾差 = %+.6f。" % (
+                       obj, " < ".join("%.6f" % v for v in xs), "是" if inversions(xs) == 0 else "否",
+                       inversions(xs), len(xs) * (len(xs) - 1) // 2, xs[-1] - xs[0]))
 
 
 def run_real(out, rho_list, phi_list, seed):
@@ -241,17 +291,36 @@ def main():
     ap.add_argument("--n", type=int, default=120, help="每格实例数（默认 120）")
     ap.add_argument("--kappa-hi", type=float, default=64.0, help="单专家 KL 属性的抽样上界")
     ap.add_argument("--out", default="", help="可选：把表体另存一份")
+    ap.add_argument("--only", default="all", choices=["all", "scan", "real", "ladder"],
+                    help="印哪几张表：默认 all = 表 1 + 表 2（与已归档那一轮逐字节相同）；ladder = 只印表 3")
+    ap.add_argument("--rho-ladder", default="",
+                    help="表 3 的 rho 阶梯 = 逗号分隔的升序列表（如 1,1.5,2,3,4,6,8,12,16）；留空 = 不印表 3")
+    ap.add_argument("--lad-e", type=int, default=8,
+                    help="表 3 钉死的专家数 E（默认 8 = 归档装置的八个专家口径）")
+    ap.add_argument("--lad-phi", type=float, default=0.35,
+                    help="表 3 钉死的常驻预算 phi（默认 0.35）")
+
     a = ap.parse_args()
+    lad = [float(x) for x in a.rho_ladder.split(",")] if a.rho_ladder else []
+    if lad != sorted(lad):
+        raise SystemExit("🚨--rho-ladder 必须是升序列表（单调性考核位的定义域就是升序的 rho）")
 
     la = open("/proc/loadavg").read().split()
     print("# P2-⑪ 单价判据形式化 + 精确最优上界 | 头行: date=%s loadavg=%s/%s/%s python=%s seed=%d n=%d kappa_hi=%g" % (
         datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), la[0], la[1], la[2],
         sys.version.split()[0], a.seed, a.n, a.kappa_hi))
     print("# 入库门槛：头行 loadavg 第一个数 < 0.8（本件是纯组合 => 绝对值与抢核无关，头行只作保鲜凭据，不进表体不算 md5）")
+    if lad and a.only in ("all", "ladder"):
+        print("# 表 3 考核位口径（头行凭据：不进表体、不算 md5）only=%s rho_ladder=%s lad_E=%d lad_phi=%g n=%d" % (
+            a.only, a.rho_ladder, a.lad_e, a.lad_phi, a.n))
     out = []
     ctr = {"brute": 0}
-    run_scan([8, 10, 12], [1, 4, 16], [0.35, 0.60], a.n, a.seed, a.kappa_hi, out, ctr)
-    run_real(out, [1, 16], [0.375, 0.55], a.seed)
+    if a.only in ("all", "scan"):
+        run_scan([8, 10, 12], [1, 4, 16], [0.35, 0.60], a.n, a.seed, a.kappa_hi, out, ctr)
+    if a.only in ("all", "real"):
+        run_real(out, [1, 16], [0.375, 0.55], a.seed)
+    if lad and a.only in ("all", "ladder"):
+        run_ladder(a.lad_e, lad, a.lad_phi, a.n, a.seed, a.kappa_hi, out, ctr)
     body = "\n".join(out)
     print(body)
     print("\n自检：DP 精确解 vs 暴力穷举 交叉核对格数 = %d（逐格 abs 差 < 1e-9*max(1,|opt|)，不同则上面早已 assert 崩掉）" % ctr["brute"])
