@@ -38,6 +38,7 @@
 #   ./run_all.sh swap              # 判决表: 显存↔延迟↔质量 三方交换(真权重, 逐点独占 + dtype 轮转配对 + 跨bench对账闸门) (P0-④a)
 #   ./run_all.sh dyn               # 判决表: 运行时【动态专家放置】值不值 —— 三方(延迟/质量/迁移成本)同格 + 决策日志 + 迁移不改数值闸门 (P1-②)
 #   ./run_all.sh exact               # 判决表: CPU kernel 有没有算错 —— 真kernel vs 理想int32 vs 饱和仿真 (T10)
+#   ./run_all.sh gap                 # 纯组合计算(零计时/零GPU): 单价判据的整数背包形式化 + 精确最优上界 —— 读数与机器无关, 表体自印 md5 押数; 🚨不是判决表
 #   ./run_all.sh --config 文件 driftonoff  # 开关文件 = 一行一个 KEY=VALUE（# 开头是注释），
 #                                   #   等价的旧写法：CONF=文件 ./run_all.sh driftonoff。
 #                                   #   给了配置才打印「配置快照」：开关文件自身 md5 / HEAD / 脏件数 / 解释器 /
@@ -170,6 +171,7 @@ case "$1" in                    # 短名 -> 脚本
   swap)    set -- bench_swap.py "${@:2}";;
   dyn)     set -- bench_dyn.py "${@:2}";;
   err)     set -- bench_err.py "${@:2}";;
+  gap)     set -- pricing_gap.py "${@:2}";;
 esac
 gv_snap "${1:-}"
 echo "== $PY $* =="
