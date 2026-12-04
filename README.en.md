@@ -146,7 +146,7 @@ Verdict tables are run by the author and committed in full (machine state in the
 | `README.md` | Chinese front page (authoritative) | ZH |
 | `writeups/paper_short.md` | Chinese short paper (authoritative) | ZH |
 | `writeups/related_work.md` / `writeups/related_work_en.md` | **literature positioning** (who sits in which slot, a not-found list, the exact search strings each row came from; deliberately **no performance numbers**) | ZH + EN |
-| `writeups/README.md` | deliverable index: §4 lists all 48 archived tables with their freshness credentials (count: recompute), §4.1 accounts for the 11 that never made the text, §7 limitations (honest version) | ZH (English version above) |
+| `writeups/README.md` | deliverable index: §4 lists all 48 archived tables with their freshness credentials (count: recompute), §4.1 accounts for the 10 that never made the text [knife eighty-five: `b7bc8235` now has its citation slot in the text, so this list goes from eleven to ten], §7 limitations (honest version) | ZH (English version above) |
 | `writeups/blog1_measurement.md` / `writeups/blog2_two_walls_placement.md` / `writeups/blog3_real_shape_bf16.md` | measurement discipline / the two walls and the price derivation / real shape + bf16 + decode | ZH (all three blogs now also exist in English above) |
 | `RESUME_onepage.md` / `RESUME_onepage_en.md` | **one-page resume** (the English file is the translation of the Chinese one; identity fields and no e-mail address — contact is via Issues) | ZH + EN (English translated) |
 | `OPTLOG.md` | the lab log itself (4000+ lines: pre-registration, landing, bookings, invalidations) | ZH |
