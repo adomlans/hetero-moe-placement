@@ -41,6 +41,11 @@ So this section keeps only two kinds of checkable material — **the retrieval r
 - Every item in §3 and §4 below satisfies A and B at once: **existence checked, internal claims not checked**.
 - How this file was made, stated plainly: the model ran the queries and transcribed the hits, and no human read the external
   bodies item by item ⇒ the strength ceiling of this section is grade B.
+- From 12-04 one extra boundary, tightening only: the machine-readable response carries an **abstract face** besides the title
+  face ⇒ this section allows a third **read-only use** = using the abstract face to check exactly one thing, **whether a name exists**.
+  Out of bounds = void: no mechanism may be written from the abstract face and not one number is copied into this file
+  ⇒ the §0 statement that this section carries no performance number stands unchanged; which entries had the abstract face used
+  that way is listed item by item in that round's ledger subsection.
 
 ## 3. Same cell: experts placed below the GPU in the storage hierarchy
 
@@ -54,6 +59,8 @@ So this section keeps only two kinds of checkable material — **the retrieval r
 | `Multi-GPU Adaptive Expert Offloading` · 2611.10219 | adaptive expert offloading for multi-GPU inference | multiple GPUs | the sources of arm-to-arm difference on multiple GPUs are not the same structure as the per-instance one-off offset on this machine, so the local conclusion **does not extrapolate** |
 | `IsoMoE` · 2611.27604 | placement-invariant hybrid CPU-GPU inference plus lossless low-bit experts | hybrid CPU-GPU rig | it sets the objective to "the result does not depend on how you place"; this repository measures "which placement the unit price picks first" ⇒ different criteria, different objects |
 | `vExpert` · 2611.06057 | virtualised expert storage plus adaptive load balancing | distributed inference | the cross-device premise is not inside this repository's apparatus |
+| `HybriMoE` · 2504.05897 | hybrid CPU-GPU scheduling plus cache management for MoE inference | machine scale not stated at title level | it spends its effort on how **scheduling and caching** run at execution time, this repository on the **measurement and the price tag** of a one-shot opening placement; and there is no cross-device leg in this rig ⇒ not one of its readings can be checked here |
+| `MoE-Lightning` · 2411.11217 | high-throughput MoE inference on memory-constrained GPUs | memory-constrained GPU (constrained hardware here too) | the constraint is the shared premise; but its title-level claim is **throughput** while this repository measures only **unit price and resolution** ⇒ this section exchanges no numbers with it |
 
 ## 4. Neighbouring cells: serving-level placement, in-cluster load balancing, training-side heterogeneity
 
@@ -64,6 +71,7 @@ So this section keeps only two kinds of checkable material — **the retrieval r
 | `TEMPO` · 2608.13057 | makespan-aware expert-parallel load balancing across memory-bound and compute-bound regimes | expert-parallel cluster | same shape of reading as this repository's "two walls", different scale: it is at cluster scale, this repository measures the crossover on one CPU leg |
 | `Communication-Aware Placement and Pruning` · 2607.05116 | communication-aware placement together with pruning for MoE inference | scale not stated in the title | it couples pruning with placement; this repository does not move one byte of weights |
 | `MoHGE` · 2604.23108 | heterogeneous grouped experts for language modelling | training-side architecture experiments | it changes the **model shape**, this repository changes **where things sit**; recorded here as an adjacent cell only, its results not restated |
+| `HMoE` · 2408.10681 | heterogeneous mixture of experts for language modelling | training side (scale not stated at title level) | same row as `MoHGE` (training-side architecture): it changes the **model shape**, this repository changes **where the experts live**; 🚨 the same abbreviation is also a different work = `2211.08253` (hypernetwork MoE for domain generalization) ⇒ not the same thing, so every citation here carries its identifier |
 | `Exact Quantile Balancing and Load-Error Injection` · 2609.28053 | construction of the balancing metric itself plus load-error injection | evaluation-methodology level | it asks how to construct a balancing metric, this repository asks whether the ruler resolves anything at all; this repository puts the second question first |
 | `Placement Is Free, Composition Is Not` · 2609.20269 | placement is cheap and composition is the hard part; a provably balanced Latin-square construction | constructive / proof route | the closest item to this repository's intuition, but it is a proof route and this repository is a measurement route ⇒ different criteria, different objects |
 | `RankCast` · 2611.33542 | phase-aware rank balancing during serving | MoE serving system | the object it adjusts is a parallel group, not a resident expert set |
@@ -100,6 +108,18 @@ of them on the **same channel**:
   title line is `The Devil is in the Distributions: Explicit Modeling of Scene Content is Key in Zero-Shot Video
   Captioning` - a video-captioning paper, unrelated to expert placement ⇒ **the identifier is unusable**, and nothing here
   rests on it (an identifier existing is not the same as that identifier being the thing it was offered for).
+- `MoE-Balance` (as a named system): re-checked on 12-04 through the machine-readable endpoint; the top hits' title lines **still do**
+  not contain the term (they returned names such as `BRANCH-MoE` and `CIPHER-MoE`) ⇒ the **not-retrieved** verdict stands, and nothing
+  here rests on it.
+- 🚨`KTransformers`: **the verdict changed this round, and the slap is recorded.** Under this file's named-entity rule it stays **not
+  retrieved at title level** ⇒ still not cited. But the 12-04 machine-readable re-check surfaced **abstract-level** corroboration twice:
+  the abstract of `2504.05897` states that it is implemented on top of the `kTransformers` framework (lower-case initial in the original),
+  and the abstract of `2609.14507` lists it beside `vLLM` and `SGLang` ⇒ last round's "the name itself is doubtful" overstated it;
+  the corrected wording is "**the name has corroboration, but its paper, its venue and its two speed-up ranges were not retrieved on
+  this channel**". 🚨This file writes no mechanism from that and copies not one of its numbers.
+- 🚨**An abbreviation must always carry its identifier** (a trap measured on 12-04): on this channel `HMoE` returns both `2408.10681`
+  (heterogeneous experts for language modelling) and `2211.08253` (hypernetwork MoE for domain generalization), two unrelated works
+  ⇒ a citation that gives only the short name is bound to drift.
 - 🚨This list is **not** evidence that those works do not exist; it is the record that this channel did not return them and
   that this repository therefore does not cite them.
 
@@ -120,6 +140,11 @@ of them on the **same channel**:
   / `"MoE-Infinity"` / `"expert placement"` — for §3.
 - `"EPLB"` / `"LPLB"` / `"MoETuner"` / `"GRACE" AND "Mixture-of-Experts"` / `"expert parallelism"`
   / `"OmniPlacement"` / `"MoHGE"` — for §4 and §6.
+- Added 12-04, one group through the **machine-readable endpoint** `https://export.arxiv.org/api/query?search_query=all:<query>&max_results=6`:
+  `"HybriMoE"` / `"MoE-Lightning"` / `"HMoE"` — for the three new rows in §3 and §4; `"MoE-Balance"` / `"KTransformers"` — for the §6 re-check.
+  Retrieval date = 2026-12-04, HTTP `200` throughout; the per-query hits and status codes are transcribed into that round's ledger
+  subsection, while 🚨the raw retrieved payloads live only in `/tmp` evidence files (not committed, and cleared at any time) ⇒ anyone can fetch them
+  afresh from the URL above, so no identifier in this file depends on that temporary copy.
 - `"MegaBlocks"` / `"GShard"` / `"Switch Transformers"` / `"heterogeneous mixture-of-experts"`
   / `"integer linear programming" AND "mixture-of-experts"` / `"heterogeneous" AND "expert" AND "placement"`
   — for §6 and for the pending bookings (the formalisation cell is in the ledger disposition table).
