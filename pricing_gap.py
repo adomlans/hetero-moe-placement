@@ -147,6 +147,14 @@ NOTE1 = ("> 读法：**主口径 `delta = (启发式 CPU 腿代价 - 精确最�
          "而同一实例的 delta 只有千分之几）=> 一切结论只看 delta。|delta| < 5e-5（含浮点求和顺序造成的极小负值）先归 0 再印，打印面不许出现 -0.0000。")
 
 
+HDR1B = ("| 目标 | E | rho(尺寸跨度底数) | 预算 phi | 实例数 | 单价序 delta 均值 | 比值序 delta 均值 | "
+         "热度序 delta 均值 | 下标序 delta 均值 | 单价序不劣于比值序 | 单价序不劣于热度序 | 单价序不劣于下标序 |")
+RULE1B = "|" + "---|" * 12
+NOTE1B = ("> 读法：**这张附表只补一件事 —— 把「另外三个序在表 3 里只印了最大值」那处装置局限补成均值口径**（第八十一刀）。"
+          "同一批实例、同一份 `scan_cell` ⇒ 与表 3 逐格同源：单价序那一列与表 3 的「单价序 delta 均值」列逐字相同，外人可逐格对账。"
+          "「不劣」的口径 = `单价序均值 <= 该序均值 + 1e-9`（容差 = 浮点求和顺序量级，与表 2 的「判据是否=最优」同一口径）。")
+
+
 def nz(x):
     """delta 只印 4 位小数：绝对值 < 5e-5 的（含浮点求和顺序造成的极小负值 / 负零）一律归 0，免得打印面出现 -0.0000。"""
     return 0.0 if abs(x) < 5e-5 else x
@@ -158,8 +166,9 @@ def quant(xs, p):
 
 
 # ---------- 一个扫描格的公共算法（表 1 与表 3 共用同一份代码 ⇒ 两张表口径逐字同源） ----------
-def scan_cell(E, rho, phi, n_inst, seed, kappa_hi, ctr, brute_e_max=10, brute_cap=120):
+def scan_cell(E, rho, phi, n_inst, seed, kappa_hi, ctr, brute_e_max=10, brute_cap=120, acc=None):
     """跑 n_inst 个合成实例，返回 {目标: 一行} —— 列口径 = HDR1（14 格），表 1 / 表 3 共用。
+    （第八十一刀加了一个**可选出参** `acc`：传 dict 时顺手回填「四个序各自的 delta 均值」，只给表 3 附表用 ⇒ HDR1 的 14 列口径一字未动，表 1 / 表 2 不传 `acc` 故打印面逐字节不变。）
     `brute_e_max` / `brute_cap` 只影响「DP 精确解 vs 暴力穷举」的交叉核对格数（打印在自检行，不进表体）。"""
     d = {obj: {name: [] for name in ORDER_NAMES} for obj in ("A", "B")}
     gp = {obj: [] for obj in ("A", "B")}
@@ -193,6 +202,8 @@ def scan_cell(E, rho, phi, n_inst, seed, kappa_hi, ctr, brute_e_max=10, brute_ca
                     sum(d[obj][N_ORDER]) / n_inst, quant(d[obj][N_ORDER], 0.95), max(d[obj][N_ORDER]),
                     hit_opt[obj] / n_inst, max(d[obj][N_RATIO]), max(d[obj][N_HEAT]), max(d[obj][N_IDX]),
                     sum(gp[obj]) / n_inst)
+        if acc is not None:      # 🚨只在传了 acc 时回填：不进 res、不进 fmt1 ⇒ 已有三张表的字节零变化
+            acc[obj] = {name: sum(d[obj][name]) / n_inst for name in ORDER_NAMES}
     return res
 
 
@@ -229,10 +240,14 @@ def run_ladder(E, rho_list, phi, n_inst, seed, kappa_hi, out, ctr):
         E, phi, ",".join(("%g" % r) for r in rho_list), n_inst, seed, kappa_hi),
             "", HDR1, RULE1, "", NOTE1, ""]
     seq = {obj: [] for obj in ("A", "B")}
+    means = {obj: {name: [] for name in ORDER_NAMES} for obj in ("A", "B")}
     for rho in rho_list:
-        res = scan_cell(E, rho, phi, n_inst, seed, kappa_hi, ctr, brute_e_max=E, brute_cap=4096)
+        acc = {}
+        res = scan_cell(E, rho, phi, n_inst, seed, kappa_hi, ctr, brute_e_max=E, brute_cap=4096, acc=acc)
         for obj in ("A", "B"):
             seq[obj].append(res[obj][2])          # 第 3 位 = 单价序 delta 均值（未经 nz 的原始值）
+            for name in ORDER_NAMES:              # 附表用：四个序各自的均值（原始值，未过 nz）
+                means[obj][name].append(acc[obj][name])
             out.append(fmt1(res[obj], E, rho, phi, n_inst))
     out.append("")
     for obj in ("A", "B"):
@@ -246,6 +261,28 @@ def run_ladder(E, rho_list, phi, n_inst, seed, kappa_hi, out, ctr):
                    "之后按 rho 升序的序列 = %s ⇒ **单调不降 = %s**（逆序对数 %d / 共 %d 对）；首尾差 = %+.6f。" % (
                        obj, " < ".join("%.6f" % v for v in xs), "是" if inversions(xs) == 0 else "否",
                        inversions(xs), len(xs) * (len(xs) - 1) // 2, xs[-1] - xs[0]))
+    # ---- 表 3-附：跨序 delta **均值**对照（第八十一刀补的装置位 · 与表 3 同一批实例 · 进表体、进押数）----
+    out += ["", "### 表 3-附 - 跨序 delta 均值对照（与表 3 同一批实例同一份 `scan_cell` · 只补均值不看最大值 · E=%d 与 phi=%g 钉死）" % (E, phi),
+            "", HDR1B, RULE1B, "", NOTE1B, ""]
+    for ix, rho in enumerate(rho_list):
+        for obj in ("A", "B"):
+            m = means[obj]
+            flags = ["是" if m[N_ORDER][ix] <= m[other][ix] + 1e-9 else "否" for other in (N_RATIO, N_HEAT, N_IDX)]
+            out.append("| {} | {} | {} | {} | {} | {:.4f} | {:.4f} | {:.4f} | {:.4f} | {} | {} | {} |".format(
+                "A(sum u_e)" if obj == "A" else "B(sum hit*u_e)", E, rho, phi, n_inst,
+                nz(m[N_ORDER][ix]), nz(m[N_RATIO][ix]), nz(m[N_HEAT][ix]), nz(m[N_IDX][ix]),
+                flags[0], flags[1], flags[2]))
+    out.append("")
+    for obj in ("A", "B"):
+        m = means[obj]
+        keep = [i for i, r in enumerate(rho_list) if r != 1.0]
+        full = [sum(1 for i in range(len(rho_list)) if m[N_ORDER][i] <= m[o][i] + 1e-9) for o in (N_RATIO, N_HEAT, N_IDX)]
+        ntrv = [sum(1 for i in keep if m[N_ORDER][i] <= m[o][i] + 1e-9) for o in (N_RATIO, N_HEAT, N_IDX)]
+        out.append("> **跨序均值自检（目标 %s）**：按 **delta 均值** 口径，单价序在全部 %d 档里不劣于 比值序 **%d/%d**、热度序 **%d/%d**、下标序 **%d/%d**；"
+                   "剔掉 `rho = 1` 平凡档后 = 比值序 %d/%d、热度序 %d/%d、下标序 %d/%d。"
+                   "对照第八十刀只能按 **最大值** 列读到的「比值序 A 侧 1/9、B 侧 6/9」（同一张表、同 9 档阶梯）⇒ 两个口径会不会给出相反结论，这一行由表自己印，进表体、进押数。" % (
+                       obj, len(rho_list), full[0], len(rho_list), full[1], len(rho_list), full[2], len(rho_list),
+                       ntrv[0], len(keep), ntrv[1], len(keep), ntrv[2], len(keep)))
 
 
 def run_real(out, rho_list, phi_list, seed):
