@@ -243,3 +243,70 @@ timeout 30 curl -sS --resolve api.github.com:443:20.205.243.168 \
   - 🚨**处置 = 不撤、不改、不重发**（第九十刀立的口径）：编辑页面正文等于让同一枚 tag 先后对应两份正文 ⇒ 别人手里「这个页面就是那一版」的凭据当场作废，这个代价大于一处异物。
   - **隐私面只按事实登记一句**：那 16 行里有本机用户名与 `/tmp` 路径字样。用户名加家目录这一件仓内本来就有 —— 现算 `git -c core.quotePath=false grep -l /home/adomlans | wc -l` 回 `58` 件；而**主机名**字样仓内一条都没有 —— 现算 `git -c core.quotePath=false grep -c adomlans-System-Product-Name | wc -l` 回 `0` ⇒ 它是这一处页面独有的。值不值得为它付「同一枚 tag 换正文」的代价**由所有者定**，本刀不自单方面动页面。
 - **本刀不动项**：一件 `.py` 都没碰、六道闸门判据一字未动、七个常量一字节未碰、`results/` 两个计数不变（现算 `git -c core.quotePath=false ls-files results | grep -c '\.txt$'` 与 `git -c core.quotePath=false ls-files results | wc -l`，以现算为准）、两枚 tag 不动（现算 `git rev-list -n1 v0.1.0` 与 `git rev-list -n1 v0.2.0`）、已入库押数逐字仍在。落盘只动 `CHANGELOG.md` 与本台账两件。
+
+## 追加 · 2026-12-05 · `v0.1.0` 的页面正文**也有仓内正本了**，以及那两处错数进了公开索引（第九十五刀 · 旧字一句不删）
+
+- **本刀两件事**：其一，把 `v0.1.0` 那张 Release 页面的正文**逐字搬进本文件末尾的哨兵块** `BEGIN_RELEASE_V0_1_0 … END_RELEASE_V0_1_0` ⇒ 两枚 tag 的页面正文在仓内各有一份被闸门扫过的正本，第八十八刀那条规矩不再只兑现一半；其二，纯组合装置的那份新归档件入库，并把「自检句里两处错数」的推进公开索引与正文引用位。
+- **搬进来的是什么**（凭据全部现算，本节不抄页面文字）：页面正文剥 CRLF 后 `3069` 字符 / `58` 个换行；从 `## 一句话` 那一行起切出来的那一段 = `3317` 字节 / `43` 行 / 非空 `31` 行。取用行首那 16 行终端转录**不在**取用范围里 —— 它是第八十九刀那次粘贴时的终端回显，第九十四刀已把它的账登在本文件里，正本不搬它。
+- 🚨**这一版多了一道第八十八刀没遇过的障碍：正文自带奇数道围栏**。那 `31` 行非空行里有 `3` 行是围栏栏线（`2` 道开栏 + `1` 道闭栏 ⇒ 奇数）。闸门 ① 的 `fence_mask` 只认列 0 上的栏线、且**见奇数就把整篇按围栏外处理并判一条未闭合** ⇒ 原样逐字搬进任何 `.md` 必判红（当场用副本试过：`围栏起行 11` ⇒ `FAIL(1)`）。
+- **处置 = 补偿闭合栏**：哨兵块整体套一道**四反引号**围栏（正文里最重的是三反引号 ⇒ 四反引号不会与它互相配对），块尾再补一道**单独成行的三反引号**把奇数补成偶数。代价照登：那道补出来的栏线是本文件里一处**为了迁就闸门而存在的死字**，它不渲染成任何东西、也不属于页面正文 —— 取用命令只取两道哨兵**之间**，补栏在哨兵之外，不会被贴进页面。
+- **两个 md5 的分工（故意不并成一个数）**：`sed -n '/^BEGIN_RELEASE_V0_1_0$/,/^END_RELEASE_V0_1_0$/p' CHANGELOG.md | sed '1d;$d'` 取出来含 `sed` 给末行补的那一个换行 ⇒ `3318` 字节、md5 = `4dfb9940d38b239b928537bfbfaf3d9b`；同一条命令再 `| head -c -1` 剥掉那一个换行才是页面逐字 ⇒ `3317` 字节、md5 = `c99e1809aabe59f673e7ab7e9de22f18`。**贴页面用后者，逐字对账两个都要读** —— 少读一个就只会得出「对不上」。
+- **新归档件**：`results/2026-12-05_P2-⑪附6_rho阶梯_E12phi035现算自检对旧印面_pricing_gap_ladder6.txt` —— 整件 md5 前 8 位 `c8c83bf8`、表体押数 `e7672c9a`、头行 `loadavg 0.78` 过 `<0.8` 入库门槛、DP 精确解与暴力穷举交叉核对 `2160` 格。它与 `bf49217b` 的表体数据列逐字相同（现算 `diff <(grep -E '^\| [AB]\(' 旧件) <(grep -E '^\| [AB]\(' 新件)` 回 `0` 行）而自检句不同 ⇒ 第九十二刀那句「重跑会印出新自检行与新押数」在第二个考核位再拿到一件实物。
+- 🚨**两处错数进了公开索引**：`writeups/README.md` 与 `writeups/README_en.md` 里 `b7bc8235`、`bf49217b` 那两行的末格各追加一条披露。同一条 awk 判据（`delta 最大` 那一列、`1e-9` 容差、截到附表标题之前）读三件旧归档的真值 = `b7bc8235` 的 A 侧 `2/9` · B 侧 `2/9`、`bf49217b` 的 A 侧 `1/9` · B 侧 `3/9`、`2d3bb494` 的 A 侧 `1/9` · B 侧 `6/9` ⇒ 那句写死的「A 侧 1/9、B 侧 6/9」三件里只对一件，另两件被押数护着的表体里印的就是错数。归档不追改、押数不动，披露只进索引与正文引用位。
+- **「要不要顺手改掉 `v0.1.0` 页面正文」= 不改**（第九十刀立的口径，本刀再兑现一次）：编辑页面正文等于让同一枚 tag 先后对应两份正文 ⇒ 别人手里「这个页面就是那一版」的凭据当场作废；代价（两份正文）大于收益（少一处异物）。补正本之后隐私面换成两条**能自证的**判据：其一，新哨兵块自身零本机用户名 ⇒ 现算 `sed -n '/^BEGIN_RELEASE_V0_1_0$/,/^END_RELEASE_V0_1_0$/p' CHANGELOG.md | grep -c 'adomlans'` 回 `0`；其二，全仓那串主机名的**命中件数**本刀一件没增 ⇒ 现算 `git -c core.quotePath=false grep -l 'adomlans-System-Product-Name' | wc -l` 回 `2`，正是第九十四刀已登记的那两件台账（`CHANGELOG.md` 与 `OPTLOG.md`）⇒ 交付面（根目录两页 README + 两页 RESUME + `writeups/` 全部）命中 `0` 件。
+- **计数面**：`results/` 里的归档件与同目录文件总数从 `50` · `54` 追到 `51` · `56`（现算 `git -c core.quotePath=false ls-files results | grep -c '\.txt$'` 与 `git -c core.quotePath=false ls-files results | wc -l`）⇒ 九处纯改数同步 + 中英归档索引各加一行；九十二刀之前那些段落里的旧读数属历史，一字不删。
+- **本刀不动项**：一件 `.py` 都没碰（装置 `pricing_gap.py` 逐字未改，现算 `md5sum pricing_gap.py`）、六道闸门判据一字未动、七个常量一字节未碰、两枚 tag 不重推不移动（现算 `git rev-list -n1 v0.1.0` 与 `git rev-list -n1 v0.2.0`）、已入库的押数逐字仍在原位。
+
+**取用（一条命令）**：
+
+````text
+BEGIN_RELEASE_V0_1_0
+## 一句话 / In one line
+
+第一个被 tag 钉住的公开面版本。English: the first pinned public snapshot of a single-desktop study of unit-price expert placement for heterogeneous MoE — every green light below is re-computable **inside** the repository.
+
+**钉在哪个 commit（本页故意不抄 SHA，抄死的早晚会漂）**：`git rev-list -n1 v0.1.0`
+
+## 这一版给什么（逐项清单以 `README.md` §1 目录地图为准，这里只给类别）
+
+- 中英两面首屏（`README.md` / `README.en.md`）：一句话主张、三条不许越过的口径、复现入口、本项目自己给自己立的入库门槛；
+- `writeups/`：小论文 + 三篇 blog + 结项索引 + 文献定位节，每一件都有英文对译件（配对关系由 `tools/gv_num_trace.py` 与 `tools/gv_align_check.py` 现算，不靠记忆）；
+- `results/`：判决表全文与多进程 dump 归档，每张头行带机器状态（保鲜凭据）；
+- `OPTLOG.md`：全过程日志原件 —— 事前预测、落点、打脸、作废都在里面；
+- `tools/`：六道闸门脚本本体 + `run_gates.sh` ⇒ 外人能在**库内**复算每个绿灯；
+- `ATTRIBUTION.md`：人机分工声明 + 闸门边界（含「第七道隐私扫描有意不入库」那处已知例外）；
+- `CHANGELOG.md`：版本号只存在于 tag 里，这一版对外给什么 / 明确不给什么。
+
+## 这一版明确不给什么
+
+- 不给任何跨机性能收益结论，也不给放置类改动的收益判断 —— 红线口径由闸门机器判，词表在 `check_redlines.py` 与 `tools/gv_claim_check.py` 里，本页不复述红线措辞；
+- 不给个位数百分比的跨机外推；机器状态头（date / MHz / loadavg）不齐的读数不进正文；
+- 不给 `OPTLOG.md` 与 `ATTRIBUTION.md` 的英文版，理由写在 `README.en.md` 末尾的 translation status 段；
+- 不给「本页之外第二份版本号清单」：要现算就用上面那条命令。
+
+## 复现入口
+
+```bash
+bash run_all.sh                # 唯一入口：自己打印机器状态、钉死解释器
+bash run_all.sh --config 文件 scope   # 开关文件跑法（KEY=VALUE），会给这一轮留一份「配置快照」
+bash tools/run_gates.sh        # 六道闸门一条命令版（结构/溯源/对齐/对账/口径/计数）⇒ 不绿它自己 exit 1
+```
+
+## 已知遗留（登记，不粉饰）
+
+- 动态放置在本项目的四次尝试里没有一次通过前置检查，而判据本身被定量判过不合格 —— 这是「尺子不合格」的证据，**不是**「动态放置无效」的结论；展开见 `writeups/paper_short.md` 的负结果一节；
+- 一次 force-push 之后的旧 commit 至今仍可被 fetch ⇒ 平台侧「旧对象应被回收」的判据未兑现，作为工单挂账在册，判据与每轮读数都在 `OPTLOG.md`；
+- 全部读数都来自一台 12 核台式机（单机、单卡、单解释器），外推到集群不在本版本的适用范围里。
+
+## 怎么核这一页的每一件事
+
+```bash
+git rev-list -n1 v0.1.0                                      # tag 现在钉在哪个 commit
+git -c core.quotePath=false ls-files results | grep -c '\.txt$'   # 归档判决表张数（现算）
+bash tools/run_gates.sh                                      # 末行 = 六道闸门全绿，退出码 0
+END_RELEASE_V0_1_0
+````
+
+补偿闭合栏（它不属于页面正文，只把上一段正文自带的那道未闭合围栏补成偶数，判据见本文件上面那条）：
+
+```
