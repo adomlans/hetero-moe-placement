@@ -241,11 +241,16 @@ def run_ladder(E, rho_list, phi, n_inst, seed, kappa_hi, out, ctr):
             "", HDR1, RULE1, "", NOTE1, ""]
     seq = {obj: [] for obj in ("A", "B")}
     means = {obj: {name: [] for name in ORDER_NAMES} for obj in ("A", "B")}
+    # K-4 收口（第九十二刀）：表尾那句「按最大值列读到几个档」原来是**打印面打字写死的跨件字面**（抄的是第八十刀那张归档的读数）
+    # ⇒ 换一档 E/phi 它就是错数，而且错在被押数护着的表体里。现在多攒一份内存量，由**本件自己的表 3** 现算。
+    # 🚨只新增这一份内存量：表 3 与表 3-附 的**数据列一个字节未动**（同一份 `scan_cell` + `fmt1`，列口径 14 格一字未改）。
+    mxs = {obj: [] for obj in ("A", "B")}   # 每档 (单价序 delta 最大, 比值序 delta 最大)，先过 nz ⇒ 与表 3 印面逐字同口径
     for rho in rho_list:
         acc = {}
         res = scan_cell(E, rho, phi, n_inst, seed, kappa_hi, ctr, brute_e_max=E, brute_cap=4096, acc=acc)
         for obj in ("A", "B"):
             seq[obj].append(res[obj][2])          # 第 3 位 = 单价序 delta 均值（未经 nz 的原始值）
+            mxs[obj].append((nz(res[obj][4]), nz(res[obj][6])))   # 第 5 / 7 位 = 单价序 / 比值序 delta 最大（= 表 3 印面第 9 / 12 列）
             for name in ORDER_NAMES:              # 附表用：四个序各自的均值（原始值，未过 nz）
                 means[obj][name].append(acc[obj][name])
             out.append(fmt1(res[obj], E, rho, phi, n_inst))
@@ -279,6 +284,16 @@ def run_ladder(E, rho_list, phi, n_inst, seed, kappa_hi, out, ctr):
                 nz(m[N_ORDER][ix]), nz(m[N_RATIO][ix]), nz(m[N_HEAT][ix]), nz(m[N_IDX][ix]),
                 flags[0], flags[1], flags[2]))
     out.append("")
+    # ---- 跨口径对照的两个计数：K-4 收口（第九十二刀）起**现算**，判据与表 3-附 的均值判据同一容差 ----
+    all_ix = list(range(len(rho_list)))
+    keep_ix = [i for i, r in enumerate(rho_list) if r != 1.0]
+    maxfull = {o: sum(1 for i in all_ix if mxs[o][i][0] <= mxs[o][i][1] + 1e-9) for o in ("A", "B")}
+    maxtrv = {o: sum(1 for i in keep_ix if mxs[o][i][0] <= mxs[o][i][1] + 1e-9) for o in ("A", "B")}
+
+    def frac(o, tab, den):     # 分母由调用方给：全档那一栏 = 全部档数，剔档那一栏 = 剔完剩下的档数
+        # 🚨剔完是空列表 ⇒ 不许印 0/0 冒充读数（与第八十六刀 K-1 guard 同一口径）
+        return "%d/%d" % (tab[o], den) if den else "不适用（剔完是空列表）"
+
     for obj in ("A", "B"):
         m = means[obj]
         keep = [i for i, r in enumerate(rho_list) if r != 1.0]
@@ -286,9 +301,14 @@ def run_ladder(E, rho_list, phi, n_inst, seed, kappa_hi, out, ctr):
         ntrv = [sum(1 for i in keep if m[N_ORDER][i] <= m[o][i] + 1e-9) for o in (N_RATIO, N_HEAT, N_IDX)]
         out.append("> **跨序均值自检（目标 %s）**：按 **delta 均值** 口径，单价序在全部 %d 档里不劣于 比值序 **%d/%d**、热度序 **%d/%d**、下标序 **%d/%d**；"
                    "剔掉 `rho = 1` 平凡档后 = 比值序 %d/%d、热度序 %d/%d、下标序 %d/%d。"
-                   "对照第八十刀只能按 **最大值** 列读到的「比值序 A 侧 1/9、B 侧 6/9」（同一张表、同 9 档阶梯）⇒ 两个口径会不会给出相反结论，这一行由表自己印，进表体、进押数。" % (
+                   "对照**本件自己的表 3** 按 **最大值** 列同容差现算：比值序 A 侧 %s、B 侧 %s；剔掉 `rho = 1` 平凡档后 A 侧 %s、B 侧 %s。"
+                   "（判据 = 单价序 delta 最大 <= 比值序 delta 最大 + 1e-9，值先过 `nz` ⇒ 外人照表 3 印面即可逐格复算，不必知道任何参数）"
+                   "⇒ 两个口径会不会给出相反结论、以及这个对照数**本身**，都由这一张表自己印，进表体、进押数。"
+                   "第九十二刀起这一句改为现算：旧版印的是打字写死的跨件字面，换一档 E/phi 就是错数 —— 错数已在三张归档件里（两张印错），归档不追改、只在台账照登。" % (
                        obj, len(rho_list), full[0], len(rho_list), full[1], len(rho_list), full[2], len(rho_list),
-                       ntrv[0], len(keep), ntrv[1], len(keep), ntrv[2], len(keep)))
+                       ntrv[0], len(keep), ntrv[1], len(keep), ntrv[2], len(keep),
+                       frac("A", maxfull, len(rho_list)), frac("B", maxfull, len(rho_list)),
+                       frac("A", maxtrv, len(keep_ix)), frac("B", maxtrv, len(keep_ix))))
 
 
 def run_real(out, rho_list, phi_list, seed):
