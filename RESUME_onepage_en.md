@@ -9,7 +9,7 @@ Nanjing, Jiangsu · github.com/adomlans/hetero-moe-placement · Jiangsu Police I
 > One sentence: on a desktop i5-10400 + RTX3060 I **hand-wrote a CPU-GPU heterogeneous MoE inference engine**, and then,
 > with a measurement system built out of **pre-registered decision trees + empty controls + gates**,
 > **I falsified the very gain I had originally set out to prove**, and added a quantitative proof of **why this machine's ruler does not qualify**.
-> All of the evidence (61 verdict tables + 5 process dumps + 4000+ log lines; counts: recompute) is open source.
+> All of the evidence (63 verdict tables + 5 process dumps + 4000+ log lines; counts: recompute) is open source.
 
 ---
 
