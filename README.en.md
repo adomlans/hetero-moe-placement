@@ -146,13 +146,13 @@ Verdict tables are run by the author and committed in full (machine state in the
 | `README.md` | Chinese front page (authoritative) | ZH |
 | `writeups/paper_short.md` | Chinese short paper (authoritative) | ZH |
 | `writeups/related_work.md` / `writeups/related_work_en.md` | **literature positioning** (who sits in which slot, a not-found list, the exact search strings each row came from; deliberately **no performance numbers**) | ZH + EN |
-| `writeups/README.md` | deliverable index: §4 lists all 59 archived tables with their freshness credentials (count: recompute), §4.1 accounts for the 10 that never made the text [knife eighty-five: `b7bc8235` now has its citation slot in the text, so this list goes from eleven to ten], §7 limitations (honest version) | ZH (English version above) |
+| `writeups/README.md` | deliverable index: §4 lists all 61 archived tables with their freshness credentials (count: recompute), §4.1 accounts for the 10 that never made the text [knife eighty-five: `b7bc8235` now has its citation slot in the text, so this list goes from eleven to ten], §7 limitations (honest version) | ZH (English version above) |
 | `writeups/blog1_measurement.md` / `writeups/blog2_two_walls_placement.md` / `writeups/blog3_real_shape_bf16.md` | measurement discipline / the two walls and the price derivation / real shape + bf16 + decode | ZH (all three blogs now also exist in English above) |
 | `RESUME_onepage.md` / `RESUME_onepage_en.md` | **one-page resume** (the English file is the translation of the Chinese one; identity fields and no e-mail address — contact is via Issues) | ZH + EN (English translated) |
 | `OPTLOG.md` | the lab log itself (4000+ lines: pre-registration, landing, bookings, invalidations) | ZH |
 | `CHANGELOG.md` | release log: which public snapshot got pinned as a tag, what that version ships, what it explicitly does not ship, and what it leaves open (every statement carries a recompute command; no SHA and no second version list are copied there) | ZH |
 | GitHub release page for the pinned snapshot | the public shop window for that version: what it ships, what it explicitly does not ship, what stays open, plus three recompute commands at the end; the URL and the note about what this machine cannot verify are kept in `CHANGELOG.md` only, deliberately not repeated here | deciding whether it is citable and which snapshot to cite |
-| `results/` | **59 verdict tables + 5 five-process dumps from r5 = 64 files** (count: recompute) | raw |
+| `results/` | **61 verdict tables + 5 five-process dumps from r5 = 66 files** (count: recompute) | raw |
 
 🚨 **Translation status, stated as a rule instead of a list**: every file in this repository whose prose carries a claim now has
 an English counterpart, and **which** files those are is machine-decidable rather than remembered: `git ls-files | grep -E
