@@ -36,8 +36,16 @@
   台账第 5.2z88 节，本脚本红灯分支当场印出那七步的摘要（只在 `rc != 0` 时打印 ⇒ **绿路输出逐字节不变**）。
   为什么要有它：棘轮只让「无声通过」变贵，挡不住「有声灭灯」—— 删在册条目、把复算口径改宽、把 E 段接线
   摘出 fail 三样都能让 ⑤ 变绿而判据失效 ⇒ 流程不写下来，第一次真红的实际处置就会是最省力那条错路。
+⭐**新增（第一百二十刀 · 上一刀候选③落地）**：E 段再加**己套 = 三批点名点位对照**（**只报不判** ⇒ 不改退出码、门数仍是六道）。
+  它回答的是此前一向没人问的一件事：甲（逐行 4 位复算不符）/ 丁（表 3-附 翻旗格）/ 戊（归零面值落在非平凡档）三批
+  各自点名的那些格，是不是**同一枚点位**被三套口径各自数出来的（= 有没有共同成因）。做法 = 四级点位键
+  （件 → 件+侧 → 件+侧+rho → 物理点位 (E, phi, 侧, rho)）逐级收紧求两两交集与三者交集；E/phi/n 取自件自己的
+  「考核位口径」行（不拿文件名兜底）；三批点位与三家自家分子另有一条逐项相等自检，防己套多数或漏数。
+  为什么放在 E 段而不另立第七道：它不新增判据也不给判据供料，只是把已有三套的点名单拉平对照 ⇒ 另立门会把
+  「一件描述性的事」伪装成「一条通过/不通过」，那正是本项目反复写死的边界。
 """
 import re
+import statistics
 import subprocess
 import sys
 from pathlib import Path
@@ -54,6 +62,8 @@ FU_COLS = ("比值", "热度", "下标")
 FACE6 = 6                             # 自检行序列印面的小数位（与 pricing_gap.py 的 seq_faces 同一口径）
 ZERO_FACE = "0." + "0" * FACE6        # 印面归零面值：nz 归零窗与 6 位取整都会印成它 ⇒ 光看印面分不开
 FACE6_ULP = 10.0 ** -FACE6            # 印面末位单位 ⇒ 两个非零面值之差必是它的整数倍，取整坍缩阈 = 半个单位
+# 己套（第一百二十刀候选③）：点位口径 (E, phi, n) 一律取自**件自己的**「考核位口径」行 ⇒ 不许拿文件名兜底冒充
+KOU_RE = re.compile(r"lad_E=(\S+)\s+lad_phi=(\S+)\s+n=(\d+)")
 
 
 # ── 在册豁免册（第一百一十五刀 · 用户裁决 = 把 E 段从「只报不判」升成判据）────────────────
@@ -95,6 +105,23 @@ def book_line(j):
             % (j["file"], j["kind"], j["side"], j["inv_p"], j["tot_p"], j["inv_r"],
                j["flag_p"], j["flag_r"], j["diff_p"], j["decline"]))
 
+
+
+def rho_key(v):
+    """点位 rho 坐标的**唯一**规范化写法。三批各家都只许过这里：一处写 `"rho 1.5"`、另一处写 `"1.5"`
+    ⇒ 两个集合永不相等 ⇒ 第③④级交集会**假空**（合成件 SYN 单元验证当场抓到，第一百二十刀）。"""
+    try:
+        return "%g" % float(v)
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def point_meta(text):
+    """己套：从件自己的「考核位口径」行取 (E, phi, n)；取不到返回 ("?", "?", None) 并由调用方现算点名。
+    为什么不用文件名兜底：文件名是人写的，口径行是程序印的 ⇒ 己套要回答的是「同一组条件有没有被两套各自咬到」，
+    拿人写的名字当坐标就是把台账的话当成表的话（第九十二刀那族写死跨件字面同一类错）。"""
+    m = KOU_RE.search(text)
+    return (m.group(1), m.group(2), int(m.group(3))) if m else ("?", "?", None)
 
 
 def list_files():
@@ -187,21 +214,26 @@ def fu_cells(text):
     一格 = (件, 目标, rho 档)；**同值** = 单价序那一列与某对照列在 4 位印面上印成同一个值；
     **翻旗** = 同值 且 那一列的「不劣」旗印「否」—— 4 位既同值，外人复算 `单价 <= 该序 + 1e-9` 必得「是」
     ⇒ 他与印面读出相反的旗（第一百一十刀在册的那族格，同一口径搬进本脚本使成可复算面）。
-    返回 (格数, 同值格数, 翻旗格数, 同值处按对照序列计数, 翻旗处按对照序列计数)；无附表返回 None。"""
+    返回 (格数, 同值格数, 翻旗格数, 同值处按对照序列计数, 翻旗处按对照序列计数)；无附表返回 None。
+    ⭐第一百二十刀追加第 6 个返回值 = 翻旗格的**点位级**点名 [(侧, rho, 对照列名, 同印面值)]：谓词与上面一字未动
+    ⇒ 丁的前五个读数逐字节不变，己套只是把同一批点名单列一遍，**不在己套里再数第二遍**。"""
     if FU_TITLE not in text:
         return None
     body = text.split(FU_TITLE, 1)[1]          # 必须截断：附表行首同样形如 `| A(`，不截会串进表 3
     cells = eq = flip = 0
     by_col = [0, 0, 0]
     flip_col = [0, 0, 0]
+    pts = []
     for ln in body.split("\n"):
         if not ROW_RE.match(ln):
             continue
         c = [x.strip() for x in ln.strip().strip("|").split("|")]
         if len(c) < 12:
             continue
+        side = "A" if c[0].startswith("A(") else "B"
         try:
             v = [float(c[5]), float(c[6]), float(c[7]), float(c[8])]
+            rho_f = float(c[2])
         except ValueError:
             continue
         flags = c[9:12]
@@ -214,9 +246,10 @@ def fu_cells(text):
                 if flags[k] == "否":
                     flip_col[k] += 1
                     fl = True
+                    pts.append((side, rho_f, FU_COLS[k], v[0]))
         eq += bool(hit)
         flip += bool(fl)
-    return cells, eq, flip, by_col, flip_col
+    return cells, eq, flip, by_col, flip_col, pts
 
 
 def pair_denom(dist):
@@ -287,6 +320,12 @@ def main():
     w_nt_rows = []       # 上面那一条的点名（谁、哪个口径、第几档）
     w_nz_pairs = 0       # 戊-5 分母：两枚都非归零的档对
     w_min_nz = None      # 戊-5 分子：这些档对里非零差的最小值（与 FACE6_ULP 比 ⇒ 6 位取整自身还剩多少余量）
+    # 己套（第一百二十刀候选③ · 三批点名点位对照）：三批点位一律**运行时现算**，件名一个都不许写死
+    bpts = {"甲": [], "丁": [], "戊": []}   # 每条 = dict(file/kind/side/rho/E/phi/n)，rho 为空串 = 这一枚没有 rho 坐标
+    bkou_miss = set()    # 读不到「考核位口径」行的件 ⇒ 物理点位级对不上账的只能是这一批
+    b6face = {"A": [], "B": []}      # 量级机制用：全档行自检行那串 6 位面值，按侧分堆（剔档是全档子集 ⇒ 不重复计）
+    b6zero = {"A": [0, 0], "B": [0, 0]}   # [平凡档 rho=1 的归零面值枚数, 非平凡档归零面值枚数]
+    bzero_rho = {}         # 己套结构性互斥自检用：{(件, 侧): {6 位面值恰为归零面值的那些档的 rho 坐标}}（只记全档行）
     for rel in names:
         try:
             text = (ROOT / rel).read_text(encoding="utf-8", errors="replace")
@@ -295,6 +334,9 @@ def main():
             continue
         if "阶梯自检" not in text:
             continue
+        pE, pphi, pn = point_meta(text)      # 己套坐标（现算）
+        if pn is None:
+            bkou_miss.add(Path(rel).name)
         fc = fu_cells(text)                    # 丁：格级（无附表的件返回 None ⇒ 不进丁的分母）
         if fc is not None:
             fu_files += 1
@@ -309,6 +351,10 @@ def main():
             key = ym.group(1) if ym else rel
             if key not in by_yashu:
                 by_yashu[key] = (fc[0], fc[1], fc[2])
+            for (fsd, frho, fcol, fsame) in fc[5]:
+                bpts["丁"].append(dict(file=Path(rel).name, kind="附表", side=fsd,
+                                       rho=rho_key(frho), rk=frozenset([rho_key(frho)]),
+                                       E=pE, phi=pphi, n=pn, col=fcol, face=fsame))
         rows = table3_rows(text)
         if not rows:
             print("  🚨%s 有自检行但表 3 没解析出数据行 ⇒ 本件跳过（口径不符，不是判红）" % rel)
@@ -347,6 +393,13 @@ def main():
                 # ── 戊套读数（只报不判 · 谓词只许吃印面面值）──
                 fa6 = pr["faces"]
                 v6 = [float(x) for x in fa6]
+                if kind == "全档":
+                    b6face[side] += v6
+                    for _i, _f in enumerate(fa6):
+                        if _f == ZERO_FACE:
+                            b6zero[side][0 if rhos[_i] == 1.0 else 1] += 1
+                            # 第一百二十刀己套：顺手记下「这一件这一侧，6 位面值恰为归零面值的是哪几档」⇒ 供结构性互斥自检
+                            bzero_rho.setdefault((Path(rel).name, side), set()).add(rho_key(rhos[_i]))
                 rw = recompute(v6)
                 w_files.add(rel)
                 w_read += 1
@@ -365,6 +418,10 @@ def main():
                 nt = [i for i in zi if rhos[i] != 1.0]   # 谓词落在**档本身**：剔档行摘掉 rho=1 后零面值会顶到首位 ⇒ 按位判会漏掉这一半
                 if nt:
                     w_z_nt += 1
+                    bpts["戊"].append(dict(file=Path(rel).name, kind=kind, side=side,
+                                           rho=" ".join("rho %g" % rhos[i] for i in nt),
+                                           rk=frozenset(rho_key(rhos[i]) for i in nt),
+                                           E=pE, phi=pphi, n=pn))
                     w_nt_rows.append("%s %s/%s 的 rho=%s 档"
                                      % (Path(rel).name, kind, side,
                                         "/".join("%g" % rhos[i] for i in nt)))
@@ -384,6 +441,7 @@ def main():
                 # 档对级普查只在「全档」行做（剔档行是全档行的子集，重复计会把同一个虫数两遍）
                 hint = ""
                 decline_str = ""
+                declp = []
                 if kind == "全档":
                     len_full[len(vals)] = len_full.get(len(vals), 0) + 1
                     d_en += len(vals) * (len(vals) - 1) // 2
@@ -405,6 +463,10 @@ def main():
                                        inv_p=pr["inv"], tot_p=pr["tot"], inv_r=r[0],
                                        flag_p=pr["flag"], flag_r=r[2], diff_p=pr["diff"],
                                        decline=decline_str))
+                    bpts["甲"].append(dict(file=Path(rel).name, kind=kind, side=side,
+                                           rho=" ".join("rho %g" % rhos[i] for (i, j) in declp),
+                                           rk=frozenset(rho_key(rhos[i]) for (i, j) in declp),
+                                           E=pE, phi=pphi, n=pn))
                     per.append("      %s/%s：❌逆序 印面 %d/%d -> 4 位复算 %d/%d ｜判定 印面 %s -> 复算 %s ｜首尾差 印面 %+0.6f -> 复算 %+0.6f（偏差 %.1e）｜4 位同值对 %d"
                                % (kind, side, pr["inv"], pr["tot"], r[0], r[1], pr["flag"], r[2], pr["diff"], r[3], dev, r[4]) + hint)
         if per:
@@ -454,6 +516,119 @@ def main():
     print("  ⭐戊-1 的 0 分两种来源、不许混为一谈：**本刀之前的归档件**它是真对账（旧码在原始 float 上数逆序，印面看不见的那些降沿会现形）；"
           "**本刀之后的新件**它由构造成立（自检行的逆序对数吃的就是这份面值反读值）⇒ 新件的这一条恒 0 不构成任何新证据，"
           "要看新件的序信息还剩多少得看戊-3/戊-4/戊-5。")
+    # ── 己套（第一百二十刀候选③ · 三批点名点位对照 · ⭐**只报不判** ⇒ 不改退出码、门数仍是六道）──
+    def _sortk(s):
+        try:
+            return (0, float(s), "")
+        except (TypeError, ValueError):
+            return (1, 0.0, str(s))
+
+    def _dom(b, f):
+        return "/".join(sorted({str(p[f]) for p in bpts[b]}, key=_sortk))
+
+    def _ks(b, lvl):
+        """四级点位键：①件 ②件+侧 ③件+侧+rho ④物理点位(E,phi,侧,rho)。一枚点位可带多枚 rho 坐标；
+        rk 为空（甲的剔档行）在第③④级**不参与** —— 不参与不等于未命中。"""
+        out = set()
+        for p in bpts[b]:
+            if lvl == 1:
+                out.add(p["file"])
+            elif lvl == 2:
+                out.add((p["file"], p["side"]))
+            elif lvl == 3:
+                for k in p["rk"]:
+                    out.add((p["file"], p["side"], k))
+            else:
+                for k in p["rk"]:
+                    out.add((p["E"], p["phi"], p["side"], k))
+        return out
+
+    def _p4(b):
+        return {(p["E"], p["phi"], p["side"], k) for p in bpts[b] for k in p["rk"]}
+
+    def _all_hits(lvl):
+        out = set()
+        for x, y in (("甲", "丁"), ("甲", "戊"), ("丁", "戊")):
+            out |= _ks(x, lvl) & _ks(y, lvl)
+        return out
+
+    BATCH = ("甲", "丁", "戊")
+    uni_files = sorted({p["file"] for b in BATCH for p in bpts[b]})
+    uni_pts = sum(len(bpts[b]) for b in BATCH)
+    print("── 己套（第一百二十刀候选③ · 三批点名点位对照 · ⭐**只报不判** ⇒ 不改退出码）──")
+    print("  只问一件事：甲/丁/戊三批各自点名的那些格，是不是**同一枚点位**被三套口径各自数了出来（= 有没有共同成因）。"
+          "点位键自上而下四级收紧：①件 ②件+侧 ③件+侧+rho ④物理点位 (E, phi, 侧, rho)；"
+          "E/phi/n 取自件自己的「考核位口径」行（现算读不到 = %d 件：%s）"
+          % (len(bkou_miss), " / ".join(sorted(bkou_miss)) if bkou_miss else "无"))
+    print("  点名枚数：%s ⇒ 三批并集 = %d 枚 / %d 件（被咬到的件占有自检行 %d 件的 %s）"
+          % (" ｜".join("%s %d 枚 / %d 件" % (b, len(bpts[b]), len({p["file"] for p in bpts[b]})) for b in BATCH),
+             uni_pts, len(uni_files), len(files_read),
+             "%.0f%%" % (100.0 * len(uni_files) / len(files_read)) if files_read else "无从计"))
+    print("  自检（己 ↔ 三家分子逐项相等 · 防己多数也防漏数）：%s"
+          % (" ｜".join("%s %d = 自家分子 %d %s" % (b, len(bpts[b]), c, "相等" if len(bpts[b]) == c else "🚨不等")
+                 for b, c in (("甲", n_mismatch), ("丁", fu_flip_tot), ("戊", w_z_nt)))))
+    for b in BATCH:
+        print("  取值域【%s】E={%s} phi={%s} n={%s} 侧={%s} 口径={%s}"
+              % (b, _dom(b, "E"), _dom(b, "phi"), _dom(b, "n"), _dom(b, "side"), _dom(b, "kind")))
+    # rho 坐标一律过 rho_key()（否则第③④级假空）；一枚点位可带多枚坐标 ⇒ 枚数与坐标数两个数分开报
+    print("  无 rho 坐标的点名 = %s ⇒ 第③④级交集对这一部分按「不参与」计（不算命中也不算未命中）；"
+          "来源是甲的剔档行不做档对普查（丁/戊的点名天生带 rho）" % " ".join("%s %d 枚" % (b, len([p for p in bpts[b] if not p["rk"]])) for b in BATCH))
+    print("  两两交集（四级键逐级收紧 · 现算）：")
+    pw = {1: 0, 2: 0, 3: 0, 4: 0}
+    for lvl, lab in ((1, "①件"), (2, "②件+侧"), (3, "③件+侧+rho"), (4, "④物理点位(E,phi,侧,rho)")):
+        seg = []
+        for x, y in (("甲", "丁"), ("甲", "戊"), ("丁", "戊")):
+            it = sorted(_ks(x, lvl) & _ks(y, lvl), key=str)
+            pw[lvl] += len(it)
+            seg.append("%s∩%s = %d%s" % (x, y, len(it), ("【" + " · ".join(str(t) for t in it) + "】") if it else ""))
+        print("    %s：%s" % (lab, " ｜".join(seg)))
+    tri = sorted(_p4("甲") & _p4("丁") & _p4("戊"), key=str)
+    print("  三者交集（第④级）= %d %s" % (len(tri), ("【" + " · ".join(str(t) for t in tri) + "】") if tri else "空"))
+    # 结构性互斥 = **现算自检**不是假设：甲点名的 rho = 被 4 位印面吃掉降沿那对的**左端点** ⇒ 它的 %d 位面值必 > 归零面值
+    # （降沿 = seq6[i] > seq6[j] >= 0 ⇒ 左端点面值严格为正）；戊点名的 rho = 6 位面值恰为归零面值那一档
+    # ⇒ 同一 (件, 侧, rho) 上两谓词按定义不能同时命中；一旦命中 = 上面某个谓词被改坏 ⇒ 直接现形。
+    jw_conf = sorted({(p["file"], p["side"], k) for p in bpts["甲"] for k in p["rk"]
+                      if k in bzero_rho.get((p["file"], p["side"]), set())}, key=str)
+    print("  结构性互斥（现算 · 甲的 rho 坐标 vs 戊的归零档）：甲点名 %d 枚 rho 坐标，其中落进「%d 位面值 = %s」的 = %d 枚"
+          "（全库归零档共 %d 枚 (件, 侧, rho)）⇒ %s"
+          % (sum(len(p["rk"]) for p in bpts["甲"]), FACE6, ZERO_FACE, len(jw_conf),
+             sum(len(v) for v in bzero_rho.values()),
+             ("自检成立 ⇒ 甲∩戊 在第③④级**按定义必空**：那两级的 0 是定义不是证据，这一对的真证据只看第①②级"
+              if not jw_conf else "🚨定义被破坏 ⇒ 第③④级那个 0 不再可信，须回头查两家谓词；点名：" + " · ".join(jw_conf))))
+    print("  ⇒ 所以三批两两里只有 **丁∩戊** 在第③④级有资格出非空（丁 = 附表格级 · 戊 = 自检行面值档级，两谓词不互斥）；"
+          "甲∩戊 在那两级受上面那条互斥约束，它的 0 不构成证据；甲∩丁 不受此约束，它的 0 才是证据")
+    lvl_hit = [lv for lv in (1, 2, 3, 4) if pw[lv] or tri]
+    if not lvl_hit:
+        verdict = ("四级全 0（两两与三者都是）⇒ 三批咬的是**互不重叠**的格 ⇒ 「同一枚点位被三套口径各自数出来」"
+                   "这条假设被现算否掉；要说同源，只许说下面那一条侧别/量级，不许说同一格")
+    elif not tri:
+        verdict = ("三者交集空，但两两在第 %s 级共 %s 枚同点（%s）⇒ 有其中两批咬到同一枚点位，须并案查因；"
+                   "但「三批同源」仍不成立" % ("/".join(str(lv) for lv in lvl_hit),
+                       sum(pw[lv] for lv in lvl_hit), " · ".join(sorted({str(t) for lv in lvl_hit for t in _all_hits(lv)}, key=str))))
+    else:
+        verdict = "三者同点 %d 枚【%s】⇒ 三套口径同咬一枚物理点位，须并案查因" % (len(tri), " · ".join(str(t) for t in tri))
+    print("  ⇒ 现算读法（三者交集 = %d 枚 · 两两交集四级合计 = %d 枚）：%s" % (len(tri), sum(pw.values()), verdict))
+    print("  唯一没被现算否掉的候选共因 = 侧别：三批 %d 枚点位里 B(sum hit*u_e) 侧 = %d 枚、A(sum u_e) 侧 = %d 枚（逐批：%s）"
+          % (uni_pts, len([p for p in bpts["甲"] + bpts["丁"] + bpts["戊"] if p["side"] == "B"]),
+             len([p for p in bpts["甲"] + bpts["丁"] + bpts["戊"] if p["side"] == "A"]),
+             " ".join("%s B%d/A%d" % (b, len([p for p in bpts[b] if p["side"] == "B"]),
+                                      len([p for p in bpts[b] if p["side"] == "A"])) for b in BATCH)))
+    mA = statistics.median(b6face["A"]) if b6face["A"] else 0.0
+    mB = statistics.median(b6face["B"]) if b6face["B"] else 0.0
+    print("  量级机制（现算 · 只报 · 全档行自检行自家那串 %d 位面值，含 `rho = 1` 平凡档那枚归零面值）："
+          "A 侧 %d 枚 中位数 %s ｜B 侧 %d 枚 中位数 %s ⇒ A/B = %s 倍"
+          % (FACE6, len(b6face["A"]), "%.*f" % (FACE6, mA), len(b6face["B"]), "%.*f" % (FACE6, mB),
+             "%.1f" % (mA / mB) if mB else "无从比"))
+    print("  归零面值 `%s` 按侧拆开（同一批全档行 · 数**枚**不数行）：A 侧 平凡档 %d + 非平凡档 %d ｜B 侧 平凡档 %d + 非平凡档 %d"
+          " ⇒ 非平凡档归零 %s（与戊-4 那 %d 行的全档那一半同源；戊-4 数行、这里数枚 ⇒ 两个数不许混写）"
+          % (ZERO_FACE, b6zero["A"][0], b6zero["A"][1], b6zero["B"][0], b6zero["B"][1],
+             "一条都不在 A 侧" if not b6zero["A"][1] else "A 侧也有 %d 枚" % b6zero["A"][1], w_z_nt))
+    print("  🚨己套**不新增分母**：它数的就是甲/丁/戊三家自家点名的点位，一枚都不许在己套里数第二遍"
+          "（丁的点位由 `fu_cells` 同一处谓词顺手产出 ⇒ 谓词全库只有一份，己套不重跑第二套）")
+    print("  🚨己套不许替任何一套报数：甲的分母 = %d 行（4 位逐行）· 丁的分母 = %d 格（附表格级）· 戊的分母 = %d 行 / %d 档对（6 位面值）"
+          "⇒ 己只说「交集与取值域」这一件事，报出的任何数不许挪去改那三套的分子或分母" % (n_read, fu_cells_tot, w_read, w_pairs))
+    print("  🚨边界一句话：己套回答「三批是否同源」，**不回答**「哪一批的读数对」⇒ 它既不是判据也不给判据供料，"
+          "三批各自的处置仍各按自家口径与第 5.2z88 节 SOP 走")
     # 第一百一十八刀旧印行（照登不删 · 第一百一十九刀加进戊套后「四套」这个数过期了）：
     # print("  🚨四套分母谁也不许替谁：甲无档对分母 · 乙与丙同为档对但谓词一个在 4 位一个在 6 位（分母差 %d 对 = 剔档行那部分）· 丁的分母是格不是档对（%d 格 vs 乙的 %d 对）· 拿丙的 %d 去比乙的 %d 就是本段自己的口径违规"
     #       % (den_all_tot - den_full_tot, fu_cells_tot, den_full_tot, den_all_tot, den_full_tot))
