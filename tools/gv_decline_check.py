@@ -49,6 +49,17 @@
   「考核位口径」行（不拿文件名兜底）；三批点位与三家自家分子另有一条逐项相等自检，防己套多数或漏数。
   为什么放在 E 段而不另立第七道：它不新增判据也不给判据供料，只是把已有三套的点名单拉平对照 ⇒ 另立门会把
   「一件描述性的事」伪装成「一条通过/不通过」，那正是本项目反复写死的边界。
+⭐**新增（第一百二十三刀 · 上一刀候选④）**：扫描集**多一条显式并入的路** = `--extra PATH`（可重复）——
+  归档边界 = commit，所以「入库之前」按定义就是「不在 `git ls-files` 里」⇒ 上一刀把「E 段读工作树」当成事实、
+  跑了一轮**空转绿**（打印面第一行一直印着「扫描集口径 = 受版本控制（git ls-files）」，它从来没错过，错的是我的转述）。
+  要真验「先验后落」只有一条路：把那件工作树文件**显式并进来**。默认（不给 `--extra`）扫描集与全部输出
+  **逐字节不变**（凭 md5 对账），并进来的那批在打印面当场点名并写明「不是归档件 ⇒ 只作入库前预验」；
+  同一物理文件已在清单里 ⇒ 按解析后绝对路径去重并现形（数两遍会把五套分母当场吹大）；
+  文件读不到 / 参数拼错 ⇒ `exit 2`（操作错误），与 `exit 1`（判据红）分成两个数，不许拿判据的面子遮操作的漏。
+⭐**同刀第二件**：表 3 逐格对账搬进脚本 = `--pair 新件 旧件`，配对键 = `(目标, rho)` 而不是行序，
+  门槛由**旧件自家** `face_width()` 现算 = `0.5 × 10^-位宽 + 1e-12`。上一刀那版把 `5e-5` 写死在比较式里：
+  旧件是 `4` 位时恰好等价、旧件换成 `6` 位就自动放宽一百倍（同点位真换了实例照样放过）
+  ⇒ 与第九十二刀「写死跨件字面」同一族缺陷，本刀修因不修判。
 """
 import re
 import statistics
@@ -70,6 +81,13 @@ ZERO_FACE = "0." + "0" * FACE6        # 印面归零面值：nz 归零窗与 6 �
 FACE6_ULP = 10.0 ** -FACE6            # 印面末位单位 ⇒ 两个非零面值之差必是它的整数倍，取整坍缩阈 = 半个单位
 # 己套（第一百二十刀候选③）：点位口径 (E, phi, n) 一律取自**件自己的**「考核位口径」行 ⇒ 不许拿文件名兜底冒充
 KOU_RE = re.compile(r"lad_E=(\S+)\s+lad_phi=(\S+)\s+n=(\d+)")
+# 第一百二十三刀 `--pair`：表 3 里参与逐格对账的 8 列（跳过 c[9] = 单价序=最优 占比那一列印成 `100%`，不是小数）
+T3_IDX = (5, 6, 7, 8, 10, 11, 12, 13)
+USAGE = (u"用法：tools/gv_decline_check.py [--extra PATH]... | --pair 新件 旧件\n"
+         u"  （不给参数 = 默认口径，与第一百一十四刀以来的输出逐字节相同）\n"
+         u"  --extra PATH  可重复 · 把一份工作树文件并进扫描集 = 入库前预验；不是归档件，读数不许当归档凭据\n"
+         u"  --pair A B    表 3 逐格对账 · 门槛由 B（旧件）自家印面位宽现算 = 0.5 × 10^-位宽 + 1e-12\n"
+         u"  退出码：0 = 绿 · 1 = 判据红 · 2 = 操作错误（参数拼错 / 文件读不到 / 口径不唯一），2 与 1 不许混用")
 
 
 # ── 在册豁免册（第一百一十五刀 · 用户裁决 = 把 E 段从「只报不判」升成判据）────────────────
@@ -149,17 +167,154 @@ def point_meta(text):
     return (m.group(1), m.group(2), int(m.group(3))) if m else ("?", "?", None)
 
 
-def list_files():
+def norm_scan_path(p):
+    """把 `--extra` 给的路径折成与 `git ls-files` 同一口径的**库内相对写法**；库外路径保留绝对写法。
+    绝对路径时 `ROOT / 绝对路径` 就是它本身（pathlib 既有语义）⇒ 读取处 `(ROOT / rel)` 一行不用改。"""
+    q = Path(p)
+    q = (q if q.is_absolute() else ROOT / q).resolve()
+    try:
+        return str(q.relative_to(ROOT))
+    except ValueError:
+        return str(q)
+
+
+def parse_opts(argv):
+    """只认 `--extra PATH`（可重复）与 `--pair 新件 旧件`，别的 raise。
+    🚨未知参数不许静默吞：拼错一个参数却当「跑了」= 第一百二十二刀那处空转绿的同款，宁可不跑不许假跑。"""
+    extra, pair, i = [], [], 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--extra":
+            if i + 1 >= len(argv):
+                raise ValueError(u"--extra 后面要跟一个路径")
+            extra.append(argv[i + 1])
+            i += 2
+        elif a == "--pair":
+            if i + 2 >= len(argv):
+                raise ValueError(u"--pair 要跟两个路径（新件 旧件）")
+            if pair:
+                raise ValueError(u"--pair 只接受一对路径")
+            pair = [argv[i + 1], argv[i + 2]]
+            i += 3
+        else:
+            raise ValueError(u"不认识的参数 %r" % a)
+    if extra and pair:
+        raise ValueError(u"--extra（预验扫描集）与 --pair（逐格对账）是两件事，不许同时给")
+    return extra, pair
+
+
+def list_files(extra=()):
+    """返回 `(清单, 口径那一句话, 本次并入清单, 本次去重跳过清单)`。
+    ⭐第一百二十三刀（上一刀候选④）：不给 `--extra` ⇒ 清单与口径句与第一百一十四刀以来**逐字节相同**（`extra=[]` 那两行原样）。
+    去重键 = **解析后的绝对路径**：同一枚物理文件被数两遍会当场把五套分母吹大（甲 +4 行 / 乙 +72 对 / 丙 +128 对 / 丁 +18 格 / 戊 +4 行），
+    那不是「多验一件」而是**假增分母** ⇒ 撞键必须去重 + 在打印面现形，不许静默。"""
     try:
         out = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", "-z", "results"],
                              cwd=ROOT, capture_output=True, check=True).stdout
         names = [n.decode("utf-8", "replace") for n in out.split(b"\0") if n]
         names = [n for n in names if n.endswith(".txt")]
         if names:
-            return sorted(names), "受版本控制（git ls-files）"
+            base, src = sorted(names), "受版本控制（git ls-files）"
+        else:
+            raise RuntimeError("empty")
     except Exception:
-        pass
-    return sorted(str(p.relative_to(ROOT)) for p in (ROOT / "results").glob("*.txt")), "工作树列举（git 不可用时的兜底）"
+        base = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "results").glob("*.txt"))
+        src = "工作树列举（git 不可用时的兜底）"
+    if not extra:
+        return base, src, [], []
+    have = set(str((ROOT / b).resolve()) for b in base)
+    merged, skipped = [], []
+    for p in extra:
+        rel = norm_scan_path(p)
+        ap = str((ROOT / rel).resolve())
+        if ap in have:
+            skipped.append(rel)
+            continue
+        have.add(ap)
+        merged.append(rel)
+        base = base + [rel]
+    return sorted(base), "%s + 显式并入 %d 件（--extra）" % (src, len(merged)), merged, skipped
+
+
+def t3_cells(text):
+    """`--pair` 用：表 3 主体按 `(目标, rho)` 取**印面字符串**（不按行序配对 ⇒ 少一行/多一行都能点名而不是错位比）。
+    读之前必须先按 `### 表 3-附` 截断（附表数据行的行首与表 3 一样都是 `| A(`，不截断就串台）。"""
+    out = {}
+    for ln in text.split(FU_TITLE)[0].split("\n"):
+        if not ROW_RE.match(ln):
+            continue
+        c = [x.strip() for x in ln.strip().strip("|").split("|")]
+        if len(c) < 14:
+            continue
+        try:
+            key = ("A" if c[0].startswith("A(") else "B", rho_key(c[2]))
+        except (TypeError, ValueError):
+            continue
+        out[key] = [c[i] for i in T3_IDX]
+    return out
+
+
+def do_pair(new_path, old_path):
+    """表 3 逐格对账（同点位复跑那种「只换一个自变量」的场合）。
+    ⭐门槛由**旧件自家** `face_width()` 现算 = `0.5 × 10^-w + 1e-12`：`w` 取错一位，门槛就错一个数量级
+      —— 第一百二十二刀那版把 `5e-5` 写死，旧件是 `4` 位时恰好等价（`0.5 × 10^-4`），旧件一旦换成 `6` 位
+      它就把「本来该红的一格」放过去 ⇒ 同族缺陷第三次咬人，本刀修因。
+      `+ 1e-12` 只喂浮点表示误差（上一刀那枚读数**恰 = 5e-05**、零余量压线，不是巧合是门槛写死的必然）。"""
+    print(u"── 表 3 逐格对账（--pair · 配对键 = (目标, rho) 不是行序 · 第一百二十三刀）──")
+    txt = {}
+    for tag, p in ((u"新件", new_path), (u"旧件", old_path)):
+        f = ROOT / norm_scan_path(p)
+        if not f.is_file():
+            print(u"  🚨%s 读不到：%s ⇒ 拒算（不许拿半份件出对账结论）" % (tag, f))
+            return 2
+        txt[tag] = f.read_text(encoding="utf-8", errors="replace")
+        w = face_width(txt[tag])
+        print(u"  %s = %s ｜表 3 印面位宽（现算）= %s ｜表 3 数据行 = %d" % (tag, Path(p).name, width_txt(w), len(t3_cells(txt[tag]))))
+        if tag == u"旧件":
+            if len(w) != 1:
+                print(u"  🚨旧件自家印面位宽不唯一 ⇒ 门槛算不出来，拒算（不挑一个用 = 不替旧件编一个位宽）")
+                return 2
+            wo = w[0]
+    th = 0.5 * (10.0 ** -wo) + 1e-12
+    print(u"  门槛 = 0.5 × 10^-旧件自家位宽 %d + 1e-12 = %.15g（🚨不是写死的 5e-5 ⇒ 旧件换一代位宽，门槛必须跟着换）" % (wo, th))
+    a, b = t3_cells(txt[u"新件"]), t3_cells(txt[u"旧件"])
+    keys = sorted(set(a) & set(b))
+    only = sorted(set(a) ^ set(b))
+    print(u"  键数：新件 %d · 旧件 %d ｜两侧都有 = %d ｜只在一侧出现 = %d%s"
+          % (len(a), len(b), len(keys), len(only), (u"（%s）" % u" ".join("%s/rho=%s" % k for k in only[:6])) if only else u""))
+    worst, where, ok, rnd_bad, cut_bad = 0.0, u"", 0, 0, 0
+    for k in keys:
+        for j in range(len(T3_IDX)):
+            x, y = a[k][j], b[k][j]
+            try:
+                d = abs(float(x) - float(y))
+            except ValueError:
+                print(u"  🚨格不是数：%s 第 %d 列 %r / %r" % (k, j + 1, x, y))
+                return 2
+            if d <= th:
+                ok += 1
+            if d > worst:
+                worst, where = d, u"%s rho=%s 第%d列 %s vs %s" % (k[0], k[1], j + 1, x, y)
+            if u"%.*f" % (wo, float(x)) != y:
+                rnd_bad += 1
+            if x[:2 + wo] != y:
+                cut_bad += 1
+    tot = len(keys) * len(T3_IDX)
+    print(u"  同格对数 = %d ｜界内 = %d ｜最大偏差 = %.3g（%s）⇒ 硬门槛（最大偏差 <= 门槛）= %s"
+          % (tot, ok, worst, where or u"无", u"过" if worst <= th and tot and not only else u"🚨不过"))
+    print(u"  另报（不判红）：新件按旧件位宽 %d 位**四舍五入**后与旧件印面逐字不同 = %d 对 ｜按前缀**截断**比 = %d 对"
+          u"（⇒ 取整边界，不是实例差异；两种比法在「末位恰是 5」处可以差几对，第一百二十二刀那版只用了截断）" % (wo, rnd_bad, cut_bad))
+    rc = 0
+    if only:
+        print(u"  🚨配对键不重合 ⇒ 两件不是同一条 rho 阶梯或某一行没印出来 ⇒ 逐格对账没有意义，判红")
+        rc = 1
+    if not tot:
+        print(u"  🚨一件表 3 都没解析出来 ⇒ 判红")
+        rc = 1
+    elif worst > th:
+        print(u"  🚨最大偏差越过由旧件位宽现算的门槛 ⇒ 同点位复跑换了实例（或旧件位宽不是 %d 位）⇒ 判红" % wo)
+        rc = 1
+    return rc
 
 
 def table3_rows(text):
@@ -328,14 +483,35 @@ def _diff_fields(e, j):
     return out
 
 
-def main():
-    names, src = list_files()
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    try:
+        extra, pair = parse_opts(argv)
+    except ValueError as e:
+        print(u"🚨参数用法错误：%s" % e)
+        print(USAGE)
+        return 2
+    if pair:
+        return do_pair(pair[0], pair[1])
+    missing = [p for p in extra if not (ROOT / norm_scan_path(p)).is_file()]
+    if missing:
+        print(u"🚨--extra 指的文件读不到：%s ⇒ 一条都不跑" % u" · ".join(missing))
+        print(u"  退出码取 2 = 操作错误，与 1 = 判据红是两件事：把「没跑成」混进「跑出来是红」= 拿判据的面子遮操作的漏")
+        return 2
+    names, src, merged, skipped = list_files(extra)
     print("E 段 = 表 3 印面可复算性对账（第一百一十四刀）· 扫描集口径 = %s · 件数 %d（现算不写死）" % (src, len(names)))
     print("口径：只用表 3 那一列**按该件自家印面位宽**复算逆序对数/判定/首尾差，与自检行印的面值对账；该位宽下相等不算逆序；剔档 = 去掉 rho=1。")
     # 第一百一十四刀旧口径（位宽写死 4 位；第一百二十一道出口 A 后对新那一代就是错数 ⇒ 现算，旧句照登于此）：
     # print("口径：只用印面 4 位列复算逆序对数/判定/首尾差，与自检行印的 6 位内部值对账；4 位下相等不算逆序；剔档 = 去掉 rho=1。")
     # 第一百一十四刀旧打印（照登不删）：print("🚨本段只报不判 ⇒ 恒 exit 0（不升判据的理由见脚本头注释）。")
     print("⭐第一百一十五刀起本段是判据：现算入集必须与在册豁免册逐条全等，否则 exit 1（口径见脚本头）。")
+    # ⭐第一百二十三刀（上一刀候选④）：并入点名只在给了 --extra 时打印 ⇒ 默认输出逐字节不变（凭 md5 对账）
+    if merged:
+        print(u"  ⭐--extra 显式并入 %d 件：%s" % (len(merged), u" · ".join(merged)))
+        print(u"  🚨这批**不是受版本控制的归档件** ⇒ 读数只作「入库前预验」，不许当归档凭据、不许进台账作已归档读数")
+    if skipped:
+        print(u"  ⭐--extra 去重跳过 %d 件（同一物理文件已在受版本控制清单里 ⇒ 数两遍就是假增分母）：%s"
+              % (len(skipped), u" · ".join(skipped)))
     hit = []
     judged = []
     n_read = 0
