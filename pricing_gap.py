@@ -156,7 +156,8 @@ NOTE1B = ("> 读法：**这张附表只补一件事 —— 把「另外三个序
 
 
 def nz(x):
-    """delta 只印 4 位小数：绝对值 < 5e-5 的（含浮点求和顺序造成的极小负值 / 负零）一律归 0，免得打印面出现 -0.0000。"""
+    """delta 归零窗：绝对值 < 5e-5 的（含浮点求和顺序造成的极小负值 / 负零）一律归 0，免得打印面出现 -0.0000。
+    ⭐第一百二十一道：印面位宽由 4 位提到 6 位 ⇒ 旧句「delta 只印 4 位小数」照登于此不再成立（归零阈本身没动）。"""
     return 0.0 if abs(x) < 5e-5 else x
 
 
@@ -210,7 +211,13 @@ def scan_cell(E, rho, phi, n_inst, seed, kappa_hi, ctr, brute_e_max=10, brute_ca
 def fmt1(res, E, rho, phi, n_inst):
     """把 scan_cell 的结果印成 HDR1 那一行（打印面唯一的 nz / 格式化位置）。"""
     obj, ex, d_mean, d_p95, d_max, hit, r_max, h_max, i_max, gap_mean = res
-    return ("| {} | {} | {} | {} | {} | {:.4f} | {:.4f} | {:.4f} | {:.4f} | {:.0%} | {:.4f} | {:.4f} | {:.4f} | {:.4f} |".format(
+    # ⭐第一百二十一道出口 A（用户裁决 = 先 A 后 B）：表 3 这 8 个数列印面 4 位 -> 6 位。
+    # 为什么提：表 3 的 delta 列是「外人手里唯一的凭据」，而自检行的逆序对数/判定由内部 6 位值算出
+    #   ⇒ 打印面精度低于判据内部精度 ⇒ 外人照印面能把「否」复算成「是」（第 114 刀实测 6 行翻面）。
+    #   提到 6 位 = 与自检行同一位宽 ⇒ 一件之内不再有两套精度，这一整类虫此后无法产生。
+    # 🚨代价照登：此后同点位复跑印不出与归档件逐字相同的押数（4 位存量 / 6 位增量两代并存，归档件不追改）。
+    # 🚨只改打印位宽：nz 归零阈 5e-5、判据、比较容差 1e-9、抽样种子一概未动（表 2 的 4 位不在本刀范围，见 OPTLOG 边界条）。
+    return ("| {} | {} | {} | {} | {} | {:.6f} | {:.6f} | {:.6f} | {:.6f} | {:.0%} | {:.6f} | {:.6f} | {:.6f} | {:.6f} |".format(
         "A(sum u_e)" if obj == "A" else "B(sum hit*u_e)", E, rho, phi, n_inst, ex,
         nz(d_mean), nz(d_p95), nz(d_max), hit, nz(r_max), nz(h_max), nz(i_max), gap_mean))
 
@@ -290,7 +297,9 @@ def run_ladder(E, rho_list, phi, n_inst, seed, kappa_hi, out, ctr):
         for obj in ("A", "B"):
             m = means[obj]
             flags = ["是" if m[N_ORDER][ix] <= m[other][ix] + 1e-9 else "否" for other in (N_RATIO, N_HEAT, N_IDX)]
-            out.append("| {} | {} | {} | {} | {} | {:.4f} | {:.4f} | {:.4f} | {:.4f} | {} | {} | {} |".format(
+            # ⭐第一百二十一道出口 A：表 3-附这 4 个 delta 均值列同批提到 6 位 —— 与表 3 同一件之内
+            # 必须同一位宽（否则 `face_width` 现算会印出「同件多位宽」⇒ 本刀正是靠它现形）。
+            out.append("| {} | {} | {} | {} | {} | {:.6f} | {:.6f} | {:.6f} | {:.6f} | {} | {} | {} |".format(
                 "A(sum u_e)" if obj == "A" else "B(sum hit*u_e)", E, rho, phi, n_inst,
                 nz(m[N_ORDER][ix]), nz(m[N_RATIO][ix]), nz(m[N_HEAT][ix]), nz(m[N_IDX][ix]),
                 flags[0], flags[1], flags[2]))
