@@ -48,6 +48,9 @@ SEQ_RE = re.compile(r"按 rho 升序的序列 = (.+?) ⇒")
 INV_RE = re.compile(r"逆序对数 (\d+) / 共 (\d+) 对")
 FLAG_RE = re.compile(r"单调不降 = ([是否])")
 DIFF_RE = re.compile(r"首尾差 = ([+\-][0-9.]+)")
+YASHU_RE = re.compile(r"押数，现算）= ([0-9a-f]{32})")
+FU_TITLE = "### 表 3-附"
+FU_COLS = ("比值", "热度", "下标")
 
 
 # ── 在册豁免册（第一百一十五刀 · 用户裁决 = 把 E 段从「只报不判」升成判据）────────────────
@@ -175,6 +178,54 @@ def eaten_pairs(vals4, seq6):
                         decline.append((i, j))
     return eq, lost, decline
 
+def fu_cells(text):
+    """丁套 = 表 3-附（跨序 delta 均值对照表）的**格级**普查（第一百一十八刀，对象与甲乙丙都不同）。
+    一格 = (件, 目标, rho 档)；**同值** = 单价序那一列与某对照列在 4 位印面上印成同一个值；
+    **翻旗** = 同值 且 那一列的「不劣」旗印「否」—— 4 位既同值，外人复算 `单价 <= 该序 + 1e-9` 必得「是」
+    ⇒ 他与印面读出相反的旗（第一百一十刀在册的那族格，同一口径搬进本脚本使成可复算面）。
+    返回 (格数, 同值格数, 翻旗格数, 同值处按对照序列计数, 翻旗处按对照序列计数)；无附表返回 None。"""
+    if FU_TITLE not in text:
+        return None
+    body = text.split(FU_TITLE, 1)[1]          # 必须截断：附表行首同样形如 `| A(`，不截会串进表 3
+    cells = eq = flip = 0
+    by_col = [0, 0, 0]
+    flip_col = [0, 0, 0]
+    for ln in body.split("\n"):
+        if not ROW_RE.match(ln):
+            continue
+        c = [x.strip() for x in ln.strip().strip("|").split("|")]
+        if len(c) < 12:
+            continue
+        try:
+            v = [float(c[5]), float(c[6]), float(c[7]), float(c[8])]
+        except ValueError:
+            continue
+        flags = c[9:12]
+        cells += 1
+        hit = fl = False
+        for k in range(3):
+            if v[0] == v[k + 1]:
+                by_col[k] += 1
+                hit = True
+                if flags[k] == "否":
+                    flip_col[k] += 1
+                    fl = True
+        eq += bool(hit)
+        flip += bool(fl)
+    return cells, eq, flip, by_col, flip_col
+
+
+def pair_denom(dist):
+    """把 {档数: 行数} 展成「行 × C(档数,2) 求和」的可读分母串（分母一律现算，不许写死）。"""
+    parts = []
+    tot = 0
+    for k in sorted(dist):
+        sub = dist[k] * k * (k - 1) // 2
+        tot += sub
+        parts.append("%d 行 × C(%d,2)" % (dist[k], k))
+    return " + ".join(parts), tot
+
+
 def _diff_fields(e, j):
     """在册条目 vs 现算那条的身份字段差异（全档行另比降沿档字符串）。"""
     out = []
@@ -202,6 +253,23 @@ def main():
     tot_eq = 0
     tot_lost = 0
     tot_decl = 0
+    # 第一百一十八刀候选③ = 四套分母全部现算（甲乙丙丁各问各的，见下面的分母口径对照）
+    files_read = set()
+    len_full = {}        # 乙：仅全档行，按档数分布的行数
+    d_en = 0             # 乙的分母（档对数）
+    len_all = {}         # 丙：含剔档的全部序列，按档数分布的行数
+    d_incl = 0           # 丙的分母
+    eq6 = 0              # 丙的分子：6 位印面同值的档对
+    lt1e5 = 0            # 丙的分子：|差| < 1e-5 的档对
+    mind = None          # 丙的分子：非零最小差（坍缩余量）
+    fu_files = 0         # 丁：带附表件数
+    fu_cells_tot = 0
+    fu_eq_tot = 0
+    fu_flip_tot = 0
+    fu_len = {}
+    fu_col = [0, 0, 0]
+    fu_flip_col = [0, 0, 0]
+    by_yashu = {}        # 丁的第二口径：按印面押数去重（同一枚押数只算第一件）
     for rel in names:
         try:
             text = (ROOT / rel).read_text(encoding="utf-8", errors="replace")
@@ -210,6 +278,20 @@ def main():
             continue
         if "阶梯自检" not in text:
             continue
+        fc = fu_cells(text)                    # 丁：格级（无附表的件返回 None ⇒ 不进丁的分母）
+        if fc is not None:
+            fu_files += 1
+            fu_cells_tot += fc[0]
+            fu_eq_tot += fc[1]
+            fu_flip_tot += fc[2]
+            fu_len[fc[0]] = fu_len.get(fc[0], 0) + 1
+            for _k in range(3):
+                fu_col[_k] += fc[3][_k]
+                fu_flip_col[_k] += fc[4][_k]
+            ym = YASHU_RE.search(text)
+            key = ym.group(1) if ym else rel
+            if key not in by_yashu:
+                by_yashu[key] = (fc[0], fc[1], fc[2])
         rows = table3_rows(text)
         if not rows:
             print("  🚨%s 有自检行但表 3 没解析出数据行 ⇒ 本件跳过（口径不符，不是判红）" % rel)
@@ -231,6 +313,20 @@ def main():
                                % (kind, side, len(pr["seq"]), len(vals)))
                     continue
                 n_read += 1
+                files_read.add(rel)
+                # 丙：6 位印面序列逐对（谓词在 6 位，与乙的 4 位谓词不是同一件事）
+                k6 = len(pr["seq"])
+                len_all[k6] = len_all.get(k6, 0) + 1
+                d_incl += k6 * (k6 - 1) // 2
+                for _i in range(k6):
+                    for _j in range(_i + 1, k6):
+                        dd2 = abs(pr["seq"][_i] - pr["seq"][_j])
+                        if dd2 < 1e-9:
+                            eq6 += 1
+                        if dd2 < 1e-5:
+                            lt1e5 += 1
+                        if dd2 > 0 and (mind is None or dd2 < mind):
+                            mind = dd2
                 r = recompute(vals)
                 dev = abs(round(r[3], 6) - pr["diff"])
                 if dev > max_dev:
@@ -240,6 +336,8 @@ def main():
                 hint = ""
                 decline_str = ""
                 if kind == "全档":
+                    len_full[len(vals)] = len_full.get(len(vals), 0) + 1
+                    d_en += len(vals) * (len(vals) - 1) // 2
                     eqp, lostp, declp = eaten_pairs(vals, pr["seq"])
                     tot_eq += len(eqp)
                     tot_lost += len(lostp)
@@ -272,6 +370,25 @@ def main():
     print("  档对级普查（只在「全档」行做 ⇒ 剔档行是全档子集不重复计）：4 位相等的档对 = %d，其中自检行 6 位并不相等 = %d，其中 6 位仍是降沿（= 可能被印面精度吃掉的逆序）= %d" % (tot_eq, tot_lost, tot_decl))
     print("  首尾差最大绝对偏差 = %.1e（%s）" % (max_dev, max_dev_where or "无读数"))
     # 第一百一十四刀旧印行（照登不删）：print("  → E 段只报不判 ⇒ 本段不改退出码（恒 0）")
+    den_full, den_full_tot = pair_denom(len_full)
+    den_all, den_all_tot = pair_denom(len_all)
+    print("── 分母口径对照（第一百一十八刀候选③ · 四套分母全部现算 · 每套只许对自家的分子）──")
+    print("  甲【逐行 · E 段判据就管这一套】分母 = %d 件有自检行 × 2 目标 × 2 口径 = %d 行（问「这一行的逆序数/判定能否由 4 位印面复算」）⇒ 分子 = 不符 %d 行、其中判定翻面 %d 行"
+          % (len(files_read), n_read, n_mismatch, n_flag_flip))
+    print("  乙【档对 · 仅全档行 · 4 位谓词】分母 = %s = %d 对（问「4 位印面吞掉多少序信息」）⇒ 分子 = 同值 %d / 其中 6 位不等 %d / 其中 6 位仍是降沿 %d"
+          % (den_full, den_full_tot, tot_eq, tot_lost, tot_decl))
+    print("  丙【档对 · 含剔档 · 6 位谓词】分母 = %s = %d 对（问「6 位印面自己还剩多少可分辨性」）⇒ 分子 = 6 位同值 %d 对、|差|<1e-5 共 %d 对、非零最小差 %.1e（|差| 那一档用的是本段自家观察阈 1e-5，不是任何判据容差）"
+          % (den_all, den_all_tot, eq6, lt1e5, mind))
+    print("  丁【表 3-附 格级】分母 = 带附表 %d 件（格数分布 %s）= %d 格（问「跨序对照的哪一格被 4 位印成同一个值」）⇒ 分子 = 同值格 %d、翻旗格 %d（同值按对照序列 = %s，翻旗按对照序列 = %s）"
+          % (fu_files, " / ".join("%d 格 × %d 件" % (k, fu_len[k]) for k in sorted(fu_len)), fu_cells_tot,
+             fu_eq_tot, fu_flip_tot,
+             "/".join("%s%d" % (FU_COLS[i], fu_col[i]) for i in range(3)),
+             "/".join("%s%d" % (FU_COLS[i], fu_flip_col[i]) for i in range(3))))
+    print("  丁的第二口径（按印面押数去重 · 与按件口径不许混写）= %d 枚押数 / %d 格 / 同值 %d / 翻旗 %d（与按件口径的差 = 同押数复跑那组归档对）"
+          % (len(by_yashu), sum(v[0] for v in by_yashu.values()), sum(v[1] for v in by_yashu.values()),
+             sum(v[2] for v in by_yashu.values())))
+    print("  🚨四套分母谁也不许替谁：甲无档对分母 · 乙与丙同为档对但谓词一个在 4 位一个在 6 位（分母差 %d 对 = 剔档行那部分）· 丁的分母是格不是档对（%d 格 vs 乙的 %d 对）· 拿丙的 %d 去比乙的 %d 就是本段自己的口径违规"
+          % (den_all_tot - den_full_tot, fu_cells_tot, den_full_tot, den_all_tot, den_full_tot))
     print("── 在册豁免册对账（判据 · 第一百一十五刀 · 现算）──")
     book = {}
     for e in EXEMPTIONS:
