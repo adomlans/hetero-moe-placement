@@ -60,6 +60,13 @@
   门槛由**旧件自家** `face_width()` 现算 = `0.5 × 10^-位宽 + 1e-12`。上一刀那版把 `5e-5` 写死在比较式里：
   旧件是 `4` 位时恰好等价、旧件换成 `6` 位就自动放宽一百倍（同点位真换了实例照样放过）
   ⇒ 与第九十二刀「写死跨件字面」同一族缺陷，本刀修因不修判。
+⭐**新增（第一百二十四刀 · 上一刀候选①）**：扫描集退化时的**两道闸**，都落在读数之前：
+  ① **口径降级点名** —— 扫描集来源一旦不是「受版本控制（git ls-files）」，打印面当场点名来源与降级原因。上一刀那版
+    只在口径句里换了措辞，且「git 明明可用而受控清单为空」那一支还 `raise` 进兜底、谎称「git 不可用」；
+  ② **空扫描集硬失败** —— 并入 `--extra` **之前**的清单为空即 `exit 2`，一条读数都不印。
+  为什么要这两道：现算复现过（`/tmp/k124/base_outside.txt`）—— 工具被挪出仓库根跑 ⇒ 件数 `0` ⇒ 甲乙丙丁戊五套分母
+  静默归零 ⇒ 打印面上会出现一张「全 `0`、看着像全过」的面，最后靠一处 `%.1e` 崩掉才拿到非零码；而那个码是 `1`
+  = 判据红所用的码 ⇒ 崩掉还额外冒充了一次判据红（这条属第三个机制，本刀不修，只在台账照登）。
 """
 import re
 import statistics
@@ -77,6 +84,7 @@ YASHU_RE = re.compile(r"押数，现算）= ([0-9a-f]{32})")
 FU_TITLE = "### 表 3-附"
 FU_COLS = ("比值", "热度", "下标")
 FACE6 = 6                             # 自检行序列印面的小数位（与 pricing_gap.py 的 seq_faces 同一口径）
+PRIMARY_SRC = "受版本控制（git ls-files）"   # 第一百二十四刀：口径降级的对照基准 = 第一百一十四刀以来的原句，一字未动
 ZERO_FACE = "0." + "0" * FACE6        # 印面归零面值：nz 归零窗与 6 位取整都会印成它 ⇒ 光看印面分不开
 FACE6_ULP = 10.0 ** -FACE6            # 印面末位单位 ⇒ 两个非零面值之差必是它的整数倍，取整坍缩阈 = 半个单位
 # 己套（第一百二十刀候选③）：点位口径 (E, phi, n) 一律取自**件自己的**「考核位口径」行 ⇒ 不许拿文件名兜底冒充
@@ -214,12 +222,16 @@ def list_files(extra=()):
         names = [n.decode("utf-8", "replace") for n in out.split(b"\0") if n]
         names = [n for n in names if n.endswith(".txt")]
         if names:
-            base, src = sorted(names), "受版本控制（git ls-files）"
+            base, src = sorted(names), PRIMARY_SRC
         else:
-            raise RuntimeError("empty")
-    except Exception:
-        base = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "results").glob("*.txt"))
-        src = "工作树列举（git 不可用时的兜底）"
+            # ⭐第一百二十四刀（上一刀候选①）：这一支从前 `raise RuntimeError("empty")` 落进兜底 ⇒ 打印面谎称
+            # 「git 不可用」，而 git 明明可用（只是受控清单里没有 `.txt`）⇒ 改为如实报来源，且**不去 glob 未入库的
+            # 工作树件**：拿没进归档边界的件当分母 = 假凭据，比空分母更坏。
+            base, src = [], "git 可用但 git ls-files 返回空清单（受控清单里没有 .txt ⇒ 不数未入库件）"
+    except Exception as e:
+        res = ROOT / "results"
+        base = sorted(str(p.relative_to(ROOT)) for p in res.glob("*.txt")) if res.is_dir() else []
+        src = "工作树列举（git 不可用时的兜底：%s）" % type(e).__name__
     if not extra:
         return base, src, [], []
     have = set(str((ROOT / b).resolve()) for b in base)
@@ -500,6 +512,14 @@ def main(argv=None):
         return 2
     names, src, merged, skipped = list_files(extra)
     print("E 段 = 表 3 印面可复算性对账（第一百一十四刀）· 扫描集口径 = %s · 件数 %d（现算不写死）" % (src, len(names)))
+    # ⭐第一百二十四刀（上一刀候选①）：两道闸都在**读数之前** ⇒ 一张全 `0` 的绿面根本没有机会被印出来
+    if not src.startswith(PRIMARY_SRC):
+        print(u"  🚨口径降级点名：本次扫描集来源 = 「%s」，不是「%s」⇒ 下面若有读数，它们**不是归档凭据**"
+              % (src, PRIMARY_SRC))
+    if len(names) - len(merged) == 0:
+        print(u"  🚨扫描集为空（来源 = 「%s」）⇒ 一条读数都不印、退出码取 2 = 操作错误：一张「全 `0`」的面在打印面上"
+              u"与「判据全过」分不开，退化环境下它比红更危险" % src)
+        return 2
     print("口径：只用表 3 那一列**按该件自家印面位宽**复算逆序对数/判定/首尾差，与自检行印的面值对账；该位宽下相等不算逆序；剔档 = 去掉 rho=1。")
     # 第一百一十四刀旧口径（位宽写死 4 位；第一百二十一道出口 A 后对新那一代就是错数 ⇒ 现算，旧句照登于此）：
     # print("口径：只用印面 4 位列复算逆序对数/判定/首尾差，与自检行印的 6 位内部值对账；4 位下相等不算逆序；剔档 = 去掉 rho=1。")
