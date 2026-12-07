@@ -23,6 +23,15 @@
   为什么不升成判据：库里已实测有「4 位印面复算不出印面那条旗」的格 ⇒ 一旦升成判据，
   已归档件当场全红，而归档件印面**不许追改**（协议 §硬约束）⇒ 那是一条永远修不掉的红灯。
   先只报不判、把数登进台账，是否升成判据由用户裁决。
+
+⭐**更正（第一百一十五刀 · 用户在场裁决 = 升）**：上面那四行是第一百一十四刀的旧口径，照登不删。
+  本脚本自第一百一十五刀起**不再恒 `exit 0`** —— 它升成了判据，形态 = **棘轮 + 在册豁免**：
+  判据对象 = 「外人照表 3 印面 4 位复算会得到不同读数」的读数行全集；判据内容 = 现算集合必须与
+  下面 `EXEMPTIONS` 那张在册册**逐条全等**（不多、不少、身份字段逐字同），不等即 `exit 1`。
+  为什么这个形态修得掉而直判修不掉：直判要求归档件改印面（归档件不许追改 ⇒ 永远红）；
+  棘轮只要求「已实测的那几枚进册 + 新出现的任何一枚都不许无声通过」⇒ 存量不追改、增量必现形。
+  册内条目数另由 `EXEMPTION_BASELINE` 钉一层：往里偷偷塞一条 ⇒ 现算追不上 ⇒ 判红 ⇒ 放宽只能改这里并过台账。
+  门数仍是六道（仍挂 ⑤ 下面作 E 段 ⇒ 对外文案、关刀命令、绿字一字不动）；本刀只改 ⑤ 的 fail 判定。
 """
 import re
 import subprocess
@@ -35,6 +44,47 @@ SEQ_RE = re.compile(r"按 rho 升序的序列 = (.+?) ⇒")
 INV_RE = re.compile(r"逆序对数 (\d+) / 共 (\d+) 对")
 FLAG_RE = re.compile(r"单调不降 = ([是否])")
 DIFF_RE = re.compile(r"首尾差 = ([+\-][0-9.]+)")
+
+
+# ── 在册豁免册（第一百一十五刀 · 用户裁决 = 把 E 段从「只报不判」升成判据）────────────────
+# 口径（四条，逐条可机检）：
+#   ① 判据对象 = 「外人照表 3 印面 4 位复算，会得到与自检行不同的读数」的那一行 (件, 口径, 目标)
+#      —— 逆序对数**或**单调不降判定任一不符即入集（不只收翻旗；库里现算 4 条入集、4 条恰好都翻旗）。
+#   ② 判据 = 现算集合与这张册逐条全等：多一条判红、少一条判红、身份字段不符判红。
+#      多（现算有 · 册内无）= 新归档件带进新的一枚「印面复算不出印面」⇒ 要么改印面精度（动 pricing_gap.py
+#        的 4 位打印），要么由用户裁决往册里加一条并登记台账；判红时本脚本直接把可粘贴的册条目印出来。
+#      少（册内有 · 现算无）= 归档件印面不许追改 ⇒ 在册格凭空消失只能是归档件被改/被删、或本脚本口径被改
+#        ⇒ 这两种都必须现形，不许当成「变好了」。
+#      身份不符 = 同一条 (件, 口径, 目标) 的印面逆序数 / 判定 / 首尾差变了 = 归档件被改的另一表现。
+#   ③ 棘轮 = 下面 EXEMPTION_BASELINE 把册内条目数 / 件数 / 全档降沿枚数再钉一层，专防「偷偷往册里塞条目」。
+#   ④ 首尾差偏差**不入判据**（只报）：4 位印面必带 5e-5 量级舍入残差 ⇒ 入判据则全库皆红、零信息量。
+EXEMPTIONS = [
+    dict(file="2026-12-05_P2-⑪附7_rho阶梯_E16phi035第三考核位_pricing_gap_ladder7.txt", kind="全档", side="B", inv_p=1, tot_p=36, inv_r=0,
+         flag_p="否", flag_r="是", diff_p=0.008227,
+         decline="rho 6→8 印面 0.002714→0.002677 印面 4 位同为 0.0027",
+         why="降沿幅度小于印面自己那条归零阈值 ⇒ 这枚回头在印面上没有任何存在形式；第一百一十四刀普查发现"),
+    dict(file="2026-12-05_P2-⑪附7_rho阶梯_E16phi035第三考核位_pricing_gap_ladder7.txt", kind="剔档", side="B", inv_p=1, tot_p=28, inv_r=0,
+         flag_p="否", flag_r="是", diff_p=0.007835, decline="",
+         why="与同件全档那条同一枚虫（剔档 = 去 rho=1 后的子集）；剔档行不做档对普查 ⇒ decline 留空"),
+    dict(file="2026-12-05_P2-⑪附10_rho阶梯_E20phi035难度轴第四点_pricing_gap_ladder10.txt", kind="全档", side="B", inv_p=1, tot_p=36, inv_r=0,
+         flag_p="否", flag_r="是", diff_p=0.007331,
+         decline="rho 3→4 印面 0.001636→0.001599 印面 4 位同为 0.0016",
+         why="同上：降幅小于印面归零阈值 ⇒ 印面无存在形式；第一百一十四刀普查发现"),
+    dict(file="2026-12-05_P2-⑪附10_rho阶梯_E20phi035难度轴第四点_pricing_gap_ladder10.txt", kind="剔档", side="B", inv_p=1, tot_p=28, inv_r=0,
+         flag_p="否", flag_r="是", diff_p=0.006501, decline="",
+         why="与同件全档那条同一枚虫；第一百一十五刀随册入判据（存量不追改、增量必现形）"),
+]
+EXEMPTION_BASELINE = dict(rows=4, files=2, decline_pairs=2)
+ID_FIELDS = ("inv_p", "tot_p", "inv_r", "flag_p", "flag_r", "diff_p")
+
+
+def book_line(j):
+    """判红时把现算那条直接印成可粘贴的册条目（登记成本压到一次复制粘贴）。"""
+    return ('    dict(file="%s", kind="%s", side="%s", inv_p=%s, tot_p=%s, inv_r=%s,\n'
+            '         flag_p="%s", flag_r="%s", diff_p=%.6f, decline="%s", why="待登记：为什么这枚可以不改印面")'
+            % (j["file"], j["kind"], j["side"], j["inv_p"], j["tot_p"], j["inv_r"],
+               j["flag_p"], j["flag_r"], j["diff_p"], j["decline"]))
+
 
 
 def list_files():
@@ -121,13 +171,25 @@ def eaten_pairs(vals4, seq6):
                         decline.append((i, j))
     return eq, lost, decline
 
+def _diff_fields(e, j):
+    """在册条目 vs 现算那条的身份字段差异（全档行另比降沿档字符串）。"""
+    out = []
+    for f in ID_FIELDS:
+        if e[f] != j[f]:
+            out.append("%s 册=%s 现算=%s" % (f, e[f], j[f]))
+    if e["kind"] == "全档" and e["decline"] != j["decline"]:
+        out.append("decline 册=%s 现算=%s" % (e["decline"], j["decline"]))
+    return out
+
 
 def main():
     names, src = list_files()
     print("E 段 = 表 3 印面可复算性对账（第一百一十四刀）· 扫描集口径 = %s · 件数 %d（现算不写死）" % (src, len(names)))
     print("口径：只用印面 4 位列复算逆序对数/判定/首尾差，与自检行印的 6 位内部值对账；4 位下相等不算逆序；剔档 = 去掉 rho=1。")
-    print("🚨本段只报不判 ⇒ 恒 exit 0（不升判据的理由见脚本头注释）。")
+    # 第一百一十四刀旧打印（照登不删）：print("🚨本段只报不判 ⇒ 恒 exit 0（不升判据的理由见脚本头注释）。")
+    print("⭐第一百一十五刀起本段是判据：现算入集必须与在册豁免册逐条全等，否则 exit 1（口径见脚本头）。")
     hit = []
+    judged = []
     n_read = 0
     n_mismatch = 0
     n_flag_flip = 0
@@ -172,20 +234,26 @@ def main():
                     max_dev_where = "%s %s/%s 印面 %+0.6f vs 4 位复算 %+0.6f" % (Path(rel).name[-24:], kind, side, pr["diff"], r[3])
                 # 档对级普查只在「全档」行做（剔档行是全档行的子集，重复计会把同一个虫数两遍）
                 hint = ""
+                decline_str = ""
                 if kind == "全档":
                     eqp, lostp, declp = eaten_pairs(vals, pr["seq"])
                     tot_eq += len(eqp)
                     tot_lost += len(lostp)
                     tot_decl += len(declp)
                     if declp:
-                        hint = "（被吃掉的降沿档：" + " ".join(
+                        decline_str = " ".join(
                             "rho %g→%g 印面 %.6f→%.6f 印面 4 位同为 %.4f" % (rhos[i], rhos[j], pr["seq"][i], pr["seq"][j], vals[i])
-                            for (i, j) in declp) + "）"
+                            for (i, j) in declp)
+                        hint = "（被吃掉的降沿档：" + decline_str + "）"
                 same = (r[0] == pr["inv"]) and (r[2] == pr["flag"])
                 if not same:
                     n_mismatch += 1
                     if r[2] != pr["flag"]:
                         n_flag_flip += 1
+                    judged.append(dict(file=Path(rel).name, kind=kind, side=side,
+                                       inv_p=pr["inv"], tot_p=pr["tot"], inv_r=r[0],
+                                       flag_p=pr["flag"], flag_r=r[2], diff_p=pr["diff"],
+                                       decline=decline_str))
                     per.append("      %s/%s：❌逆序 印面 %d/%d -> 4 位复算 %d/%d ｜判定 印面 %s -> 复算 %s ｜首尾差 印面 %+0.6f -> 复算 %+0.6f（偏差 %.1e）｜4 位同值对 %d"
                                % (kind, side, pr["inv"], pr["tot"], r[0], r[1], pr["flag"], r[2], pr["diff"], r[3], dev, r[4]) + hint)
         if per:
@@ -199,8 +267,46 @@ def main():
     print("  其中判定翻转（印面「否」被 4 位印面复算成「是」）= %d 行 ⇒ 这类是「外人照印面能复算出相反结论」的硬伤" % n_flag_flip)
     print("  档对级普查（只在「全档」行做 ⇒ 剔档行是全档子集不重复计）：4 位相等的档对 = %d，其中自检行 6 位并不相等 = %d，其中 6 位仍是降沿（= 可能被印面精度吃掉的逆序）= %d" % (tot_eq, tot_lost, tot_decl))
     print("  首尾差最大绝对偏差 = %.1e（%s）" % (max_dev, max_dev_where or "无读数"))
-    print("  → E 段只报不判 ⇒ 本段不改退出码（恒 0）")
-    return 0
+    # 第一百一十四刀旧印行（照登不删）：print("  → E 段只报不判 ⇒ 本段不改退出码（恒 0）")
+    print("── 在册豁免册对账（判据 · 第一百一十五刀 · 现算）──")
+    book = {}
+    for e in EXEMPTIONS:
+        book[(e["file"], e["kind"], e["side"])] = e
+    got = {}
+    for j in judged:
+        got[(j["file"], j["kind"], j["side"])] = j
+    rc = 0
+    n_book_decl = len(set((e["file"], e["decline"]) for e in EXEMPTIONS if e["kind"] == "全档" and e["decline"]))
+    n_book_files = len(set(e["file"] for e in EXEMPTIONS))
+    base_ok = (len(EXEMPTIONS) == EXEMPTION_BASELINE["rows"] and n_book_files == EXEMPTION_BASELINE["files"]
+               and n_book_decl == EXEMPTION_BASELINE["decline_pairs"])
+    print("  册内条目 = %d 条 / %d 件 / 全档降沿档 %d 枚 ｜棘轮基线（写死在册）= %d 条 / %d 件 / %d 枚 ⇒ %s"
+          % (len(EXEMPTIONS), n_book_files, n_book_decl, EXEMPTION_BASELINE["rows"],
+             EXEMPTION_BASELINE["files"], EXEMPTION_BASELINE["decline_pairs"], "对得上" if base_ok else "🚨对不上"))
+    if not base_ok:
+        rc = 1
+    print("  现算入集 = %d 条 / %d 件 ｜逐条命中 = %d ｜新增（现算有册内无）= %d ｜消失（册内有现算无）= %d ｜身份不符 = %d"
+          % (len(got), len(set(k[0] for k in got)), len(set(got) & set(book)),
+             len([k for k in got if k not in book]), len([k for k in book if k not in got]),
+             len([k for k in (set(got) & set(book)) if _diff_fields(book[k], got[k])])))
+    for k in sorted(k for k in got if k not in book):
+        j = got[k]
+        print("  🚨新增未在册：%s %s/%s（判定 印面 %s -> 4 位复算 %s，降沿档 %s）⇒ 要么改印面精度，要么由用户裁决入册并登记台账"
+              % (k[0], k[1], k[2], j["flag_p"], j["flag_r"], j["decline"] or "（剔档行不做档对普查）"))
+        print(book_line(j))
+        rc = 1
+    for k in sorted(k for k in book if k not in got):
+        print("  🚨在册格从现算里消失：%s %s/%s ⇒ 归档件不许追改 ⇒ 只能是归档件被改/被删或本脚本口径被改，两种都要查到底"
+              % (k[0], k[1], k[2]))
+        rc = 1
+    for k in sorted(k for k in (set(got) & set(book)) if _diff_fields(book[k], got[k])):
+        print("  🚨在册格身份字段不符：%s %s/%s ⇒ %s" % (k[0], k[1], k[2], "；".join(_diff_fields(book[k], got[k]))))
+        rc = 1
+    if rc:
+        print("  🚨E 段判红 ⇒ ⑤ 不绿 ⇒ 不许 commit / 不许 push。册与基线要一起改，且必须由用户裁决并登记台账")
+    else:
+        print("  → 在册豁免逐条命中 ⇒ E 段判据绿（exit 0）。门数仍是六道，①②③⑥ 与全部归档件一字未动")
+    return rc
 
 
 if __name__ == "__main__":
