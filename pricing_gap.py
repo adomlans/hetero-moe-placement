@@ -231,6 +231,15 @@ def inversions(xs):
     return sum(1 for i in range(len(xs)) for j in range(i + 1, len(xs)) if xs[j] < xs[i] - 1e-15)
 
 
+def seq_faces(xs):
+    """第一百一十九刀（用户裁决走「对已归档件零漂的替代改法」）：**印面即口径**。
+    自检行先按印面（同一句 `nz` 再取 `6` 位）落一份字符串，逆序对数与单调判定一律吃这份字符串反读回来的值
+    ⇒ 印出去的逆序对数**由构造**就是外人照同一串印面能复算出来的那个数，不再依赖「原始 float 上恰好没有降沿」。
+    🚨只喂这一份反读值，不改 `nz`、不改打印精度、不改首尾差口径、不改表 3 与表 3-附 的任何一列。"""
+    faces = ["%.6f" % nz(v) for v in xs]
+    return faces, [float(s) for s in faces]
+
+
 def run_ladder(E, rho_list, phi, n_inst, seed, kappa_hi, out, ctr):
     """表 3 = rho 阶梯：**E 与 phi 钉死，只动 rho** ⇒ 这一张是「单价序离精确最优的差距随异构度上升」这句话的考核位。
     列口径与表 1 逐字相同（同一份 `scan_cell` + `fmt1`）；单调性与逆序对数在表尾自印，进表体、进押数。"""
@@ -257,17 +266,19 @@ def run_ladder(E, rho_list, phi, n_inst, seed, kappa_hi, out, ctr):
     out.append("")
     for obj in ("A", "B"):
         xs = seq[obj]
+        fa, va = seq_faces(xs)   # 第一百一十九刀：印面串与反读值同源 ⇒ 逆序对数吃 va 而不是原始 xs
         out.append("> **阶梯自检（目标 %s）**：单价序 delta 均值 按 rho 升序的序列 = %s ⇒ **单调不降 = %s**（逆序对数 %d / 共 %d 对）；"
                    "首尾差 = %+.6f（末减首）。这一行进表体、进押数 ⇒ 主张成不成都是这张表自己印出来的。" % (
-                       obj, " < ".join("%.6f" % nz(v) for v in xs), "是" if inversions(xs) == 0 else "否",
-                       inversions(xs), len(xs) * (len(xs) - 1) // 2, nz(xs[-1] - xs[0])))
+                       obj, " < ".join(fa), "是" if inversions(va) == 0 else "否",
+                       inversions(va), len(xs) * (len(xs) - 1) // 2, nz(xs[-1] - xs[0])))
         xs = [v for (r, v) in zip(rho_list, seq[obj]) if r != 1.0]
         # K-1 guard（第八十六刀）：剔完 `rho = 1` 若还有档 ⇒ 逐字节走原路径；空列表不再取 `xs[-1]`
         if xs:
+            fb, vb = seq_faces(xs)   # 第一百一十九刀：同上，剔档行也吃印面反读值
             out.append("> **阶梯自检补充（目标 %s）**：**剔掉 `rho = 1` 那一档**（同尺寸 ⇒ 预算按个数等价 ⇒ 单价序必然命中精确最优，这一档是平凡档，留着它等于自欺）"
                        "之后按 rho 升序的序列 = %s ⇒ **单调不降 = %s**（逆序对数 %d / 共 %d 对）；首尾差 = %+.6f。" % (
-                           obj, " < ".join("%.6f" % nz(v) for v in xs), "是" if inversions(xs) == 0 else "否",
-                           inversions(xs), len(xs) * (len(xs) - 1) // 2, nz(xs[-1] - xs[0])))
+                           obj, " < ".join(fb), "是" if inversions(vb) == 0 else "否",
+                           inversions(vb), len(xs) * (len(xs) - 1) // 2, nz(xs[-1] - xs[0])))
         else:
             out.append("> **阶梯自检补充（目标 %s）**：**剔掉 `rho = 1` 那一档**之后**没有档剩下**（本阶梯只给了 `rho = 1` 这一档 ⇒ 剔完是空列表）"
                        "⇒ **单调不降 = 不适用**、**逆序对数 = 不适用**、**首尾差 = 不适用**：空列表的逆序对恒为 0、`xs[-1]` 无定义 ⇒ 拿空列表判「是」就是自欺。"

@@ -51,6 +51,9 @@ DIFF_RE = re.compile(r"首尾差 = ([+\-][0-9.]+)")
 YASHU_RE = re.compile(r"押数，现算）= ([0-9a-f]{32})")
 FU_TITLE = "### 表 3-附"
 FU_COLS = ("比值", "热度", "下标")
+FACE6 = 6                             # 自检行序列印面的小数位（与 pricing_gap.py 的 seq_faces 同一口径）
+ZERO_FACE = "0." + "0" * FACE6        # 印面归零面值：nz 归零窗与 6 位取整都会印成它 ⇒ 光看印面分不开
+FACE6_ULP = 10.0 ** -FACE6            # 印面末位单位 ⇒ 两个非零面值之差必是它的整数倍，取整坍缩阈 = 半个单位
 
 
 # ── 在册豁免册（第一百一十五刀 · 用户裁决 = 把 E 段从「只报不判」升成判据）────────────────
@@ -133,7 +136,8 @@ def printed_selfcheck(text, kind, side):
             m = SEQ_RE.search(ln)
             if not m:
                 return None
-            seq = [float(x) for x in re.split(r"\s*<\s*", m.group(1).strip())]
+            faces = [x.strip() for x in re.split(r"\s*<\s*", m.group(1).strip())]   # 第一百一十九刀：戊套要的是**面值字符串**本身
+            seq = [float(x) for x in faces]
             inv, tot, fl, df = None, None, None, None
             mi = INV_RE.search(ln)
             if mi:
@@ -144,7 +148,7 @@ def printed_selfcheck(text, kind, side):
             md = DIFF_RE.search(ln)
             if md:
                 df = float(md.group(1))
-            return dict(seq=seq, inv=inv, tot=tot, flag=fl, diff=df)
+            return dict(seq=seq, faces=faces, inv=inv, tot=tot, flag=fl, diff=df)
     return None
 
 
@@ -270,6 +274,19 @@ def main():
     fu_col = [0, 0, 0]
     fu_flip_col = [0, 0, 0]
     by_yashu = {}        # 丁的第二口径：按印面押数去重（同一枚押数只算第一件）
+    # 戊套（第一百一十九刀候选② · 用户裁决 = 三选一取中项）：把「外人只有印面」这件事做到 6 位那一层
+    w_files = set()      # 戊的分母（件）
+    w_read = 0           # 戊的分母（行）= 读得到印面序列且长度与表 3 对得上的读数行
+    w_pairs = 0          # 戊的分母（档对，含剔档行）
+    w_mismatch = 0       # 戊-1 分子：照印面 6 位面值复算，逆序数或判定与自检行印的不符
+    w_flip = 0           #   （判定翻面单列一行报，仍属戊-1 那一格）
+    w_tot_bad = 0        # 戊-2 分子：自检行印的「共 N 对」!= C(序列长度, 2) ⇒ 它自己没自证
+    w_z1 = 0             # 戊-3 分子：序列里含 >=1 枚归零面值的行
+    w_z2 = 0             # 戊-3 分子：含 >=2 枚（第一枚是 rho=1 平凡档 ⇒ 第二枚才是新闻）
+    w_z_nt = 0           # 戊-4 分子：归零面值落在 `rho != 1` 的**非平凡档**上的行 ⇒ 真有一个非平凡档落进归零窗
+    w_nt_rows = []       # 上面那一条的点名（谁、哪个口径、第几档）
+    w_nz_pairs = 0       # 戊-5 分母：两枚都非归零的档对
+    w_min_nz = None      # 戊-5 分子：这些档对里非零差的最小值（与 FACE6_ULP 比 ⇒ 6 位取整自身还剩多少余量）
     for rel in names:
         try:
             text = (ROOT / rel).read_text(encoding="utf-8", errors="replace")
@@ -327,6 +344,38 @@ def main():
                             lt1e5 += 1
                         if dd2 > 0 and (mind is None or dd2 < mind):
                             mind = dd2
+                # ── 戊套读数（只报不判 · 谓词只许吃印面面值）──
+                fa6 = pr["faces"]
+                v6 = [float(x) for x in fa6]
+                rw = recompute(v6)
+                w_files.add(rel)
+                w_read += 1
+                w_pairs += rw[1]
+                if rw[1] != pr["tot"]:
+                    w_tot_bad += 1
+                if (rw[0] != pr["inv"]) or (rw[2] != pr["flag"]):
+                    w_mismatch += 1
+                    if rw[2] != pr["flag"]:
+                        w_flip += 1
+                zi = [i for i, f in enumerate(fa6) if f == ZERO_FACE]
+                if zi:
+                    w_z1 += 1
+                if len(zi) >= 2:
+                    w_z2 += 1
+                nt = [i for i in zi if rhos[i] != 1.0]   # 谓词落在**档本身**：剔档行摘掉 rho=1 后零面值会顶到首位 ⇒ 按位判会漏掉这一半
+                if nt:
+                    w_z_nt += 1
+                    w_nt_rows.append("%s %s/%s 的 rho=%s 档"
+                                     % (Path(rel).name, kind, side,
+                                        "/".join("%g" % rhos[i] for i in nt)))
+                for _i in range(len(v6)):
+                    for _j in range(_i + 1, len(v6)):
+                        if fa6[_i] == ZERO_FACE or fa6[_j] == ZERO_FACE:
+                            continue
+                        w_nz_pairs += 1
+                        dd3 = abs(v6[_i] - v6[_j])
+                        if dd3 > 0 and (w_min_nz is None or dd3 < w_min_nz):
+                            w_min_nz = dd3
                 r = recompute(vals)
                 dev = abs(round(r[3], 6) - pr["diff"])
                 if dev > max_dev:
@@ -387,8 +436,29 @@ def main():
     print("  丁的第二口径（按印面押数去重 · 与按件口径不许混写）= %d 枚押数 / %d 格 / 同值 %d / 翻旗 %d（与按件口径的差 = 同押数复跑那组归档对）"
           % (len(by_yashu), sum(v[0] for v in by_yashu.values()), sum(v[1] for v in by_yashu.values()),
              sum(v[2] for v in by_yashu.values())))
-    print("  🚨四套分母谁也不许替谁：甲无档对分母 · 乙与丙同为档对但谓词一个在 4 位一个在 6 位（分母差 %d 对 = 剔档行那部分）· 丁的分母是格不是档对（%d 格 vs 乙的 %d 对）· 拿丙的 %d 去比乙的 %d 就是本段自己的口径违规"
-          % (den_all_tot - den_full_tot, fu_cells_tot, den_full_tot, den_all_tot, den_full_tot))
+    print("── 戊套（第一百一十九刀候选② · 第五套 · ⭐**只报不判** ⇒ 不改退出码）──")
+    print("  口径：外人手里**只有印面** ⇒ 本套只吃自检行自己印出的那串 %d 位面值（不碰表 3 的 4 位列、也不碰任何内部值），"
+          "把它反读成数再走一遍「逆序对数 / 单调不降 / 共 N 对」，看自检行是不是当场就能由印面复算出来" % FACE6)
+    print("  分母 = %d 件有自检行 × 2 目标 × 2 口径 = %d 行 / %d 档对（含剔档行 · 现算 = 逐行 C(档数,2) 求和）" % (len(w_files), w_read, w_pairs))
+    print("  戊-1 照印面 %d 位复算与自检行**不符** = %d 行（其中判定翻面 %d 行）⇒ 0 才算「印面即口径」" % (FACE6, w_mismatch, w_flip))
+    print("  戊-2 自检行自印的「共 N 对」与 C(序列长度, 2) 不符 = %d 行（现算总对数 = %d）⇒ 这一条只验它自己有没有自证" % (w_tot_bad, w_pairs))
+    print("  戊-3 序列里含 >=1 枚归零面值 `%s` 的行 = %d 行 ⇒ 其中含 >=2 枚的 = %d 行"
+          "（`rho = 1` 那一档同尺寸 ⇒ 预算按个数等价 ⇒ 单价序必然命中精确最优 ⇒ 它印 0 是应当的）" % (ZERO_FACE, w_z1, w_z2))
+    print("  戊-4 归零面值落在 **`rho != 1` 的非平凡档**上的行 = %d 行 ⇒ 这类是「非平凡档的真实值落进了归零窗」"
+          "（`nz` 的 5e-5 窗与 6 位取整在印面上分不开）%s" % (w_z_nt, ("；点名：" + " · ".join(sorted(w_nt_rows))) if w_nt_rows else "（无）"))
+    print("  戊-5 两枚都非归零的档对 = %d / %d ⇒ 非零差最小值 = %s = 印面末位单位 %.0e 的 %s"
+          " ⇒ 6 位取整**自身**不会把两个非零档压成同一个面值（压合阈 = 末位的一半 = %.1e）"
+          % (w_nz_pairs, w_pairs,
+             "%.1e" % w_min_nz if w_min_nz is not None else "无", FACE6_ULP,
+             "%.0f 倍" % (w_min_nz / FACE6_ULP) if w_min_nz else "无从比", FACE6_ULP / 2))
+    print("  ⭐戊-1 的 0 分两种来源、不许混为一谈：**本刀之前的归档件**它是真对账（旧码在原始 float 上数逆序，印面看不见的那些降沿会现形）；"
+          "**本刀之后的新件**它由构造成立（自检行的逆序对数吃的就是这份面值反读值）⇒ 新件的这一条恒 0 不构成任何新证据，"
+          "要看新件的序信息还剩多少得看戊-3/戊-4/戊-5。")
+    # 第一百一十八刀旧印行（照登不删 · 第一百一十九刀加进戊套后「四套」这个数过期了）：
+    # print("  🚨四套分母谁也不许替谁：甲无档对分母 · 乙与丙同为档对但谓词一个在 4 位一个在 6 位（分母差 %d 对 = 剔档行那部分）· 丁的分母是格不是档对（%d 格 vs 乙的 %d 对）· 拿丙的 %d 去比乙的 %d 就是本段自己的口径违规"
+    #       % (den_all_tot - den_full_tot, fu_cells_tot, den_full_tot, den_all_tot, den_full_tot))
+    print("  🚨五套分母谁也不许替谁：甲无档对分母 · 乙与丙同为档对但谓词一个在 4 位一个在 6 位（分母差 %d 对 = 剔档行那部分）· 丁的分母是格不是档对（%d 格 vs 乙的 %d 对）· 拿丙的 %d 去比乙的 %d 就是本段自己的口径违规 · 戊与甲同一批行但谓词搬到自检行自家那串 %d 位面值上（戊的 %d 行 / %d 档对既不是甲的 %d 行 4 位口径、也不是丙的 %d 档对 6 位内部口径）"
+          % (den_all_tot - den_full_tot, fu_cells_tot, den_full_tot, den_all_tot, den_full_tot, FACE6, w_read, w_pairs, n_read, den_all_tot))
     print("── 在册豁免册对账（判据 · 第一百一十五刀 · 现算）──")
     book = {}
     for e in EXEMPTIONS:
