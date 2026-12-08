@@ -97,6 +97,10 @@ FACE6 = 6                             # 自检行序列印面的小数位（与 
 PRIMARY_SRC = "受版本控制（git ls-files）"   # 第一百二十四刀：口径降级的对照基准 = 第一百一十四刀以来的原句，一字未动
 ZERO_FACE = "0." + "0" * FACE6        # 印面归零面值：nz 归零窗与 6 位取整都会印成它 ⇒ 光看印面分不开
 FACE6_ULP = 10.0 ** -FACE6            # 印面末位单位 ⇒ 两个非零面值之差必是它的整数倍，取整坍缩阈 = 半个单位
+# ⭐第一百二十六刀（候选②）：「平凡档」谓词此前裸写在三处（甲挑剔档 / 归零面值分堆 / 戊取非平凡下标），各自 `!= 1.0`，
+#   谁改谁红且互相看不见。丁的新口径要与甲的剔档**同一把尺子** ⇒ 收拢成下面一处（谓词全库只有一份）。
+#   口径出处 = 归档件印面那句话：`rho = 1` ⇒ 专家同尺寸 ⇒ 预算按个数等价 ⇒ 单价序必然命中精确最优 ⇒ 它印 0 是应当的。
+TRIVIAL_RHO = 1.0
 # 己套（第一百二十刀候选③）：点位口径 (E, phi, n) 一律取自**件自己的**「考核位口径」行 ⇒ 不许拿文件名兜底冒充
 KOU_RE = re.compile(r"lad_E=(\S+)\s+lad_phi=(\S+)\s+n=(\d+)")
 # 第一百二十三刀 `--pair`：表 3 里参与逐格对账的 8 列（跳过 c[9] = 单价序=最优 占比那一列印成 `100%`，不是小数）
@@ -166,6 +170,11 @@ def book_line(j):
             % (j["file"], j["kind"], j["side"], j["inv_p"], j["tot_p"], j["inv_r"],
                j["flag_p"], j["flag_r"], j["diff_p"], j["decline"]))
 
+
+
+def is_trivial_rho(v):
+    """`rho = 1` = 平凡档。甲的剔档、归零面值分堆、戊的非平凡下标、丁的剔档口径**共用此一处**（第一百二十六刀）。"""
+    return v == TRIVIAL_RHO
 
 
 def rho_key(v):
@@ -446,6 +455,8 @@ def fu_cells(text):
     **翻旗** = 同值 且 那一列的「不劣」旗印「否」—— 4 位既同值，外人复算 `单价 <= 该序 + 1e-9` 必得「是」
     ⇒ 他与印面读出相反的旗（第一百一十刀在册的那族格，同一口径搬进本脚本使成可复算面）。
     返回 (格数, 同值格数, 翻旗格数, 同值处按对照序列计数, 翻旗处按对照序列计数)；无附表返回 None。
+    ⭐第一百二十六刀追加第 7 / 8 个返回值 = 同一批格按「剔掉 `rho = 1` 平凡档」与「只数平凡档」各自独立数一遍
+    ⇒ 自洽等式（全档 = 剔档 + 平凡档）才有东西可验；谓词共用 `is_trivial_rho`，**不重跑第二套同值判断**。
     ⭐第一百二十刀追加第 6 个返回值 = 翻旗格的**点位级**点名 [(侧, rho, 对照列名, 同印面值)]：谓词与上面一字未动
     ⇒ 丁的前五个读数逐字节不变，己套只是把同一批点名单列一遍，**不在己套里再数第二遍**。"""
     if FU_TITLE not in text:
@@ -455,6 +466,12 @@ def fu_cells(text):
     by_col = [0, 0, 0]
     flip_col = [0, 0, 0]
     pts = []
+    # ⭐第一百二十六刀（候选②）：同批格再数一遍「剔掉 `rho = 1` 平凡档」的口径 + 把平凡档那一侧也独立数一遍
+    #   （独立数才谈得上自洽等式；拿「全档 − 剔档」当平凡档数 = 恒等式自己验自己，零信息量）。
+    ex_cells = ex_eq = ex_flip = 0
+    ex_by_col = [0, 0, 0]
+    tv_cells = tv_eq = 0
+    tv_by_col = [0, 0, 0]
     for ln in body.split("\n"):
         if not ROW_RE.match(ln):
             continue
@@ -480,7 +497,23 @@ def fu_cells(text):
                     pts.append((side, rho_f, FU_COLS[k], v[0]))
         eq += bool(hit)
         flip += bool(fl)
-    return cells, eq, flip, by_col, flip_col, pts
+        # 分子只从上面已判过的 hit / fl 里搬 —— 谓词全库一份，这里不重跑第二套同值判断。
+        if is_trivial_rho(rho_f):
+            tv_cells += 1
+            tv_eq += bool(hit)
+            if hit:
+                for k in range(3):
+                    if v[0] == v[k + 1]:
+                        tv_by_col[k] += 1
+        else:
+            ex_cells += 1
+            ex_eq += bool(hit)
+            ex_flip += bool(fl)
+            if hit:
+                for k in range(3):
+                    if v[0] == v[k + 1]:
+                        ex_by_col[k] += 1
+    return cells, eq, flip, by_col, flip_col, pts, (ex_cells, ex_eq, ex_flip, ex_by_col), (tv_cells, tv_eq, tv_by_col)
 
 
 def pair_denom(dist):
@@ -583,6 +616,11 @@ def run(argv=None):
     mind = None          # 丙的分子：非零最小差（坍缩余量）
     fu_files = 0         # 丁：带附表件数
     fu_cells_tot = 0
+    ex_cells_tot = ex_eq_tot = ex_flip_tot = 0   # 丁的第三口径（剔掉平凡档）· 第一百二十六刀
+    ex_col = [0, 0, 0]
+    tv_cells_tot = tv_eq_tot = 0                 # 平凡档那一侧独立计数（给自洽等式用，不是第二套分子）
+    tv_col = [0, 0, 0]
+    ex_files = 0
     fu_eq_tot = 0
     fu_flip_tot = 0
     fu_len = {}
@@ -629,6 +667,16 @@ def run(argv=None):
             fu_eq_tot += fc[1]
             fu_flip_tot += fc[2]
             fu_len[fc[0]] = fu_len.get(fc[0], 0) + 1
+            ex_cells_tot += fc[6][0]
+            ex_eq_tot += fc[6][1]
+            ex_flip_tot += fc[6][2]
+            tv_cells_tot += fc[7][0]
+            tv_eq_tot += fc[7][1]
+            if fc[6][0]:
+                ex_files += 1
+            for _k in range(3):
+                ex_col[_k] += fc[6][3][_k]
+                tv_col[_k] += fc[7][2][_k]
             for _k in range(3):
                 fu_col[_k] += fc[3][_k]
                 fu_flip_col[_k] += fc[4][_k]
@@ -652,7 +700,7 @@ def run(argv=None):
             for side in ("A", "B"):
                 sel = [x for x in sorted(rows, key=lambda x: x[1]) if x[0] == side]
                 if kind == "剔档":
-                    sel = [x for x in sel if x[1] != 1.0]
+                    sel = [x for x in sel if not is_trivial_rho(x[1])]   # 第一百二十六刀：裸写 != 1.0 收拢进 is_trivial_rho，语义一字未动
                 vals = [x[2] for x in sel]
                 rhos = [x[1] for x in sel]
                 pr = printed_selfcheck(text, kind, side)
@@ -685,7 +733,7 @@ def run(argv=None):
                     b6face[side] += v6
                     for _i, _f in enumerate(fa6):
                         if _f == ZERO_FACE:
-                            b6zero[side][0 if rhos[_i] == 1.0 else 1] += 1
+                            b6zero[side][0 if is_trivial_rho(rhos[_i]) else 1] += 1   # 同上收拢
                             # 第一百二十刀己套：顺手记下「这一件这一侧，6 位面值恰为归零面值的是哪几档」⇒ 供结构性互斥自检
                             bzero_rho.setdefault((Path(rel).name, side), set()).add(rho_key(rhos[_i]))
                 rw = recompute(v6)
@@ -703,7 +751,7 @@ def run(argv=None):
                     w_z1 += 1
                 if len(zi) >= 2:
                     w_z2 += 1
-                nt = [i for i in zi if rhos[i] != 1.0]   # 谓词落在**档本身**：剔档行摘掉 rho=1 后零面值会顶到首位 ⇒ 按位判会漏掉这一半
+                nt = [i for i in zi if not is_trivial_rho(rhos[i])]   # 同上收拢；原注释：# 谓词落在**档本身**：剔档行摘掉 rho=1 后零面值会顶到首位 ⇒ 按位判会漏掉这一半
                 if nt:
                     w_z_nt += 1
                     bpts["戊"].append(dict(file=Path(rel).name, kind=kind, side=side,
@@ -804,6 +852,29 @@ def run(argv=None):
     print("  丁的第二口径（按印面押数去重 · 与按件口径不许混写）= %d 枚押数 / %d 格 / 同值 %d / 翻旗 %d（与按件口径的差 = 同押数复跑那组归档对）"
           % (len(by_yashu), sum(v[0] for v in by_yashu.values()), sum(v[1] for v in by_yashu.values()),
              sum(v[2] for v in by_yashu.values())))
+    print("  丁的第三口径（⭐剔掉 `rho = 1` 平凡档 · 与甲的剔档共用 `is_trivial_rho` · **只报不判** ⇒ 不改退出码）"
+          u"= 有格件 %d / 格 %d / 同值 %d / 翻旗 %d（同值按对照序列 = %s）"
+          u"｜全档同值 %d 里有 %d 枚（%s%%）是平凡档白送（平凡档格 %d 枚，占带附表 %d 件的 %s）"
+          u"⇒ 全档那一行每入一件新档必 +2 枚 ⇒ **跨刀只比这一行，不比全档那一行**"
+          % (ex_files, ex_cells_tot, ex_eq_tot, ex_flip_tot,
+             "/".join("%s%d" % (FU_COLS[i], ex_col[i]) for i in range(3)),
+             fu_eq_tot, tv_eq_tot,
+             ("%.1f" % (100.0 * tv_eq_tot / fu_eq_tot)) if fu_eq_tot else u"无",
+             tv_cells_tot, fu_files,
+             ("%d 枚 × %d 件" % (tv_cells_tot // fu_files, fu_files)) if fu_files and tv_cells_tot % fu_files == 0
+             else u"%d 枚 / %d 件（不整除 ⇒ 每件枚数不齐）" % (tv_cells_tot, fu_files)))
+    # ⭐自洽等式三条：任一条不成立 = 本工具自家数漏了 = `exit 2`（第一百二十五刀定稿：`2` = 操作错误/工具自伤那一档，
+    #    绝不占判据红专用的 `1` —— 那一位只留给 E 段在册册对账）。健康库上恒不触发 ⇒ 默认路仍 rc=0。
+    _id_ok = (fu_cells_tot == ex_cells_tot + tv_cells_tot
+              and fu_eq_tot == ex_eq_tot + tv_eq_tot
+              and fu_flip_tot == ex_flip_tot)
+    print("  丁的剔档自洽等式（现算 · 三条）：格 %d = 剔档 %d + 平凡档 %d ｜同值 %d = %d + %d ｜翻旗 %d = 剔档 %d（平凡档不翻旗）⇒ %s"
+          % (fu_cells_tot, ex_cells_tot, tv_cells_tot,
+             fu_eq_tot, ex_eq_tot, tv_eq_tot, fu_flip_tot, ex_flip_tot,
+             u"✅ 三条全中" if _id_ok else u"🚨有不等 ⇒ 本工具自家数漏/重，读数不许当归档凭据"))
+    if not _id_ok:
+        print(u"🚨丁的剔档自洽等式不成立 ⇒ 拒绝把本段读数当凭据（`exit 2` = 工具自伤，不是 E 段判据红）")
+        return 2
     print("── 戊套（第一百一十九刀候选② · 第五套 · ⭐**只报不判** ⇒ 不改退出码）──")
     print("  口径：外人手里**只有印面** ⇒ 本套只吃自检行自己印出的那串 %d 位面值（不碰表 3 那一列、也不碰任何内部值），"
           "把它反读成数再走一遍「逆序对数 / 单调不降 / 共 N 对」，看自检行是不是当场就能由印面复算出来" % FACE6)
