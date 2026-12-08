@@ -89,6 +89,7 @@
   同刀第二件：`0.5 × 10^-位宽 + 1e-12` 这把尺子原来只在 `do_pair` 里裸写一处，本刀归属要用第二次 ⇒ 收拢成 `half_unit()`
     一处（与第一百二十六刀收拢 `is_trivial_rho()` 同一族做法）⇒ `--pair` 输出**逐字节不变**就是这一件的凭据。
 """
+import ast
 import re
 import shutil
 import statistics
@@ -352,6 +353,26 @@ def list_files(extra=()):
         merged.append(rel)
         base = base + [rel]
     return sorted(base), "%s + 显式并入 %d 件（--extra）" % (src, len(merged)), merged, skipped
+
+
+def guard_reasons(src, names, merged):
+    u"""读数**之前**那两道闸的理由清单 = `[(口径名, 那一整行文本)]`（第一百三十二刀 · 上一刀候选⑥）。
+    ⭐**只算不印**：两行措辞自第一百二十五刀以来**逐字未动**（整体搬动、一个字没改 ⇒ 默认路 / R6 凭 md5 对账），
+      变的只有「谁决定在哪儿印」—— 上一版是这两条各自 `print` 完就地 `return`，于是它与 `--extra` 缺件那一条
+      **互相吞**：一条早退，同一环境下另外几条就**永不现形**。改前实测 = 库内单因 / 库外双因 / 库外三因三支印面
+      **逐字节同一个 md5**（凭据 `/tmp/k132/A_extra_R7.txt` · `A_outside_extra.txt` · `A_outside_seed_extra.txt`）
+      ⇒ 「少报两条」是跑出来的事实，不是措辞问题。理由清单先算齐，才谈得上「一次点齐」。"""
+    out = []
+    if not src.startswith(PRIMARY_SRC):
+        out.append((u"口径降级",
+                    u"  🚨口径降级点名：本次扫描集来源 = 「%s」，不是「%s」⇒ 本段**拒绝出读数**、退出码取 2 = 操作错误"
+                    u"（第一百二十五刀起从「只点名」升为硬失败：来源不受控时印出来的读数不是归档凭据，那就一开始别印）"
+                    % (src, PRIMARY_SRC)))
+    if len(names) - len(merged) == 0:
+        out.append((u"扫描集为空",
+                    u"  🚨扫描集为空（来源 = 「%s」）⇒ 一条读数都不印、退出码取 2 = 操作错误：一张「全 `0`」的面在打印面上"
+                    u"与「判据全过」分不开，退化环境下它比红更危险" % src))
+    return out
 
 
 def t3_cells(text):
@@ -674,6 +695,9 @@ MISSING = u"results/2099-99-99_不存在的件.txt"
 #   否则印面上两枚同名 ⇒ 「一次点齐两枚」这件事在打印面上分不出来）
 MISSING_B = u"results/2099-99-99_不存在的第二枚件.txt"
 NEW_OF_PAIR = u"results/2026-12-07_P2-⑪附28_rho阶梯_E16phi050_附26同点位复跑验六位印面n227_pricing_gap_ladder28.txt"
+# 第一百三十二刀：「双因」要一枚**读得到**的件把「扫描集为空」那条压掉（种子件 = 空文件，内容永不会被读到 ⇒
+#   它只负责让扫描集非空；不另起炉灶复用 FAKE_FILE，那枚归 R4 用，混用会让两条红路抢同一个名字）
+SEED_FILE = u"results/2099-99-99_P2-⑪附98_库外自造件_pricing_gap_ladder98.txt"
 
 RED_ROADS = [
     dict(id=u"R1", name=u"串册 · 弱理由册的条目硬塞进硬理由册", kind=u"patch",
@@ -714,10 +738,12 @@ RED_ROADS = [
          must_not=(u"🚨串册", u"🚨无法归类")),   # ⭐本条第一次跑就抓到裸写「无法归类」被健康行命中（尺子丙）
     dict(id=u"R6", name=u"库外（git 不可用）+ 空扫描集 ⇒ 一条读数都不印", kind=u"argv",
          argv=(), outside=True, rc=2, lines=3, own=u"🚨扫描集为空（来源 = 「工作树列举",
-         must=(u"🚨口径降级点名",), must_not=(u"串册",)),
+         must=(u"🚨口径降级点名",), must_not=(u"串册",),
+         own_also_in=(u"R12",)),   # ⭐第一百三十二刀：R12 = 三条理由一次点齐 ⇒ 本条 own 在 R12 面**必然**现形 = 有意包含，在册登记
     dict(id=u"R7", name=u"--extra 指一份读不到的件 ⇒ 一条都不跑", kind=u"argv",
          argv=("--extra", MISSING), rc=2, lines=2, own=u"🚨--extra 指的文件读不到",
-         must=(u"退出码取 2 = 操作错误",), must_not=(u"E 段判据绿",)),
+         must=(u"退出码取 2 = 操作错误",), must_not=(u"E 段判据绿",),
+         own_also_in=(u"R11", u"R12")),   # ⭐同上：本条 own 是 R11/R12 那条「缺件」行的本体，一次点齐必现形
     dict(id=u"R8", name=u"--pair 指一份读不到的旧件 ⇒ 拒算不许拿半份件出结论", kind=u"argv",
          argv=("--pair", NEW_OF_PAIR, str(ROOT / MISSING)), rc=2, lines=3, own=u"🚨旧件 读不到",
          must=(u"表 3 逐格对账",), must_not=(u"同格对数",)),
@@ -730,6 +756,18 @@ RED_ROADS = [
          argv=("--pair", MISSING, str(ROOT / MISSING_B)), rc=2, lines=2, own=u"两枚都读不到",
          must=(u"不存在的件.txt", u"不存在的第二枚件.txt", u"一次点齐"),
          must_not=(u"同格对数", u"🚨新件 读不到", u"🚨旧件 读不到")),   # ⭐禁字取另两支的 own = 两枚缺件支路不许退化回单枚措辞
+    # ⭐第一百三十二刀（候选⑥ · 用户点头）：改前「一条 rc=2 理由会吞掉同环境里的另外几条」——
+    #   库内单因 / 库外双因 / 库外三因三支印面**逐字节同一个 md5**（`/tmp/k132/A_*.txt` 三张对得上）
+    #   ⇒ 这两条是「少报」的回归凭据：改前 R11 只能印出缺件一条（2 行）、R12 同样只 2 行。
+    #   own 只由尺子甲的「命中自身」验，**不许**把 own 抄进本条 must（尺子甲·补1 会判红 = own 零独立信息量）。
+    dict(id=u"R11", name=u"库外 + 有件 + 缺件 ⇒ 两条理由一次点齐（改前只点缺件那一条）", kind=u"argv",
+         argv=("--extra", MISSING), outside=True, seed=(SEED_FILE,), rc=2, lines=4,
+         own=u"⭐本次同时触发 2 条", must=(u"口径降级点名",),
+         must_not=(u"🚨扫描集为空", u"显式并入", u"E 段判据绿")),
+    dict(id=u"R12", name=u"库外 + 空 + 缺件 ⇒ 三条理由一次点齐（改前三条只印一条）", kind=u"argv",
+         argv=("--extra", MISSING), outside=True, rc=2, lines=5,
+         own=u"⭐本次同时触发 3 条", must=(u"口径降级点名", u"一条读数都不印"),
+         must_not=(u"显式并入", u"E 段判据绿")),
     dict(id=u"G0", name=u"正对照 · 一字未 patch 必须复绿（证明红全在 patch 里不在文件里）",
          kind=u"patch", patch=u"", effect=u"True", rc=0, lines=72,
          own=u"→ 在册豁免逐条命中 ⇒ E 段判据绿（exit 0）",
@@ -749,10 +787,18 @@ def _road_run(rd, tmpdir=None):
     script = Path(__file__).resolve()
     cwd = str(ROOT)
     if rd.get("outside"):
-        (Path(tmpdir) / "tools").mkdir(parents=True, exist_ok=True)
-        shutil.copy(str(script), str(Path(tmpdir) / "tools" / script.name))
-        script = Path(tmpdir) / "tools" / script.name
-        cwd = str(tmpdir)
+        # ⭐第一百三十二刀：一条路一个子目录。旧版各库外路**共用**同一个 tmpdir ⇒ 谁先跑谁把 `results/` 留在那儿
+        #   ⇒ 「双因」与「三因」互相污染（三因面会被前一条留下的种子件压成两因）。改前 R6 用的就是这个共用目录，
+        #   实测本条面与目录名无关（`/tmp/k132/B_outside_R6.txt` md5 不变），但「互相污染」不能靠实测侥幸留着。
+        d = Path(tmpdir) / rd["id"]
+        (d / "tools").mkdir(parents=True, exist_ok=True)
+        shutil.copy(str(script), str(d / "tools" / script.name))
+        for rel in rd.get("seed", ()):      # 种子件 = 造「有件但来源不受控」的环境（空文件 ⇒ 内容不进任何读数）
+            f = d / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(u"", encoding="utf-8")
+        script = d / "tools" / script.name
+        cwd = str(d)
     p = subprocess.run([sys.executable, str(script)] + list(rd["argv"]), capture_output=True, cwd=cwd)
     return p.returncode, p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
 
@@ -797,6 +843,53 @@ def own_source_audit(roads):
             if rel(a["own"], b["own"]):
                 v3.append(u"%s 与 %s 共用一个专属串「%s」⇒「专属」这个词不成立" % (a["id"], b["id"], a["own"][:16]))
     return v1, v2, v3, refs
+
+
+# 第一百三十二刀（候选⑥另一半）：`return 2` 这类「跑不成」的出口**每多一处**，就多一个能冒充判据红的口子
+#   ⇒ 加一条早退必须同时进册（红路 + 这里的面），只进一处都会在另一处露。基线 = 第一百三十二刀 AST 现算照登。
+EXIT2_BASELINE = {u"gv_decline_check.py": {u"do_pair": 3, u"main": 1, u"run": 5}}
+
+
+def exit_surface_audit(tools_dir=None):
+    u"""尺子丁【rc=2 出口面棘轮】AST 现算 `tools/*.py` + `pricing_gap.py` 里取 2 的出口 ⇒ `{文件名: {函数名: 条数}}`。
+    静态：只 parse 文本，不起子进程、不 import 被扫文件 ⇒ 不挤 `--self-red` 的用时，也不受 patch 类红路污染。
+    命中形态三种：`return 2` / `sys.exit(2)` / `raise SystemExit(2)`；归属 = 最近的外层 `FunctionDef`。"""
+    d = Path(tools_dir) if tools_dir else Path(__file__).resolve().parent
+    files = sorted(d.glob("*.py")) + [d.parent / "pricing_gap.py"]
+    tally = {}
+
+    def is_two(v):
+        return isinstance(v, ast.Constant) and v.value == 2
+
+    for f in files:
+        if not f.is_file():
+            continue
+        tree = ast.parse(f.read_text(encoding="utf-8"))
+        par = {}
+        for node in ast.walk(tree):
+            for ch in ast.iter_child_nodes(node):
+                par[ch] = node
+        per = {}
+        for node in ast.walk(tree):
+            hit = (isinstance(node, ast.Return) and is_two(node.value)) or (
+                isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call)
+                and getattr(node.exc.func, "id", getattr(node.exc.func, "attr", "")) in (u"SystemExit", u"exit")
+                and any(is_two(a) for a in node.exc.args)) or (
+                isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
+                and getattr(node.value.func, "attr", "") == u"exit"
+                and any(is_two(a) for a in node.value.args))
+            if not hit:
+                continue
+            cur, owner = node, u"<module>"
+            while cur in par:
+                cur = par[cur]
+                if isinstance(cur, ast.FunctionDef):
+                    owner = cur.name
+                    break
+            per[owner] = per.get(owner, 0) + 1
+        if per:
+            tally[f.name] = per
+    return tally
 
 
 def run_self_red():
@@ -848,17 +941,36 @@ def run_self_red():
                  len(rd["must"]) - len(miss), len(rd["must"]), len(bite), u"过" if not why else u"🚨" + u" ｜".join(why)))
     # ── 尺子甲：专属串交叉 = 判据字面本身过机检（命中点名 ≠ 命中通用字面）──
     own_hit = [rd["id"] for rd in RED_ROADS if outs_get(got, rd["id"]).count(rd["own"]) == 0]
-    leak = []
+    # ⭐第一百三十二刀：在册红路开始**故意互含** —— R11/R12 就是把 R6/R7 的理由叠起来造的双因 / 三因面
+    #   ⇒「本条 own 出现在别条输出里」不再一律是事故。但有意包含必须**在册登记**（own_also_in），
+    #   且登记要能过期：登记了而那条输出里其实没有本条 own ⇒ 这条登记是死的 = stale ⇒ 与串味同判。
+    #   ⇒ 尺子甲从「零容忍」改成「零容忍 + 在册豁免逐条兑现」= E 段豁免册（第一百一十五刀）同一条口径，
+    #     不是把尺子放松，是把「放松了什么」写进册里让人能逐条查。
+    leak, reg_ok, stale, n_reg = [], [], [], 0
     for rd in RED_ROADS:
+        also = list(rd.get(u"own_also_in", ()))
+        n_reg += len(also)
         for other in RED_ROADS:
             if other["id"] == rd["id"]:
                 continue
             if rd["own"] in outs_get(got, other["id"]):
-                leak.append(u"%s 的专属串出现在 %s 里" % (rd["id"], other["id"]))
-    print(u"  ── 尺子甲 · 专属串交叉（本刀真正的新增量）：专属串没命中自身 %d 条 ｜跨条串味 %d 处 ⇒ 都为 0 才算这 %d 个串真在点名"
+                if other["id"] in also:
+                    reg_ok.append(u"%s→%s" % (rd["id"], other["id"]))
+                else:
+                    leak.append(u"%s 的专属串出现在 %s 里" % (rd["id"], other["id"]))
+        for oid in also:
+            if oid not in got:
+                stale.append(u"%s 登记「own 也在 %s 现形」而 %s 不在册 ⇒ 过期登记" % (rd["id"], oid, oid))
+            elif rd["own"] not in outs_get(got, oid):
+                stale.append(u"%s 登记「own 也在 %s 现形」而 %s 输出里没有 ⇒ 过期登记（这条登记在替一个已消失的行为占名额）"
+                             % (rd["id"], oid, oid))
+    # 第一百三十二刀旧措辞（照登不删 · 那一版没有「有意包含」这一档 ⇒ 多因面按构造必然被判成串味）：
+    # print(u"  ── 尺子甲 · 专属串交叉（本刀真正的新增量）：专属串没命中自身 %d 条 ｜跨条串味 %d 处 ⇒ 都为 0 才算这 %d 个串真在点名"...)
+    print(u"  ── 尺子甲 · 专属串交叉（第一百三十二刀起加一档在册豁免）：专属串没命中自身 %d 条 ｜跨条串味 %d 处 "
+          u"｜有意包含登记 %d 处（兑现 %d · 🚨过期 %d）⇒ 前两者为 0 且登记全部兑现，才算这 %d 个串真在点名"
           u"（裸「🚨」「对不上」这类通用字面一进这条就被拦下 = 第一百二十七刀第八次第三口的成因）"
-          % (len(own_hit), len(leak), len(RED_ROADS)))
-    for x in own_hit + leak:
+          % (len(own_hit), len(leak), n_reg, len(reg_ok), len(stale), len(RED_ROADS)))
+    for x in own_hit + leak + stale:
         print(u"    🚨%s" % x)
     # ── 尺子甲·补（第一百二十九刀 · 上一刀候选①）：own 独立来源 —— 全静态，不起子进程 ──
     v1, v2, v3, refs = own_source_audit(RED_ROADS)
@@ -877,12 +989,41 @@ def run_self_red():
     for r in RED_ROADS:
         if r["kind"] == u"patch" and r["id"] != u"G0":
             print(u"    %s effect = %s ⇒ 生效" % (r["id"], r["effect"]))
+    # ── 尺子丁 · rc=2 出口面棘轮（第一百三十二刀 · 候选⑥另一半）：全静态 AST 现算，不起子进程 ──
+    face = exit_surface_audit()
+    tot = sum(sum(v.values()) for v in face.values())
+    base_tot = sum(sum(v.values()) for v in EXIT2_BASELINE.values())
+    d_off = []
+    for fn in sorted(set(face) | set(EXIT2_BASELINE)):
+        now, base = face.get(fn, {}), EXIT2_BASELINE.get(fn, {})
+        if fn not in EXIT2_BASELINE:
+            d_off.append(u"%s 现算 %d 处（%s）而册内没有这个文件 ⇒ 新增取 2 出口没进基线"
+                         % (fn, sum(now.values()), u" · ".join(u"%s=%d" % (k, v) for k, v in sorted(now.items()))))
+        elif fn not in face:
+            d_off.append(u"%s 册内登记 %d 处而现算取不到 ⇒ 册在替一个已消失的面占名额" % (fn, sum(base.values())))
+        else:
+            for k in sorted(set(now) | set(base)):
+                if now.get(k, 0) != base.get(k, 0):
+                    d_off.append(u"%s/%s 现算 %d ≠ 基线 %d" % (fn, k, now.get(k, 0), base.get(k, 0)))
+    print(u"  ── 尺子丁 · rc=2 出口面棘轮（第一百三十二刀 · 全静态 AST 现算）：全库取 2 的出口 = %d 处，"
+          u"基线（写死在册）= %d 处 ⇒ 逐文件逐函数全等才算过：「跑不成」的出口每多一处，"
+          u"就多一个能冒充「判据红」的口子（第一百二十五刀那一口 = 崩掉拿 2 冒充 1）"
+          u"（在册 = %s）" % (tot, base_tot,
+          u" · ".join(u"%s: %s" % (f, u" ".join(u"%s=%d" % (k, v) for k, v in sorted(EXIT2_BASELINE[f].items())))
+                      for f in sorted(EXIT2_BASELINE))))
+    for fn in sorted(face):
+        print(u"        %-24s %d 处 ｜%s" % (fn, sum(face[fn].values()),
+              u" · ".join(u"%s=%d" % (k, v) for k, v in sorted(face[fn].items()))))
+    for x in d_off:
+        print(u"    🚨%s" % x)
     bad += [u"尺子甲：专属串没命中自身 = %s" % u" · ".join(own_hit)] if own_hit else []
     bad += [u"尺子甲：跨条串味 = %s" % u" · ".join(leak)] if leak else []
     bad += [u"尺子甲·补1 own 与本条点名串同源 = %s" % u" ｜".join(v1)] if v1 else []
     bad += [u"尺子甲·补2 own 与本条禁字同源 = %s" % u" ｜".join(v2)] if v2 else []
     bad += [u"尺子甲·补3 own 两两同源 = %s" % u" ｜".join(v3)] if v3 else []
     bad += [u"尺子乙：patch 未生效 = %s" % u" · ".join(nine)] if nine else []
+    bad += [u"尺子甲·在册豁免过期 = %s" % u" ｜".join(stale)] if stale else []
+    bad += [u"尺子丁：rc=2 出口面与基线不符 = %s" % u" ｜".join(d_off)] if d_off else []
     if bad:
         print(u"  🚨红路在册回归未过 %d 处 ⇒ 判据红（exit 1）：这些红路是「改错了东西」的凭据，"
               u"它们不红就是判据失效，不许把这一段从 fail 里摘出去灭灯" % len(bad))
@@ -925,26 +1066,30 @@ def run(argv=None):
     if pair:
         return do_pair(pair[0], pair[1])
     missing = [p for p in extra if not (ROOT / norm_scan_path(p)).is_file()]
+    # ⭐第一百三十二刀（上一刀候选⑥ · 用户点头）：读数之前那三条 rc=2 理由**一次算齐、一次点齐**。
+    #   `list_files` 从「缺件支路之后」提到「任何打印之前」，且传进去的 extra **剔掉读不到的那些** ⇒ 读不到的件
+    #   不许混进「显式并入 N 件」那句（拿缺件冒充并入 = 打印面说谎 ⇒ R11 / R12 的禁字「显式并入」就钉这一条）。
+    #   默认路（不给 `--extra`）`missing` 恒空 ⇒ 这一句与改前逐字节同（判决树 P2 / P4 凭 md5 对账）。
+    names, src, merged, skipped = list_files([p for p in extra if p not in missing])
+    guards = guard_reasons(src, names, merged)
     if missing:
         print(u"🚨--extra 指的文件读不到：%s ⇒ 一条都不跑" % u" · ".join(missing))
+        if guards:
+            print(u"  ⭐本次同时触发 %d 条操作错误理由 ⇒ 一次点齐（第一百三十二刀 · 改前只点第一条 = 少报 %d 条）：%s"
+                  % (len(guards) + 1, len(guards), u" · ".join((u"缺件",) + tuple(g for g, _ in guards))))
+        for _name, _line in guards:
+            print(_line)
         print(u"  退出码取 2 = 操作错误，与 1 = 判据红是两件事：把「没跑成」混进「跑出来是红」= 拿判据的面子遮操作的漏")
         return 2
-    names, src, merged, skipped = list_files(extra)
     print("E 段 = 表 3 印面可复算性对账（第一百一十四刀）· 扫描集口径 = %s · 件数 %d（现算不写死）" % (src, len(names)))
     # ⭐第一百二十四刀（上一刀候选①）：两道闸都在**读数之前** ⇒ 一张全 `0` 的绿面根本没有机会被印出来
     # 第一百二十四刀旧措辞（照登不删 · 那一版降级**只点名不改码** ⇒ 现算 `rc=0` = 绿，凭据 /tmp/k125/base_q11.txt）：
     # print(u"  🚨口径降级点名：…⇒ 下面若有读数，它们**不是归档凭据**" % (src, PRIMARY_SRC))
-    guards = []
-    if not src.startswith(PRIMARY_SRC):
-        print(u"  🚨口径降级点名：本次扫描集来源 = 「%s」，不是「%s」⇒ 本段**拒绝出读数**、退出码取 2 = 操作错误"
-              u"（第一百二十五刀起从「只点名」升为硬失败：来源不受控时印出来的读数不是归档凭据，那就一开始别印）"
-              % (src, PRIMARY_SRC))
-        guards.append(u"口径降级")
-    if len(names) - len(merged) == 0:
-        print(u"  🚨扫描集为空（来源 = 「%s」）⇒ 一条读数都不印、退出码取 2 = 操作错误：一张「全 `0`」的面在打印面上"
-              u"与「判据全过」分不开，退化环境下它比红更危险" % src)
-        guards.append(u"扫描集为空")
+    # ⭐第一百三十二刀（候选⑥）：上面第一百二十四刀那两段 print 的**措辞逐字**搬进 `guard_reasons()`（旧字不删 =
+    #   搬动不是删改，册外无副本），本处只剩「把已算齐的理由逐行印出来 + 取 2」⇒ 缺件那一条不再吞掉这两条。
     if guards:
+        for _name, _line in guards:
+            print(_line)
         return 2
     # ⭐第一百二十八刀（上一刀候选①）= 红路在册回归。分支放在两道闸**之后** ⇒ 退化环境里先取 2 = 操作错误，
     #   不会拿「九条红路全红」冒充「判据红」= 第一百二十四刀「rc 说了算」的同一条口径。
