@@ -67,11 +67,21 @@
   为什么要这两道：现算复现过（`/tmp/k124/base_outside.txt`）—— 工具被挪出仓库根跑 ⇒ 件数 `0` ⇒ 甲乙丙丁戊五套分母
   静默归零 ⇒ 打印面上会出现一张「全 `0`、看着像全过」的面，最后靠一处 `%.1e` 崩掉才拿到非零码；而那个码是 `1`
   = 判据红所用的码 ⇒ 崩掉还额外冒充了一次判据红（这条属第三个机制，本刀不修，只在台账照登）。
+⭐**新增（第一百二十五刀 · 上一刀候选①+②并一刀 · 同文件同处）**：把上面那句「本刀不修」真修掉，并把第三个码
+  `2` 的口径从三类扩到五类 —— ① 参数拼错 ② `--extra` 指的文件读不到（以上第一百二十三刀在册）③ 扫描集为空
+  （第一百二十四刀在册）④ **口径降级**（本刀：上一刀只点名不改码 ⇒ 现算真值 `rc=0` = 绿，一张与默认路只差 `2` 行
+  措辞的面在自动化手里就是「判据全过」⇒ 升为「点名 + 拒绝出读数 + `exit 2`」；裁决在册 = 用户点头，理由是
+  `rc` 是自动化唯一消费的东西、口径行没人逐行读）⑤ **甲分母 = 0 行**（本刀：守卫从「扫描集件数」搬到「甲分母」——
+  扫描集里有件但一件都不带可解析自检行时件数 != `0` 不响上一刀那道闸，五套分母照样归零、全 `0` 面照印，
+  最后崩在丙那行 `%.1e` 拿到的还是 `1`）⇒ 丙那行补 `None` 兜底（与戊-5 的 `w_min_nz` 同一写法），并把整个读数过程
+  套进一层兜底 `main()`：未预期异常 ⇒ traceback 照进 stderr（诊断不许因为换码而丢）+ stdout 点名 + 取 `2`。
+  ⭐三个码从此不许混用：`0` = 判据全绿 · `1` = **只**留给 E 段判据红 · `2` = 操作错误 / 来源降级 / 分母为 `0` / 内部崩。
 """
 import re
 import statistics
 import subprocess
 import sys
+import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -496,6 +506,19 @@ def _diff_fields(e, j):
 
 
 def main(argv=None):
+    """⭐第一百二十五刀（候选②另一半）：`main` 从此只做一层崩兜底，读数逻辑整体搬进 `run()`（一字未动）。
+    未预期异常 ⇒ traceback 照进 stderr（诊断不许因为换码而丢）+ stdout 点名一行 + 取 `2`；`1` 只由 `run()` 里的
+    E 段判据给出。`SystemExit` 不属 `Exception` ⇒ 上面那几处 `return` 与判据红的退出路径一律不受影响。"""
+    try:
+        return run(argv)
+    except Exception as e:
+        traceback.print_exc()
+        print(u"🚨工具内部异常：%s: %s ⇒ 退出码取 2 = 操作错误（不是 1 = 判据红）：崩掉不许冒充判据红"
+              % (type(e).__name__, e))
+        return 2
+
+
+def run(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     try:
         extra, pair = parse_opts(argv)
@@ -513,12 +536,19 @@ def main(argv=None):
     names, src, merged, skipped = list_files(extra)
     print("E 段 = 表 3 印面可复算性对账（第一百一十四刀）· 扫描集口径 = %s · 件数 %d（现算不写死）" % (src, len(names)))
     # ⭐第一百二十四刀（上一刀候选①）：两道闸都在**读数之前** ⇒ 一张全 `0` 的绿面根本没有机会被印出来
+    # 第一百二十四刀旧措辞（照登不删 · 那一版降级**只点名不改码** ⇒ 现算 `rc=0` = 绿，凭据 /tmp/k125/base_q11.txt）：
+    # print(u"  🚨口径降级点名：…⇒ 下面若有读数，它们**不是归档凭据**" % (src, PRIMARY_SRC))
+    guards = []
     if not src.startswith(PRIMARY_SRC):
-        print(u"  🚨口径降级点名：本次扫描集来源 = 「%s」，不是「%s」⇒ 下面若有读数，它们**不是归档凭据**"
+        print(u"  🚨口径降级点名：本次扫描集来源 = 「%s」，不是「%s」⇒ 本段**拒绝出读数**、退出码取 2 = 操作错误"
+              u"（第一百二十五刀起从「只点名」升为硬失败：来源不受控时印出来的读数不是归档凭据，那就一开始别印）"
               % (src, PRIMARY_SRC))
+        guards.append(u"口径降级")
     if len(names) - len(merged) == 0:
         print(u"  🚨扫描集为空（来源 = 「%s」）⇒ 一条读数都不印、退出码取 2 = 操作错误：一张「全 `0`」的面在打印面上"
               u"与「判据全过」分不开，退化环境下它比红更危险" % src)
+        guards.append(u"扫描集为空")
+    if guards:
         return 2
     print("口径：只用表 3 那一列**按该件自家印面位宽**复算逆序对数/判定/首尾差，与自检行印的面值对账；该位宽下相等不算逆序；剔档 = 去掉 rho=1。")
     # 第一百一十四刀旧口径（位宽写死 4 位；第一百二十一道出口 A 后对新那一代就是错数 ⇒ 现算，旧句照登于此）：
@@ -735,6 +765,15 @@ def main(argv=None):
             print("  ✳ %s" % Path(rel).name)
             for x in per:
                 print(x)
+    # ⭐第一百二十五刀（上一刀候选②）：守卫要守的是**甲分母**，不是扫描集件数。上一刀 Q10 现算抓到（本刀跑前基线
+    # /tmp/k125/base_q10git.txt 复现）= 扫描集里有件、但一件都不带可解析自检行 ⇒ 件数 != 0 不响上一刀那道闸，
+    # 甲乙丙丁戊五套分母照样全部归零、全 `0` 面照样印到丙，最后崩在 `%.1e` 拿 `rc=1` = 崩掉的码冒充判据红。
+    if n_read == 0:
+        print(u"  🚨甲分母 = 0 行（扫描集 %d 件里带可解析自检行的只有 %d 件）⇒ 一条读数都不印、退出码取 2 = 操作错误"
+              % (len(names), len(files_read)))
+        print(u"  「扫描集非空」不等于「有东西可对账」：上一刀守件数守的是容器，本刀守的是里面有没有货 ⇒"
+              u" 分母为 `0` 时那张全 `0` 的面与「判据全过」在打印面上仍然分不开，这一条必须在印之前拦")
+        return 2
     print("── E 段汇总（现算）──")
     print("  对账读数行数 = %d（= 有自检行的件数 × 2 目标 × 2 口径）· 逐件明细见上面 ✳ 段" % n_read)
     print("  印面位宽代际（现算）= %s ｜带自检行且表 3 可解析的件数 = %d" % (" · ".join("%s %d 件" % (k, v) for k, v in sorted(gen_tally.items())), sum(gen_tally.values())))
@@ -752,8 +791,11 @@ def main(argv=None):
           % (len(files_read), n_read, n_mismatch, n_flag_flip))
     print("  乙【档对 · 仅全档行 · 印面位宽谓词】分母 = %s = %d 对（问「印面位宽吞掉多少序信息」）⇒ 分子 = 同值 %d / 其中 6 位不等 %d / 其中 6 位仍是降沿 %d"
           % (den_full, den_full_tot, tot_eq, tot_lost, tot_decl))
-    print("  丙【档对 · 含剔档 · 6 位谓词】分母 = %s = %d 对（问「6 位印面自己还剩多少可分辨性」）⇒ 分子 = 6 位同值 %d 对、|差|<1e-5 共 %d 对、非零最小差 %.1e（|差| 那一档用的是本段自家观察阈 1e-5，不是任何判据容差）"
-          % (den_all, den_all_tot, eq6, lt1e5, mind))
+    print("  丙【档对 · 含剔档 · 6 位谓词】分母 = %s = %d 对（问「6 位印面自己还剩多少可分辨性」）⇒ 分子 = 6 位同值 %d 对、|差|<1e-5 共 %d 对、非零最小差 %s（|差| 那一档用的是本段自家观察阈 1e-5，不是任何判据容差）"
+          # 第一百二十五刀（候选②另一半）：`mind is None` 时这里曾 `TypeError: must be real number, not NoneType` 崩掉
+          # ⇒ 拿到的非零码是判据红专用的 `1` ⇒ 兜底成「无」，与戊-5 那处 `w_min_nz` 同一写法；有读数时输出逐字节不变。
+          % (den_all, den_all_tot, eq6, lt1e5,
+             "%.1e" % mind if mind is not None else u"无（本扫描集里没有两枚都非归零的档对）"))
     print("  丁【表 3-附 格级】分母 = 带附表 %d 件（格数分布 %s）= %d 格（问「跨序对照的哪一格被印面位宽印成同一个值」）⇒ 分子 = 同值格 %d、翻旗格 %d（同值按对照序列 = %s，翻旗按对照序列 = %s）"
           % (fu_files, " / ".join("%d 格 × %d 件" % (k, fu_len[k]) for k in sorted(fu_len)), fu_cells_tot,
              fu_eq_tot, fu_flip_tot,
