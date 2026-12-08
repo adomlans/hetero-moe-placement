@@ -355,6 +355,20 @@ def list_files(extra=()):
     return sorted(base), "%s + 显式并入 %d 件（--extra）" % (src, len(merged)), merged, skipped
 
 
+def blindspot_count(in_scan):
+    u"""⭐第一百三十四刀（候选②后半）：K = 工作树 `results/` 下的 `.txt` 里**没进本轮扫描集**的张数。
+    由来 = 扫描集口径自第一百一十四刀起一直是「受版本控制（git ls-files）」，那句印面**从来没错过**，
+    错的是把它在心里转述成「E 段读了 results/ 全部」——第一百二十三刀那轮空转绿就是拿这层没入库的转述当事实
+    （脚本头那条「打印面第一行一直印着…错的是我的转述」照登在册）。本函数把那层转述交还给机检自己印。
+    ⭐只报不判 ⇒ 不改扫描集、不改分母、不改退出码、不碰任何在册条目：一条自反性读数不许有权力改判据。
+    口径与 `list_files` 严格同源 = `results` 递归 `.txt` 减 `in_scan`（传进来的是**本轮真正在扫的那份清单** `names`
+    ⇒ 给了 `--extra` 并进来的那些自动从 K 里扣掉：同一枚件不许既算「本轮已验」又算「本轮盲区」）。
+    K=0 也必须由调用方印出来 ⇒「没有这条读数」与「读数是 0」在外人眼里是同一件事，前者才是盲区本身。"""
+    res = ROOT / "results"
+    wt = set(str(p.relative_to(ROOT)) for p in res.rglob(u"*.txt")) if res.is_dir() else set()
+    return len(wt - set(in_scan))
+
+
 def guard_reasons(src, names, merged):
     u"""读数**之前**那两道闸的理由清单 = `[(口径名, 那一整行文本)]`（第一百三十二刀 · 上一刀候选⑥）。
     ⭐**只算不印**：两行措辞自第一百二十五刀以来**逐字未动**（整体搬动、一个字没改 ⇒ 默认路 / R6 凭 md5 对账），
@@ -699,26 +713,30 @@ NEW_OF_PAIR = u"results/2026-12-07_P2-⑪附28_rho阶梯_E16phi050_附26同点�
 #   它只负责让扫描集非空；不另起炉灶复用 FAKE_FILE，那枚归 R4 用，混用会让两条红路抢同一个名字）
 SEED_FILE = u"results/2099-99-99_P2-⑪附98_库外自造件_pricing_gap_ladder98.txt"
 
+# ⭐第一百三十四刀（候选②后半）照登：下面**跑默认路的那六条**（R1 R2 R3 R4 R5 G0 —— argv 为空或 patch 类跑
+#   `G.main([])`）的 lines 各 +1，因为默认印面多了一行自反性读数；**跑三道 rc=2 早退的那七条**（R6~R12）一个数未动
+#   ⇒ 这六个数不是判据，是默认印面行数的影子（判据 = 现算入集与在册豁免册逐条全等，那条一字未动）
+#   旧值 = 第一百二十七刀实测照登（82/82/86/83/81/72），本刀由「默认路恰好加一行」这一处机械改动推出新值，非跑后反改
 RED_ROADS = [
     dict(id=u"R1", name=u"串册 · 弱理由册的条目硬塞进硬理由册", kind=u"patch",
          patch=u'_E = [e for e in G.EXEMPTIONS_WEAK if e["kind"] == u"全档" and u"附26_" in e["file"]][0]\n'
                u"G.EXEMPTIONS_HARD = list(G.EXEMPTIONS_HARD) + [_E]\n",
          effect=u"sum(1 for e in G.EXEMPTIONS_HARD if e is _E) == 1",
-         rc=1, lines=82, own=u"应入**弱理由册**",
+         rc=1, lines=83, own=u"应入**弱理由册**",
          must=(u"🚨串册：2026-12-07_P2-⑪附26", u"比值 1.34"),
          must_not=(u"串册 0 条 · 无法归类 0 条",)),   # 禁字一律取点名形式（尺子丙在册）
     dict(id=u"R2", name=u"串册 · 硬理由册的条目硬塞进弱理由册", kind=u"patch",
          patch=u'_E = [e for e in G.EXEMPTIONS_HARD if e["kind"] == u"全档" and u"附27_" in e["file"]][0]\n'
                u"G.EXEMPTIONS_WEAK = list(G.EXEMPTIONS_WEAK) + [_E]\n",
          effect=u"sum(1 for e in G.EXEMPTIONS_WEAK if e is _E) == 1",
-         rc=1, lines=82, own=u"应入**硬理由册**",
+         rc=1, lines=83, own=u"应入**硬理由册**",
          must=(u"🚨串册：2026-12-07_P2-⑪附27", u"比值 0.14"),
          must_not=(u"串册 0 条 · 无法归类 0 条",)),   # 同上
     dict(id=u"R3", name=u"拆掉附7 全档在册 ⇒ 同件剔档行降幅取不出", kind=u"patch",
          patch=u'G.EXEMPTIONS_HARD = [e for e in G.EXEMPTIONS_HARD\n'
                u'                     if not (e["kind"] == u"全档" and u"附7_" in e["file"])]\n',
          effect=u"len(G.EXEMPTIONS_HARD) == 5",
-         rc=1, lines=86, own=u"降幅取不出（该条 `decline` 为空",
+         rc=1, lines=87, own=u"降幅取不出（该条 `decline` 为空",
          must=(u"🚨无法归类：2026-12-05_P2-⑪附7",),
          must_not=(u"该件表 3 印面位宽取不出", u"串册 0 条 · 无法归类 0 条")),
     dict(id=u"R4", name=u"造一条库外自造件 ⇒ 表 3 印面位宽取不出", kind=u"patch",
@@ -727,13 +745,13 @@ RED_ROADS = [
                u'    flag_p=u"否", flag_r=u"是", diff_p=0.001,\n'
                u'    decline=u"rho 1\\u21922 印面 0.010000\\u21920.009000 印面 4 位同为 0.0100", why=u"机制自测")]\n' % FAKE_FILE,
          effect=u"len(G.EXEMPTIONS_HARD) == 7",
-         rc=1, lines=83, own=u"该件表 3 印面位宽取不出",
+         rc=1, lines=84, own=u"该件表 3 印面位宽取不出",
          must=(u"🚨无法归类：" + FAKE_FILE,),
          must_not=(u"降幅取不出（该条 `decline` 为空", u"串册 0 条 · 无法归类 0 条")),
     dict(id=u"R5", name=u"只把硬册棘轮 rows 6 改 7 ⇒ 册级红而总账仍绿", kind=u"patch",
          patch=u"G.EXEMPTION_BASELINE_HARD = dict(rows=7, files=3, decline_pairs=3)\n",
          effect=u'G.EXEMPTION_BASELINE_HARD["rows"] == 7',
-         rc=1, lines=81, own=u"棘轮基线（写死在册）= 7 条 / 3 件 / 3 枚",
+         rc=1, lines=82, own=u"棘轮基线（写死在册）= 7 条 / 3 件 / 3 枚",
          must=(u"硬理由册", u"🚨对不上", u"基线（写死在册）= 8 条 / 4 件 / 4 枚 ⇒ 对得上"),
          must_not=(u"🚨串册", u"🚨无法归类")),   # ⭐本条第一次跑就抓到裸写「无法归类」被健康行命中（尺子丙）
     dict(id=u"R6", name=u"库外（git 不可用）+ 空扫描集 ⇒ 一条读数都不印", kind=u"argv",
@@ -769,7 +787,7 @@ RED_ROADS = [
          own=u"⭐本次同时触发 3 条", must=(u"口径降级点名", u"一条读数都不印"),
          must_not=(u"显式并入", u"E 段判据绿")),
     dict(id=u"G0", name=u"正对照 · 一字未 patch 必须复绿（证明红全在 patch 里不在文件里）",
-         kind=u"patch", patch=u"", effect=u"True", rc=0, lines=72,
+         kind=u"patch", patch=u"", effect=u"True", rc=0, lines=73,
          own=u"→ 在册豁免逐条命中 ⇒ E 段判据绿（exit 0）",
          must=(u"串册 0 条 · 无法归类 0 条", u"三者逐数相等"),
          must_not=(u"🚨串册", u"🚨无法归类", u"🚨对不上", u"不逐数相等", u"🚨见下面逐条点名")),
@@ -1238,6 +1256,12 @@ def run(argv=None):
     # print("口径：只用印面 4 位列复算逆序对数/判定/首尾差，与自检行印的 6 位内部值对账；4 位下相等不算逆序；剔档 = 去掉 rho=1。")
     # 第一百一十四刀旧打印（照登不删）：print("🚨本段只报不判 ⇒ 恒 exit 0（不升判据的理由见脚本头注释）。")
     print("⭐第一百一十五刀起本段是判据：现算入集必须与在册豁免册逐条全等，否则 exit 1（口径见脚本头）。")
+    # ⭐第一百三十四刀（候选②后半 · 用户点头）= 扫描集口径**自己的**盲区读数，只报不判：
+    #   上面「扫描集口径 = 受版本控制」那句从来是对的 ⇒ 本行不改它一个字，只在它后面补一句「除此之外还有几张我没看」
+    #   ⇒ 放在三道 rc=2 早退**之后**：一条读数都没印的面上印「本轮对 K 张零主张」= 另一种谎（判决树 P3 那七支背书）
+    print(u"  ⭐自反性读数（第一百三十四刀 · 只报不判）：工作树 `results/` 下有 %d 张 .txt **没进本轮扫描集**"
+          u"（扫描集口径 = 受版本控制 ⇒ 上面全部读数对它们零主张；要验 = 先 git add 或走 --extra 逐件并进"
+          u"；0 也照印 = 「没这条读数」与「读数是 0」不是一回事）" % blindspot_count(names))
     # ⭐第一百二十三刀（上一刀候选④）：并入点名只在给了 --extra 时打印 ⇒ 默认输出逐字节不变（凭 md5 对账）
     if merged:
         print(u"  ⭐--extra 显式并入 %d 件：%s" % (len(merged), u" · ".join(merged)))

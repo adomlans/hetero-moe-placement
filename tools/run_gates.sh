@@ -166,8 +166,27 @@ if has 6; then rule "⑥ 计数（只报不判）"
   # 🚨第三十九刀修的同闸门双口径：旧版这里用 `ls results/*.txt`（工作树列举），而上面「受版本控制文件数」用
   #   `git ls-files` ⇒ 把一张判决表从版本控制里摘掉，这条读数照旧报原数。现在两条都用 git ls-files（口径一致）
   note "  归档             = $(git -c core.quotePath=false ls-files results | grep -c '\.txt$') 张 .txt + $(git -c core.quotePath=false ls-files results | grep -c '\.json$') 份 dump（口径 = 受版本控制，与上面两行一致）"
-  dirty="$(git status --porcelain | wc -l)"
-  note "  工作树未提交改动 = $dirty 行（提交前非 0 是正常的，提交后应为 0）"
+  # ⭐第一百三十四刀（候选②前半 · 用户点头）= 把「我自己看不见的那部分」交给门 ⑥ 自己说出口。
+  #   旧版这里只有一个总数（旧字照登不删）：
+  #     note "  工作树未提交改动 = $dirty 行（提交前非 0 是正常的，提交后应为 0）"
+  #   ⇒ 同一行总数里「改了三个库内件」与「多出三张没入库的判决表」长得一模一样，而后者正是门 ⑤ 的 E 段
+  #     **一个字都没读过**的那批件（它的扫描集口径 = git ls-files；第一百二十三刀整刀把它当「读了全部」跑了一轮空转绿）
+  #   🚨本闸门仍是只报不判：门标题一字未动、不判红、门数仍是六道（用户关刀命令靠 `^=== [①②③④⑤⑥]` 与那句绿字）
+  mapfile -t ST < <(git status --porcelain)   # ⭐一次快照算三个数 ⇒ 不许跑两次 status（两次之间别人写盘会让守恒式假红）
+  dirty=${#ST[@]}
+  modn=0; newn=0
+  for l in "${ST[@]}"; do case "$l" in '?? '*) newn=$((newn+1)) ;; *) modn=$((modn+1)) ;; esac; done
+  # ⭐P9 机检实测（第一百三十四刀 · 克隆树工装跑出，非推测）：`git add` 过的新件在 porcelain 里是 `A ` 不是 `?? `
+  #   ⇒ 它落在「已入库」这一侧**是对的**（门 ⑤ 扫描集 = git ls-files 读索引 ⇒ 已 add 的新件不是盲区）
+  #   但措辞不许说成「被改」⇒ 桶名取「已入库件有改动」并写明含待提交新件，桶的划分一字未动
+  note "  工作树未提交改动 = $dirty 行 = 已入库件有改动 $modn 行（含已 add 待提交的新件）+ 未跟踪新件 $newn 行（成因拆开报，总数与旧行同口径；提交前非 0 正常，提交后应为 0）"
+  # ⭐点名只点名不判红：results/ 下「工作树有但没入库」的判决表 = 门 ⑤ E 段的扫描集盲区（-uall ⇒ 未跟踪目录也要摊开到件）
+  mapfile -t STRAY < <(git -c core.quotePath=false status --porcelain -uall -- results | sed -n 's/^?? //p' | grep '\.txt$')
+  note "  ⭐results/ 下「工作树有但未受版本控制」的 .txt = ${#STRAY[@]} 张（0 也照印 ⇒ 「没这条读数」与「读数是 0」不能混）"
+  for f in "${STRAY[@]}"; do note "    · $f"; done
+  if [ ${#STRAY[@]} -gt 0 ]; then
+    note "    ⇒ 门 ⑤ 的 E 段本轮**没读过它们一个字**（扫描集口径 = git ls-files）⇒ 要让它验到 = 先 git add 或走 tools/gv_decline_check.py --extra 逐件并进"
+  fi
 fi
 
 rule "总退出码"
