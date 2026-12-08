@@ -124,8 +124,15 @@ USAGE = (u"用法：tools/gv_decline_check.py [--extra PATH]... | --pair 新件 
          u"  （不给参数 = 默认口径，与第一百一十四刀以来的输出逐字节相同）\n"
          u"  --extra PATH  可重复 · 把一份工作树文件并进扫描集 = 入库前预验；不是归档件，读数不许当归档凭据\n"
          u"  --pair A B    表 3 逐格对账 · 门槛由 B（旧件）自家印面位宽现算 = 0.5 × 10^-位宽 + 1e-12\n"
-         u"  --self-red  红路在册回归：一条命令重跑在册的 8 条红路 + 1 条正对照，并机检判据字面本身\n"
+         # 旧版这里打字写死「在册的 8 条红路」⇒ 加一条红路 USAGE 自己就变成错数（与第九十二刀那处
+    #   「打字写死的跨件字面」同族 · 第一百三十一刀起改 %d 现算填，旧字面照登于此）
+         u"  --self-red  红路在册回归：一条命令重跑在册的 %d 条红路 + 1 条正对照，并机检判据字面本身\n"
          u"  退出码：0 = 绿 · 1 = 判据红 · 2 = 操作错误（参数拼错 / 文件读不到 / 口径不唯一），2 与 1 不许混用")
+
+
+def usage_text():
+    """USAGE 里的在册条数 = `RED_ROADS` 现算 ⇒ 进册一条红路，用法面自己跟着变，不必回来改字。"""
+    return USAGE % (sum(1 for r in RED_ROADS if r["id"] != u"G0"),)
 
 
 # ── 在册豁免册（第一百一十五刀 · 用户裁决 = 把 E 段从「只报不判」升成判据）────────────────
@@ -372,20 +379,36 @@ def do_pair(new_path, old_path):
       它就把「本来该红的一格」放过去 ⇒ 同族缺陷第三次咬人，本刀修因。
       `+ 1e-12` 只喂浮点表示误差（上一刀那枚读数**恰 = 5e-05**、零余量压线，不是巧合是门槛写死的必然）。"""
     print(u"── 表 3 逐格对账（--pair · 配对键 = (目标, rho) 不是行序 · 第一百二十三刀）──")
+    # ⭐第一百三十一刀（候选② · 用户点头）：存在性**先一次查完两枚** ⇒ 两枚都缺时一次点齐两枚。
+    #   旧版边查边 return ⇒ 只点第一枚：`--pair 两枚都缺` 与 `--pair 缺新件` 两支输出**逐字节相同**
+    #   （改前实测同为 2 行 md5 098f41de）⇒ 红面上少报一枚，人会以为只有一个漏 = 第十六次那一口
+    #   （拿猜的件名去跑，跑出来的其实是「读不到」支路）的另一面。
+    #   可读那一侧的信息行照旧先印 ⇒ 在册 R8（缺旧件）那一支逐字节不变，凭 md5 对账。
+    both = ((u"新件", new_path), (u"旧件", old_path))
+    miss = [(t, ROOT / norm_scan_path(p)) for t, p in both if not (ROOT / norm_scan_path(p)).is_file()]
     txt = {}
-    for tag, p in ((u"新件", new_path), (u"旧件", old_path)):
+    wo = None
+    for tag, p in both:
         f = ROOT / norm_scan_path(p)
         if not f.is_file():
-            print(u"  🚨%s 读不到：%s ⇒ 拒算（不许拿半份件出对账结论）" % (tag, f))
-            return 2
+            continue
         txt[tag] = f.read_text(encoding="utf-8", errors="replace")
         w = face_width(txt[tag])
         print(u"  %s = %s ｜表 3 印面位宽（现算）= %s ｜表 3 数据行 = %d" % (tag, Path(p).name, width_txt(w), len(t3_cells(txt[tag]))))
-        if tag == u"旧件":
+        if tag == u"旧件" and not miss:
+            # 🚨guard `not miss`：两个 rc=2 的理由不许互相吞 —— 缺件时先点缺件，
+            #   不许拿「旧件位宽取不出」盖掉缺件点名（否则又变成少报一枚）
             if len(w) != 1:
                 print(u"  🚨旧件自家印面位宽不唯一 ⇒ 门槛算不出来，拒算（不挑一个用 = 不替旧件编一个位宽）")
                 return 2
             wo = w[0]
+    if miss:
+        if len(miss) == 1:
+            print(u"  🚨%s 读不到：%s ⇒ 拒算（不许拿半份件出对账结论）" % (miss[0][0], miss[0][1]))
+        else:
+            print(u"  🚨两枚都读不到：%s ⇒ 拒算（不许拿半份件出对账结论 · ⭐一次点齐 = 不许第一枚修好才露第二枚）"
+                  % u" ｜ ".join(u"%s = %s" % (t, f) for t, f in miss))
+        return 2
     th = half_unit(wo)
     print(u"  门槛 = 0.5 × 10^-旧件自家位宽 %d + 1e-12 = %.15g（🚨不是写死的 5e-5 ⇒ 旧件换一代位宽，门槛必须跟着换）" % (wo, th))
     a, b = t3_cells(txt[u"新件"]), t3_cells(txt[u"旧件"])
@@ -623,7 +646,8 @@ def _diff_fields(e, j):
 #   而它自己就咬过我三口（① 自造字面多一个空格 ⇒ 走错支路 ② patch 打在孤儿属性上拿到 rc=0
 #   ③ must_not 写裸子串被正常绿面命中 = 断言比判决树更严）。
 #   ⇒ 光把脚本搬进版本控制不够，**判据字面本身**也得过机检 ⇒ 本刀把两把尺子做成机制：
-#   尺子甲【专属串机检】每条红路另钉一个 own 串，要求在**其余 8 条**的输出里 0 次出现
+#   尺子甲【专属串机检】每条红路另钉一个 own 串，要求在**其余各条**（条数随进册现算，第一百三十一刀起
+#     不再写死「8 条」）的输出里 0 次出现
 #     ⇒ 「命中点名」不再等价于「命中通用字面」；裸「🚨」这类串一进这条就拦下（就是第八次那一口）。
 #   尺子甲·补【own 独立来源】（第一百二十九刀 · 上一刀候选①）own 还得是**本条断言字面之外**的来源
 #     ⇒ 三条判红（与本条 must 互斥 / 与本条 must_not 互斥 / own 两两互斥）+ 一条只报不判（与别条断言字面互含
@@ -646,6 +670,9 @@ sys.exit(G.main([]))
 '''
 FAKE_FILE = u"2099-99-99_P2-⑪附99_库外自造件_pricing_gap_ladder99.txt"
 MISSING = u"results/2099-99-99_不存在的件.txt"
+# 第一百三十一刀：`--pair 两枚都缺` 那一支要有第二枚可缺的件 ⇒ 另立一枚（不复用 MISSING，
+#   否则印面上两枚同名 ⇒ 「一次点齐两枚」这件事在打印面上分不出来）
+MISSING_B = u"results/2099-99-99_不存在的第二枚件.txt"
 NEW_OF_PAIR = u"results/2026-12-07_P2-⑪附28_rho阶梯_E16phi050_附26同点位复跑验六位印面n227_pricing_gap_ladder28.txt"
 
 RED_ROADS = [
@@ -694,6 +721,15 @@ RED_ROADS = [
     dict(id=u"R8", name=u"--pair 指一份读不到的旧件 ⇒ 拒算不许拿半份件出结论", kind=u"argv",
          argv=("--pair", NEW_OF_PAIR, str(ROOT / MISSING)), rc=2, lines=3, own=u"🚨旧件 读不到",
          must=(u"表 3 逐格对账",), must_not=(u"同格对数",)),
+    # ⭐第一百三十一刀（候选② · 用户点头）：`--pair` 缺件共三支，改前只有 R8（缺旧件）在册 ——
+    #   另两支（缺新件 / 两枚都缺）跑没跑过没人管 = 第一百二十八刀那一口「红路只写不回归」的复发面。
+    dict(id=u"R9", name=u"--pair 指一份读不到的新件 ⇒ 同样拒算", kind=u"argv",
+         argv=("--pair", MISSING, NEW_OF_PAIR), rc=2, lines=3, own=u"🚨新件 读不到",
+         must=(u"表 3 逐格对账",), must_not=(u"同格对数",)),
+    dict(id=u"R10", name=u"--pair 两枚都读不到 ⇒ 一次点齐两枚（改前只点第一枚 = 少报一枚）", kind=u"argv",
+         argv=("--pair", MISSING, str(ROOT / MISSING_B)), rc=2, lines=2, own=u"两枚都读不到",
+         must=(u"不存在的件.txt", u"不存在的第二枚件.txt", u"一次点齐"),
+         must_not=(u"同格对数", u"🚨新件 读不到", u"🚨旧件 读不到")),   # ⭐禁字取另两支的 own = 两枚缺件支路不许退化回单枚措辞
     dict(id=u"G0", name=u"正对照 · 一字未 patch 必须复绿（证明红全在 patch 里不在文件里）",
          kind=u"patch", patch=u"", effect=u"True", rc=0, lines=72,
          own=u"→ 在册豁免逐条命中 ⇒ E 段判据绿（exit 0）",
@@ -804,7 +840,7 @@ def run_self_red():
                             ln.strip()[:110]))
                         break
         if err.strip():
-            why.append(u"stderr %d 字节（这八条在册读数当时都是 0 字节）" % len(err.encode("utf-8")))
+            why.append(u"stderr %d 字节（在册各条当时的读数都是 0 字节）" % len(err.encode("utf-8")))
         if why:
             bad.append(u"%s：%s" % (rd["id"], u" ｜".join(why)))
         print(u"  %s %-40s rc=%-1d(期%-1d) %d行(期%d) 点名%d/%d 禁字%d ⇒ %s"
@@ -854,8 +890,9 @@ def run_self_red():
             print(u"    %s" % b)
         return 1
     print(u"  → 红路在册回归 = %d 条红路 + 1 条正对照 ⇒ %d/%d 全过 ⇒ 判据绿（exit 0）"
-          u"（门数仍是六道，红路本身跑的是默认路与三条操作错误路，归档件一个字节没碰）"
-          % (len(reds), len(RED_ROADS), len(RED_ROADS)))
+          u"（门数仍是六道，红路本身跑的是默认路与 %d 条操作错误路（现算 = 在册 rc=2 的红路条数），"
+          u"归档件一个字节没碰）"
+          % (len(reds), len(RED_ROADS), len(RED_ROADS), sum(1 for r in reds if r["rc"] == 2)))
     return 0
 
 
@@ -883,7 +920,7 @@ def run(argv=None):
         extra, pair, self_red = parse_opts(argv)
     except ValueError as e:
         print(u"🚨参数用法错误：%s" % e)
-        print(USAGE)
+        print(usage_text())
         return 2
     if pair:
         return do_pair(pair[0], pair[1])
