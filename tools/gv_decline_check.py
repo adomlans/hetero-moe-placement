@@ -76,6 +76,18 @@
   最后崩在丙那行 `%.1e` 拿到的还是 `1`）⇒ 丙那行补 `None` 兜底（与戊-5 的 `w_min_nz` 同一写法），并把整个读数过程
   套进一层兜底 `main()`：未预期异常 ⇒ traceback 照进 stderr（诊断不许因为换码而丢）+ stdout 点名 + 取 `2`。
   ⭐三个码从此不许混用：`0` = 判据全绿 · `1` = **只**留给 E 段判据红 · `2` = 操作错误 / 来源降级 / 分母为 `0` / 内部崩。
+⭐**新增（第一百二十七刀 · 上一刀候选①由用户裁决 = 「分」）**：在册豁免册从**一本混装**改成**两册 + 归属由谓词现算**。
+  成因 = 第一百二十一道出口 B 那次登记时 `why` 是**照抄**上面那两条的，抄进来那句「降幅小于归零阈 ⇒ 印面上没有
+  存在形式」对附26 那枚**是错数**：它降幅 6.7e-05、归零阈 5e-5、比值 1.34 大于 1 ⇒ 它在印面上**确有**存在形式
+  （6 位可分辨），真实理由只剩「归档件不许追改」这一条协议硬约束。两种理由混在一册 ⇒ 下一次登记继续照抄那条错数
+  ⇒ 分册 + **归属不许手写**：降幅 < `half_unit(该件自家印面位宽)` ⇒ **硬理由册**（这枚回头在印面上没有存在形式，
+  修无可修）· 降幅 >= 同一个 `half_unit(...)` ⇒ **弱理由册**（印面上确有存在形式 ⇒ 豁免只剩协议那条，开一版新印面
+  就能抵销它）。降幅从册内 `decline` 字面现解、位宽从该件表 3 印面现算 ⇒ 串册 `exit 1`、无法归类 `exit 1`（不许默认放过）。
+  ⭐上面那句「下面 `EXEMPTIONS` 那张在册册」（第一百一十五刀的更正块里，照登不删）自本刀起**名字过期**：扁平的
+    `EXEMPTIONS` 不存在了（不留第二真源），内容在 `EXEMPTIONS_HARD` / `EXEMPTIONS_WEAK` 两册，取用只走 `book_entries()`
+    —— 它在**调用时**拼接而不是导入时快照 ⇒ 测试能换掉其中一册来验「串册必红」这个机制本身，而不是验一句散文。
+  同刀第二件：`0.5 × 10^-位宽 + 1e-12` 这把尺子原来只在 `do_pair` 里裸写一处，本刀归属要用第二次 ⇒ 收拢成 `half_unit()`
+    一处（与第一百二十六刀收拢 `is_trivial_rho()` 同一族做法）⇒ `--pair` 输出**逐字节不变**就是这一件的凭据。
 """
 import re
 import statistics
@@ -90,6 +102,7 @@ SEQ_RE = re.compile(r"按 rho 升序的序列 = (.+?) ⇒")
 INV_RE = re.compile(r"逆序对数 (\d+) / 共 (\d+) 对")
 FLAG_RE = re.compile(r"单调不降 = ([是否])")
 DIFF_RE = re.compile(r"首尾差 = ([+\-][0-9.]+)")
+DECLINE_PAIR_RE = re.compile(r"印面\s*([0-9.]+)→([0-9.]+)")   # 第一百二十七刀：册内降沿字面 -> （前档, 后档）
 YASHU_RE = re.compile(r"押数，现算）= ([0-9a-f]{32})")
 FU_TITLE = "### 表 3-附"
 FU_COLS = ("比值", "热度", "下标")
@@ -113,7 +126,7 @@ USAGE = (u"用法：tools/gv_decline_check.py [--extra PATH]... | --pair 新件 
 
 
 # ── 在册豁免册（第一百一十五刀 · 用户裁决 = 把 E 段从「只报不判」升成判据）────────────────
-# 口径（四条，逐条可机检）：
+# 口径（前四条 = 第一百一十五刀在册 · 第⑤条 = 第一百二十七刀在册 · 逐条可机检）：
 #   ① 判据对象 = 「外人照表 3 印面（该件自家位宽，第 121 刀以前 = 4 位）复算，会得到与自检行不同的读数」的那一行 (件, 口径, 目标)
 #      —— 逆序对数**或**单调不降判定任一不符即入集（不只收翻旗；库里现算 4 条入集、4 条恰好都翻旗）。
 #   ② 判据 = 现算集合与这张册逐条全等：多一条判红、少一条判红、身份字段不符判红。
@@ -124,7 +137,30 @@ USAGE = (u"用法：tools/gv_decline_check.py [--extra PATH]... | --pair 新件 
 #      身份不符 = 同一条 (件, 口径, 目标) 的印面逆序数 / 判定 / 首尾差变了 = 归档件被改的另一表现。
 #   ③ 棘轮 = 下面 EXEMPTION_BASELINE 把册内条目数 / 件数 / 全档降沿枚数再钉一层，专防「偷偷往册里塞条目」。
 #   ④ 首尾差偏差**不入判据**（只报）：4 位印面必带 5e-5 量级舍入残差 ⇒ 入判据则全库皆红、零信息量。
-EXEMPTIONS = [
+#   ⑤ ⭐第一百二十七刀（用户裁决 = 「分」）：**入册理由分册 + 归属由现算谓词判定，不许手写**。谓词 = 该条降沿幅度
+#      落在 `half_unit(该件自家印面位宽)` 的哪一侧：`<` ⇒ 硬理由册（印面上无存在形式）· `>=` ⇒ 弱理由册（印面上确有
+#      存在形式 ⇒ 豁免只剩「归档件不许追改」这条协议硬约束）。降幅现解自册内 `decline` 字面、位宽现算自该件表 3 印面
+#      ⇒ 串册判红、无法归类判红（不许默认放过）。棘轮由一层变三层：两册各钉一层 + 总账钉一层，且「两册之和 = 总账」
+#      本身也是判据 —— 只放一册的数会在合计行了，只在总账动手会在册级露。
+# ⭐归属谓词与降幅解析各一把尺子，全库只此一份（`do_pair` 的门槛与在册归属共用 `half_unit`）。
+def half_unit(w):
+    """印面归零阈 = 最低位的一半（`+ 1e-12` 只喂浮点表示误差，第一百二十三刀在册）。
+    ⭐第一百二十七刀：这把尺子原先只在 `do_pair` 里裸写一处，本刀在册归属要用第二次 ⇒ 收拢成一处。
+      收拢是**纯搬尺子**：`--pair` 的输出逐字节不变（第一百二十七刀 Q7 凭 md5 验），本函数不改任何判据口径。"""
+    return 0.5 * (10.0 ** -w) + 1e-12
+
+
+def decline_span(decline):
+    """从册内 `decline` 字面现解出（前一档面值, 后一档面值）；解不出返回 None ⇒ 交给「无法归类」判红，不猜。"""
+    m = DECLINE_PAIR_RE.search(decline or u"")
+    if not m:
+        return None
+    return float(m.group(1)), float(m.group(2))
+
+
+# ── 两册（第一百二十七刀）：同一批条目按**入册理由**分开放，条目字面一个字节没改（Q2 用 AST 逐字节比）──
+# 硬理由册：降沿幅度 < `half_unit(该件自家印面位宽)` ⇒ 这枚回头在印面上**没有任何存在形式**，修无可修。
+EXEMPTIONS_HARD = [
     dict(file="2026-12-05_P2-⑪附7_rho阶梯_E16phi035第三考核位_pricing_gap_ladder7.txt", kind="全档", side="B", inv_p=1, tot_p=36, inv_r=0,
          flag_p="否", flag_r="是", diff_p=0.008227,
          decline="rho 6→8 印面 0.002714→0.002677 印面 4 位同为 0.0027",
@@ -142,13 +178,6 @@ EXEMPTIONS = [
     # ⭐第一百二十一道出口 B（用户裁决 = 先 A 后 B）：第一百一十九～一百二十刀新归档的附26 / 附27 各带一枚新降沿
     # ⇒ 判红现场点名 4 条（全档 + 剔档 = 同一枚虫的两行）。归档件印面**不许追改**（协议硬约束）⇒ 存量只能走 B；
     #   增量由同一刀的出口 A（表 3 印面 4 位 -> 6 位）从根上灭掉 ⇒ 在册后不许再有第三枚 4 位虫进来。
-    dict(file="2026-12-07_P2-⑪附26_rho阶梯_E16phi050_第二条phi线E16补第三档n227_pricing_gap_ladder26.txt", kind="全档", side="B", inv_p=4, tot_p=36, inv_r=3,
-         flag_p="否", flag_r="否", diff_p=0.002482,
-         decline="rho 6→8 印面 0.003026→0.002959 印面 4 位同为 0.0030",
-         why="入册理由与上面两条**不同源**，不许照抄：这枚降幅 6.7e-05 **大于**印面那条 5e-5 归零阈 ⇒ 它在印面上确有存在形式（6 位可分辨），旧册「降幅小于归零阈 ⇒ 无存在形式」这句在这里是错数。真实理由只剩硬约束那一条 = 归档件印面不许追改 ⇒ 存量无法修，只能登记；且它不改结论（印面「否」复算仍「否」，只把逆序对数 4 数成 3）⇒ 外人照印面会少看一对逆序但不会翻旗；同一刀的出口 A 已把增量印面提到 6 位 ⇒ 这一枚是纯存量、此后同类无法再产生"),
-    dict(file="2026-12-07_P2-⑪附26_rho阶梯_E16phi050_第二条phi线E16补第三档n227_pricing_gap_ladder26.txt", kind="剔档", side="B", inv_p=4, tot_p=28, inv_r=3,
-         flag_p="否", flag_r="否", diff_p=0.001845, decline="",
-         why="与同件全档那条同一枚虫（剔档 = 去 rho=1 后的子集，本例降沿不在 rho=1 上故两行都在）；剔档行不做档对普查 ⇒ decline 留空"),
     dict(file="2026-12-07_P2-⑪附27_rho阶梯_E20phi060_第三条phi线E20补第二档n180全库最贵一档_pricing_gap_ladder27.txt", kind="全档", side="A", inv_p=1, tot_p=36, inv_r=0,
          flag_p="否", flag_r="是", diff_p=0.016485,
          decline="rho 8→12 印面 0.014519→0.014512 印面 4 位同为 0.0145",
@@ -157,9 +186,51 @@ EXEMPTIONS = [
          flag_p="否", flag_r="是", diff_p=0.012770, decline="",
          why="与同件全档那条同一枚虫（剔档 = 去 rho=1 后的子集）；剔档行不做档对普查 ⇒ decline 留空"),
 ]
+# ↑ 上面那三行旧注释留在原地照登（它同时讲附26 与附27）：附26 那两条自第一百二十七刀起按现算归属**移进下面的弱理由册**。
+# 弱理由册：降幅 >= 同一个 `half_unit(...)` ⇒ 它在印面上**确有**存在形式（6 位可分辨），豁免只剩「归档件不许追改」这一条
+# 协议硬约束 ⇒ 这一册的条目天生带着一个出口：将来开一版新印面（第 5.2z93 节出口 A 那条路）就能把它抵销掉。
+EXEMPTIONS_WEAK = [
+    dict(file="2026-12-07_P2-⑪附26_rho阶梯_E16phi050_第二条phi线E16补第三档n227_pricing_gap_ladder26.txt", kind="全档", side="B", inv_p=4, tot_p=36, inv_r=3,
+         flag_p="否", flag_r="否", diff_p=0.002482,
+         decline="rho 6→8 印面 0.003026→0.002959 印面 4 位同为 0.0030",
+         why="入册理由与上面两条**不同源**，不许照抄：这枚降幅 6.7e-05 **大于**印面那条 5e-5 归零阈 ⇒ 它在印面上确有存在形式（6 位可分辨），旧册「降幅小于归零阈 ⇒ 无存在形式」这句在这里是错数。真实理由只剩硬约束那一条 = 归档件印面不许追改 ⇒ 存量无法修，只能登记；且它不改结论（印面「否」复算仍「否」，只把逆序对数 4 数成 3）⇒ 外人照印面会少看一对逆序但不会翻旗；同一刀的出口 A 已把增量印面提到 6 位 ⇒ 这一枚是纯存量、此后同类无法再产生"),
+    dict(file="2026-12-07_P2-⑪附26_rho阶梯_E16phi050_第二条phi线E16补第三档n227_pricing_gap_ladder26.txt", kind="剔档", side="B", inv_p=4, tot_p=28, inv_r=3,
+         flag_p="否", flag_r="否", diff_p=0.001845, decline="",
+         why="与同件全档那条同一枚虫（剔档 = 去 rho=1 后的子集，本例降沿不在 rho=1 上故两行都在）；剔档行不做档对普查 ⇒ decline 留空"),
+]
+
+
+def book_entries():
+    """取用两册的**唯一**入口。**调用时**拼接而不是导入时快照 ⇒ 测试可换掉其中一册来验「串册必红」这个机制本身。"""
+    return [(u"硬理由", e) for e in EXEMPTIONS_HARD] + [(u"弱理由", e) for e in EXEMPTIONS_WEAK]
+
+
+BOOK_MEANING = {u"硬理由": u"降沿幅度 < 归零阈 ⇒ 印面上无存在形式，修无可修",
+                u"弱理由": u"降幅 >= 归零阈 ⇒ 印面上确有存在形式，豁免只剩「归档件不许追改」这一条协议硬约束"}
+
+
+def attribute(e, full_decl, got):
+    """一条条目（册内的或现算那条）的**现算归属** = (册名或 None, 降幅或 None, 阈或 None, 取不出的原因)。
+    ⭐全库唯一的归属谓词：分册对账与判红现场那句「应入哪册」都调这一个 ⇒ 不许有第二把尺子。
+    取不出 ⇒ 返回 None 加原因，**不许默认放过**。"""
+    sp = decline_span(e.get(u"decline") or full_decl.get(e["file"], u""))
+    j = got.get((e["file"], e["kind"], e["side"]))
+    wf = j["w"] if j is not None else None
+    w = wf[0] if isinstance(wf, (list, tuple)) and len(wf) == 1 else None
+    if sp is None:
+        return None, None, None, u"降幅取不出（该条 `decline` 为空，且同件全档在册那条也没带降沿字面）"
+    if w is None:
+        return None, sp[0] - sp[1], None, u"该件表 3 印面位宽取不出（这条不在现算入集里 或 同件多位宽）"
+    drop = sp[0] - sp[1]
+    th = half_unit(w)
+    return (u"硬理由" if drop < th else u"弱理由"), drop, th, u""
+
+
 # 棘轮基线：与上面同一笔改动里同改（只改一侧必红 = 放宽必须留两次痕迹）
 #   旧值 rows=4 / files=2 / decline_pairs=2（第一百一十五刀终态，照登不删）
-EXEMPTION_BASELINE = dict(rows=8, files=4, decline_pairs=4)
+EXEMPTION_BASELINE = dict(rows=8, files=4, decline_pairs=4)   # 总账（原样留任 · 一个数没动 · 第一百二十七刀）
+EXEMPTION_BASELINE_HARD = dict(rows=6, files=3, decline_pairs=3)   # 第一百二十七刀：硬理由册那一层
+EXEMPTION_BASELINE_WEAK = dict(rows=2, files=1, decline_pairs=1)   # 第一百二十七刀：弱理由册那一层
 ID_FIELDS = ("inv_p", "tot_p", "inv_r", "flag_p", "flag_r", "diff_p")
 
 
@@ -306,7 +377,7 @@ def do_pair(new_path, old_path):
                 print(u"  🚨旧件自家印面位宽不唯一 ⇒ 门槛算不出来，拒算（不挑一个用 = 不替旧件编一个位宽）")
                 return 2
             wo = w[0]
-    th = 0.5 * (10.0 ** -wo) + 1e-12
+    th = half_unit(wo)
     print(u"  门槛 = 0.5 × 10^-旧件自家位宽 %d + 1e-12 = %.15g（🚨不是写死的 5e-5 ⇒ 旧件换一代位宽，门槛必须跟着换）" % (wo, th))
     a, b = t3_cells(txt[u"新件"]), t3_cells(txt[u"旧件"])
     keys = sorted(set(a) & set(b))
@@ -1012,21 +1083,78 @@ def run(argv=None):
     print("  🚨五套分母谁也不许替谁：甲无档对分母 · 乙与丙同为档对但谓词一个在印面位宽一个在 6 位（分母差 %d 对 = 剔档行那部分）· 丁的分母是格不是档对（%d 格 vs 乙的 %d 对）· 拿丙的 %d 去比乙的 %d 就是本段自己的口径违规 · 戊与甲同一批行但谓词搬到自检行自家那串 %d 位面值上（戊的 %d 行 / %d 档对既不是甲的 %d 行印面位宽口径、也不是丙的 %d 档对 6 位内部口径）"
           % (den_all_tot - den_full_tot, fu_cells_tot, den_full_tot, den_all_tot, den_full_tot, FACE6, w_read, w_pairs, n_read, den_all_tot))
     print("── 在册豁免册对账（判据 · 第一百一十五刀 · 现算）──")
+    entries = book_entries()
     book = {}
-    for e in EXEMPTIONS:
+    for _, e in entries:
         book[(e["file"], e["kind"], e["side"])] = e
     got = {}
     for j in judged:
         got[(j["file"], j["kind"], j["side"])] = j
     rc = 0
-    n_book_decl = len(set((e["file"], e["decline"]) for e in EXEMPTIONS if e["kind"] == "全档" and e["decline"]))
-    n_book_files = len(set(e["file"] for e in EXEMPTIONS))
-    base_ok = (len(EXEMPTIONS) == EXEMPTION_BASELINE["rows"] and n_book_files == EXEMPTION_BASELINE["files"]
+    n_book_decl = len(set((e["file"], e["decline"]) for _, e in entries if e["kind"] == "全档" and e["decline"]))
+    n_book_files = len(set(e["file"] for _, e in entries))
+    base_ok = (len(entries) == EXEMPTION_BASELINE["rows"] and n_book_files == EXEMPTION_BASELINE["files"]
                and n_book_decl == EXEMPTION_BASELINE["decline_pairs"])
     print("  册内条目 = %d 条 / %d 件 / 全档降沿档 %d 枚 ｜棘轮基线（写死在册）= %d 条 / %d 件 / %d 枚 ⇒ %s"
-          % (len(EXEMPTIONS), n_book_files, n_book_decl, EXEMPTION_BASELINE["rows"],
+          % (len(entries), n_book_files, n_book_decl, EXEMPTION_BASELINE["rows"],
              EXEMPTION_BASELINE["files"], EXEMPTION_BASELINE["decline_pairs"], "对得上" if base_ok else "🚨对不上"))
     if not base_ok:
+        rc = 1
+    # ⭐第一百二十七刀（用户裁决 = 「分」）：归属由现算谓词判定 ⇒ 串册即红、无法归类即红、两册之和必须等于总账
+    full_decl = {}
+    for _, e in entries:
+        if e["kind"] == u"全档" and e["decline"]:
+            full_decl[e["file"]] = e["decline"]
+    tally = {u"硬理由": [0, set(), set(), EXEMPTION_BASELINE_HARD],
+             u"弱理由": [0, set(), set(), EXEMPTION_BASELINE_WEAK]}
+    cross, uncls = [], []
+    for label, e in entries:
+        sp = decline_span(e["decline"])
+        src_txt = u"册内自带降沿字面" if sp else u"承同件全档那条的降沿字面"
+        want, drop, th, err = attribute(e, full_decl, got)
+        if want is None:
+            uncls.append((label, e, err))
+            continue
+        if want != label:
+            cross.append((label, want, e, drop, th, src_txt))
+        t = tally[label]
+        t[0] += 1
+        t[1].add(e["file"])
+        if e["kind"] == "全档" and e["decline"]:
+            t[2].add((e["file"], e["decline"]))
+    print(u"  ── 分册（第一百二十七刀 · 入册理由分册 · 归属由谓词现算 = 降幅 vs `half_unit(自家印面位宽)`，不由人手写字面）──")
+    for label in (u"硬理由", u"弱理由"):
+        t = tally[label]
+        b = t[3]
+        bok = (t[0] == b["rows"] and len(t[1]) == b["files"] and len(t[2]) == b["decline_pairs"])
+        print(u"    %s册（%s）= %d 条 / %d 件 / 全档降沿档 %d 枚 ｜棘轮基线（写死在册）= %d 条 / %d 件 / %d 枚 ⇒ %s"
+              % (label, BOOK_MEANING[label], t[0], len(t[1]), len(t[2]),
+                 b["rows"], b["files"], b["decline_pairs"], "对得上" if bok else u"🚨对不上"))
+        if not bok:
+            rc = 1
+    s_rows = tally[u"硬理由"][0] + tally[u"弱理由"][0]
+    s_files = len(tally[u"硬理由"][1] | tally[u"弱理由"][1])
+    s_decl = len(tally[u"硬理由"][2] | tally[u"弱理由"][2])
+    sum_ok = (s_rows == len(entries) == EXEMPTION_BASELINE["rows"]
+              and s_files == n_book_files == EXEMPTION_BASELINE["files"]
+              and s_decl == n_book_decl == EXEMPTION_BASELINE["decline_pairs"])
+    print(u"    两册之和 = %d 条 / %d 件 / %d 枚 ｜现算全册 = %d 条 / %d 件 / %d 枚 ｜总账棘轮 = %d 条 / %d 件 / %d 枚 ⇒ %s"
+          % (s_rows, s_files, s_decl, len(entries), n_book_files, n_book_decl,
+             EXEMPTION_BASELINE["rows"], EXEMPTION_BASELINE["files"], EXEMPTION_BASELINE["decline_pairs"],
+             u"三者逐数相等" if sum_ok else u"🚨三者不逐数相等（分册改了一处没改另一处）"))
+    if not sum_ok:
+        rc = 1
+    print(u"    串册自检 = 现算归属与所在册逐条全等（串册 %d 条 · 无法归类 %d 条）⇒ %s"
+          % (len(cross), len(uncls), u"归属不是装饰：串册或取不出归属都当场判红" if not cross and not uncls
+             else u"🚨见下面逐条点名"))
+    for label, want, e, drop, th, src_txt in cross:
+        print(u"  🚨串册：%s %s/%s 登在**%s册**，但按现算（降幅 %.6g vs half_unit = %.6g ⇒ 比值 %.2f，降幅来源 = %s）应入**%s册**"
+              u" ⇒ 归属不许手写：把条目挪进那一册并按现算同改那一册的棘轮（总账那层跟着对），不许改谓词把灯拧灭"
+              % (e["file"], e["kind"], e["side"], label, drop, th, drop / th, src_txt, want))
+        rc = 1
+    for label, e, err in uncls:
+        print(u"  🚨无法归类：%s %s/%s 登在**%s册**，但 %s ⇒ 谓词给不出归属 ⇒ 明令不许默认放过（判红）"
+              % (e["file"], e["kind"], e["side"], label, err))
         rc = 1
     print("  现算入集 = %d 条 / %d 件 ｜逐条命中 = %d ｜新增（现算有册内无）= %d ｜消失（册内有现算无）= %d ｜身份不符 = %d"
           % (len(got), len(set(k[0] for k in got)), len(set(got) & set(book)),
@@ -1038,6 +1166,10 @@ def run(argv=None):
               % (k[0], k[1], k[2], j["flag_p"], width_txt(j["w"]), j["flag_r"],
                  j["decline"] or "（剔档行不做档对普查）"))
         print(book_line(j))
+        alab, adrop, ath, aerr = attribute(j, full_decl, got)
+        print(u"  ⇒ 现算归属 = %s ⇒ 要登记就加进这一册（归属由谓词给、不由人挑；加错册会另判一次「串册」红）%s"
+              % (alab or u"🚨无法归类",
+                 (u"（降幅 %.6g vs half_unit = %.6g ⇒ 比值 %.2f）" % (adrop, ath, adrop / ath)) if alab else u"（%s）" % aerr))
         rc = 1
     for k in sorted(k for k in book if k not in got):
         print("  🚨在册格从现算里消失：%s %s/%s ⇒ 归档件不许追改 ⇒ 只能是归档件被改/被删或本脚本口径被改，两种都要查到底"
@@ -1053,7 +1185,7 @@ def run(argv=None):
         print("  第 0 步 先分因：上面点名的是「新增未在册」/「在册格从现算里消失」/「在册格身份字段不符」/「棘轮基线对不上」哪一种 ⇒ 四种红出口不同，不许不分因就动手")
         print("  第 1 步 签字：裁决权在用户 ⇒ 模型的权限止于复现红灯、把上面那条可粘贴册条目连同现算读数整理成待签材料、把红灯原文照登进台账")
         print("  第 2 步 三条出口（其余都算灭灯）：A 改印面精度（动 pricing_gap.py 表 3 的打印位宽 ⇒ 印面开新版本、此后再跑的同点位押数与归档件不再逐字相同，且不许回头改已归档件印面 —— 第一百二十一道已按用户裁决落地 = 4 位提到 6 位）· B 由用户裁决入册（存量那几枚只能走这条，归档件不追改 ⇒ A 灭不掉已经印进归档的那几枚）· C 修因不修判（查归档件被改/被删或本脚本口径被改宽）")
-        print("  第 3 步 出口 B 的操作 = 同一笔改动里 EXEMPTIONS 加那条 + EXEMPTION_BASELINE 三个数按现算同改 + 把 why 的占位串换成实质理由 ⇒ 只改一侧必红（放宽必须留下两次独立痕迹）")
+        print("  第 3 步 出口 B 的操作 = 同一笔改动里把那条加进**现算归属给出的那一册**（`EXEMPTIONS_HARD` / `EXEMPTIONS_WEAK` ⇒ 由 `half_unit(该件自家印面位宽)` 与降幅现算，不由人挑一册顺手放）" + " + 那一册的棘轮三个数按现算同改 +（若改了件集合或降沿枚数）总账 `EXEMPTION_BASELINE` 三个数同改 + 把 why 的占位串换成实质理由（⭐不许照抄别条的 why —— 第一百二十一道就是照抄抄出一枚错数）" + " ⇒ 只改一侧、改错一册、或只改册不改棘轮，都必红（放宽必须留下两次以上独立痕迹）")
         print("  第 4 步 回验前四件：本脚本单跑 rc=0 且「逐条命中」= 册内条目 = 现算入集 · 棘轮行印「对得上」· 六道闸门自跑 rc=0 且 ①②③ 三段与红灯前那轮逐字相同（同一提取方法比 md5）· 台账新节登记红灯原文与所选出口")
         print("  第 5 步 回验第五件 = 防追改印面：results/ 全部归档件 md5 与台账在册短码逐字相同 ⇒ 出口 B 也必须过这一条，入册不等于允许动归档件")
         print("  第 6 步 边界一句话：E 段只管**印面可复算性**、不管读数对错 ⇒ 出口只有「让印面能复算」与「登记为已知不可复算」两类，没有第三条把灯拧灭的路")
