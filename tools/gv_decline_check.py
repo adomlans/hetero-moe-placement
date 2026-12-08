@@ -625,6 +625,9 @@ def _diff_fields(e, j):
 #   ⇒ 光把脚本搬进版本控制不够，**判据字面本身**也得过机检 ⇒ 本刀把两把尺子做成机制：
 #   尺子甲【专属串机检】每条红路另钉一个 own 串，要求在**其余 8 条**的输出里 0 次出现
 #     ⇒ 「命中点名」不再等价于「命中通用字面」；裸「🚨」这类串一进这条就拦下（就是第八次那一口）。
+#   尺子甲·补【own 独立来源】（第一百二十九刀 · 上一刀候选①）own 还得是**本条断言字面之外**的来源
+#     ⇒ 三条判红（与本条 must 互斥 / 与本条 must_not 互斥 / own 两两互斥）+ 一条只报不判（与别条断言字面互含
+#       = 在册实测 4 处合法引用，判红会把分支鉴别器一起判掉）⇒ 全静态不起子进程。
 #   尺子乙【patch 生效自检】patch 类各带一句 effect 表达式，patch 完在**子进程里**现算；
 #     为假 ⇒ 子进程退出码取 **9** = 「patch 没落到真名上」，与 1 判据红 / 2 操作错误三件事分开
 #     ⇒ 孤儿属性那一类再也冒充不了 rc=0（第八次的第二口）。
@@ -718,6 +721,48 @@ def _road_run(rd, tmpdir=None):
     return p.returncode, p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
 
 
+def own_source_audit(roads):
+    u"""尺子甲·补（第一百二十九刀 · 上一刀候选①）：own 必须是**本条断言字面之外**的独立来源。
+    由来 = own 若与本条 must 同串或互含 ⇒「own 命中自身 + 在其余各条输出里 0 次」按构造必真
+      ⇒ 这条专属串零独立信息量 ⇒「这 %d 个串真在点名」被高估 = 命中点名被当成了命中自己的断言字面。
+    三条判红：补1 own 与本条 must 互不为子串 · 补2 own 与本条 must_not 互不为子串
+      · 补3 own 两两（含正对照）互不为子串
+    一条只报不判：补4 own 与**别条** must / must_not 的静态互含 —— 在册实测有合法引用
+      （R3 与 R4 互拿对方的 own 当禁字 = 分支鉴别器本身），判红会把鉴别器一起判掉 ⇒ 只印数不判红。
+    全静态：只看在册字面，不起子进程 ⇒ 不挤 `--self-red` 的用时。"""
+    def rel(a, b):
+        return (a in b) or (b in a)
+
+    def mark(a, b):
+        return u"=" if a == b else (u"⊃" if b in a else u"⊂")
+
+    v1, v2, v3, refs = [], [], [], []
+    for rd in roads:
+        for m in rd.get("must", ()):
+            if rel(rd["own"], m):
+                v1.append(u"%s 的 own「%s」与本条点名串「%s」互含 ⇒ 零独立信息量"
+                          % (rd["id"], rd["own"][:20], m[:20]))
+        for m in rd.get("must_not", ()):
+            if rel(rd["own"], m):
+                v2.append(u"%s 的 own「%s」与本条禁字「%s」互含 ⇒ own 要现形而禁字禁它现形，同条内不可能同时成立"
+                          % (rd["id"], rd["own"][:20], m[:20]))
+        for other in roads:
+            if other["id"] == rd["id"]:
+                continue
+            for m in other.get("must", ()):
+                if rel(rd["own"], m):
+                    refs.append(u"%s.own%s%s.must「%s」" % (rd["id"], mark(rd["own"], m), other["id"], m[:14]))
+            for m in other.get("must_not", ()):
+                if rel(rd["own"], m):
+                    refs.append(u"%s.own%s%s.must_not「%s」" % (rd["id"], mark(rd["own"], m), other["id"], m[:14]))
+    for i in range(len(roads)):
+        for j in range(i + 1, len(roads)):
+            a, b = roads[i], roads[j]
+            if rel(a["own"], b["own"]):
+                v3.append(u"%s 与 %s 共用一个专属串「%s」⇒「专属」这个词不成立" % (a["id"], b["id"], a["own"][:16]))
+    return v1, v2, v3, refs
+
+
 def run_self_red():
     """`--self-red` = 在册红路一条命令重跑 + 判据字面本身过机检（尺子甲专属串 / 尺子乙 patch 生效）。"""
     reds = [r for r in RED_ROADS if r["id"] != u"G0"]
@@ -779,6 +824,16 @@ def run_self_red():
           % (len(own_hit), len(leak), len(RED_ROADS)))
     for x in own_hit + leak:
         print(u"    🚨%s" % x)
+    # ── 尺子甲·补（第一百二十九刀 · 上一刀候选①）：own 独立来源 —— 全静态，不起子进程 ──
+    v1, v2, v3, refs = own_source_audit(RED_ROADS)
+    print(u"  ── 尺子甲·补 · own 独立来源（第一百二十九刀 · 全静态不起子进程）：补1 own 与本条点名串同源 %d 条 "
+          u"｜补2 own 与本条禁字同源 %d 条 ｜补3 own 两两同源 %d 处 ⇒ 都为 0 才算这 %d 个专属串是本条断言字面"
+          u"**之外**的独立证据（own 抄自己的 must ⇒「命中自身 + 别处 0 次」按构造必真 = 零信息量）"
+          % (len(v1), len(v2), len(v3), len(RED_ROADS)))
+    print(u"        补4 只报不判（own 与**别条**断言字面互含 = 分支鉴别器本身，判红会把鉴别器一起判掉）：现算 %d 处%s"
+          % (len(refs), (u"：" + u" · ".join(refs)) if refs else u""))
+    for x in v1 + v2 + v3:
+        print(u"    🚨%s" % x)
     nine = [rd["id"] for rd in patches if got[rd["id"]][0] == 9]
     print(u"  ── 尺子乙 · patch 生效自检：patch 类 %d 条里拿到达退码 9 的 %d 条 ⇒ 0 才算 patch 真落在被读的那个名字上"
           u"（第一百二十七刀第八次第二口 = 把 patch 打在多一个 S 的孤儿名上、拿到 rc=0 冒充「机制不成立」）"
@@ -788,6 +843,9 @@ def run_self_red():
             print(u"    %s effect = %s ⇒ 生效" % (r["id"], r["effect"]))
     bad += [u"尺子甲：专属串没命中自身 = %s" % u" · ".join(own_hit)] if own_hit else []
     bad += [u"尺子甲：跨条串味 = %s" % u" · ".join(leak)] if leak else []
+    bad += [u"尺子甲·补1 own 与本条点名串同源 = %s" % u" ｜".join(v1)] if v1 else []
+    bad += [u"尺子甲·补2 own 与本条禁字同源 = %s" % u" ｜".join(v2)] if v2 else []
+    bad += [u"尺子甲·补3 own 两两同源 = %s" % u" ｜".join(v3)] if v3 else []
     bad += [u"尺子乙：patch 未生效 = %s" % u" · ".join(nine)] if nine else []
     if bad:
         print(u"  🚨红路在册回归未过 %d 处 ⇒ 判据红（exit 1）：这些红路是「改错了东西」的凭据，"
