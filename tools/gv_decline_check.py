@@ -90,9 +90,11 @@
     一处（与第一百二十六刀收拢 `is_trivial_rho()` 同一族做法）⇒ `--pair` 输出**逐字节不变**就是这一件的凭据。
 """
 import re
+import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 import traceback
 from pathlib import Path
 
@@ -122,6 +124,7 @@ USAGE = (u"用法：tools/gv_decline_check.py [--extra PATH]... | --pair 新件 
          u"  （不给参数 = 默认口径，与第一百一十四刀以来的输出逐字节相同）\n"
          u"  --extra PATH  可重复 · 把一份工作树文件并进扫描集 = 入库前预验；不是归档件，读数不许当归档凭据\n"
          u"  --pair A B    表 3 逐格对账 · 门槛由 B（旧件）自家印面位宽现算 = 0.5 × 10^-位宽 + 1e-12\n"
+         u"  --self-red  红路在册回归：一条命令重跑在册的 8 条红路 + 1 条正对照，并机检判据字面本身\n"
          u"  退出码：0 = 绿 · 1 = 判据红 · 2 = 操作错误（参数拼错 / 文件读不到 / 口径不唯一），2 与 1 不许混用")
 
 
@@ -277,9 +280,10 @@ def norm_scan_path(p):
 
 
 def parse_opts(argv):
-    """只认 `--extra PATH`（可重复）与 `--pair 新件 旧件`，别的 raise。
+    """只认 `--extra PATH`（可重复）· `--pair 新件 旧件` · `--self-red`（第一百二十八刀红路在册回归），别的 raise。
     🚨未知参数不许静默吞：拼错一个参数却当「跑了」= 第一百二十二刀那处空转绿的同款，宁可不跑不许假跑。"""
     extra, pair, i = [], [], 0
+    self_red = False
     while i < len(argv):
         a = argv[i]
         if a == "--extra":
@@ -294,11 +298,16 @@ def parse_opts(argv):
                 raise ValueError(u"--pair 只接受一对路径")
             pair = [argv[i + 1], argv[i + 2]]
             i += 3
+        elif a == "--self-red":
+            self_red = True
+            i += 1
         else:
             raise ValueError(u"不认识的参数 %r" % a)
     if extra and pair:
         raise ValueError(u"--extra（预验扫描集）与 --pair（逐格对账）是两件事，不许同时给")
-    return extra, pair
+    if self_red and (extra or pair):
+        raise ValueError(u"--self-red（红路在册回归）与 --extra/--pair 是两件事，不许同时给")
+    return extra, pair, self_red
 
 
 def list_files(extra=()):
@@ -609,6 +618,194 @@ def _diff_fields(e, j):
     return out
 
 
+# ══ 红路在册回归 `--self-red`（第一百二十八刀 · 上一刀候选①）══════════════════════
+# 由来 = 同族缺陷第八次：那 8 条红路当时是 /tmp 下的一次性脚本，跑完即弃、没进任何回归，
+#   而它自己就咬过我三口（① 自造字面多一个空格 ⇒ 走错支路 ② patch 打在孤儿属性上拿到 rc=0
+#   ③ must_not 写裸子串被正常绿面命中 = 断言比判决树更严）。
+#   ⇒ 光把脚本搬进版本控制不够，**判据字面本身**也得过机检 ⇒ 本刀把两把尺子做成机制：
+#   尺子甲【专属串机检】每条红路另钉一个 own 串，要求在**其余 8 条**的输出里 0 次出现
+#     ⇒ 「命中点名」不再等价于「命中通用字面」；裸「🚨」这类串一进这条就拦下（就是第八次那一口）。
+#   尺子乙【patch 生效自检】patch 类各带一句 effect 表达式，patch 完在**子进程里**现算；
+#     为假 ⇒ 子进程退出码取 **9** = 「patch 没落到真名上」，与 1 判据红 / 2 操作错误三件事分开
+#     ⇒ 孤儿属性那一类再也冒充不了 rc=0（第八次的第二口）。
+# 期望值（rc / 行数 / own / 点名串）= 第一百二十七刀实测读数照登 ⇒ 不许拿今天的现算反改昨天的期望。
+# 造法 = 一个子进程只造一个红、跑完即弃 ⇒ 不存在跨 case 残留；红全在 patch 里，文件里一个都没有
+#   （凭正对照 G0：一字未 patch 必须 rc=0；G0 若红 = harness 自己坏，判红并点名，不许算作「机制红」）。
+RED_PATCH_BOOT = u'''
+import sys
+sys.path.insert(0, "@TOOLS@")
+import gv_decline_check as G
+@PATCH@
+if not (@EFFECT@):
+    sys.stderr.write("PATCH_NOEFFECT")
+    sys.exit(9)
+sys.exit(G.main([]))
+'''
+FAKE_FILE = u"2099-99-99_P2-⑪附99_库外自造件_pricing_gap_ladder99.txt"
+MISSING = u"results/2099-99-99_不存在的件.txt"
+NEW_OF_PAIR = u"results/2026-12-07_P2-⑪附28_rho阶梯_E16phi050_附26同点位复跑验六位印面n227_pricing_gap_ladder28.txt"
+
+RED_ROADS = [
+    dict(id=u"R1", name=u"串册 · 弱理由册的条目硬塞进硬理由册", kind=u"patch",
+         patch=u'_E = [e for e in G.EXEMPTIONS_WEAK if e["kind"] == u"全档" and u"附26_" in e["file"]][0]\n'
+               u"G.EXEMPTIONS_HARD = list(G.EXEMPTIONS_HARD) + [_E]\n",
+         effect=u"sum(1 for e in G.EXEMPTIONS_HARD if e is _E) == 1",
+         rc=1, lines=82, own=u"应入**弱理由册**",
+         must=(u"🚨串册：2026-12-07_P2-⑪附26", u"比值 1.34"),
+         must_not=(u"串册 0 条 · 无法归类 0 条",)),   # 禁字一律取点名形式（尺子丙在册）
+    dict(id=u"R2", name=u"串册 · 硬理由册的条目硬塞进弱理由册", kind=u"patch",
+         patch=u'_E = [e for e in G.EXEMPTIONS_HARD if e["kind"] == u"全档" and u"附27_" in e["file"]][0]\n'
+               u"G.EXEMPTIONS_WEAK = list(G.EXEMPTIONS_WEAK) + [_E]\n",
+         effect=u"sum(1 for e in G.EXEMPTIONS_WEAK if e is _E) == 1",
+         rc=1, lines=82, own=u"应入**硬理由册**",
+         must=(u"🚨串册：2026-12-07_P2-⑪附27", u"比值 0.14"),
+         must_not=(u"串册 0 条 · 无法归类 0 条",)),   # 同上
+    dict(id=u"R3", name=u"拆掉附7 全档在册 ⇒ 同件剔档行降幅取不出", kind=u"patch",
+         patch=u'G.EXEMPTIONS_HARD = [e for e in G.EXEMPTIONS_HARD\n'
+               u'                     if not (e["kind"] == u"全档" and u"附7_" in e["file"])]\n',
+         effect=u"len(G.EXEMPTIONS_HARD) == 5",
+         rc=1, lines=86, own=u"降幅取不出（该条 `decline` 为空",
+         must=(u"🚨无法归类：2026-12-05_P2-⑪附7",),
+         must_not=(u"该件表 3 印面位宽取不出", u"串册 0 条 · 无法归类 0 条")),
+    dict(id=u"R4", name=u"造一条库外自造件 ⇒ 表 3 印面位宽取不出", kind=u"patch",
+         patch=u'G.EXEMPTIONS_HARD = list(G.EXEMPTIONS_HARD) + [dict(\n'
+               u'    file=u"%s", kind=u"全档", side=u"B", inv_p=1, tot_p=36, inv_r=0,\n'
+               u'    flag_p=u"否", flag_r=u"是", diff_p=0.001,\n'
+               u'    decline=u"rho 1\\u21922 印面 0.010000\\u21920.009000 印面 4 位同为 0.0100", why=u"机制自测")]\n' % FAKE_FILE,
+         effect=u"len(G.EXEMPTIONS_HARD) == 7",
+         rc=1, lines=83, own=u"该件表 3 印面位宽取不出",
+         must=(u"🚨无法归类：" + FAKE_FILE,),
+         must_not=(u"降幅取不出（该条 `decline` 为空", u"串册 0 条 · 无法归类 0 条")),
+    dict(id=u"R5", name=u"只把硬册棘轮 rows 6 改 7 ⇒ 册级红而总账仍绿", kind=u"patch",
+         patch=u"G.EXEMPTION_BASELINE_HARD = dict(rows=7, files=3, decline_pairs=3)\n",
+         effect=u'G.EXEMPTION_BASELINE_HARD["rows"] == 7',
+         rc=1, lines=81, own=u"棘轮基线（写死在册）= 7 条 / 3 件 / 3 枚",
+         must=(u"硬理由册", u"🚨对不上", u"基线（写死在册）= 8 条 / 4 件 / 4 枚 ⇒ 对得上"),
+         must_not=(u"🚨串册", u"🚨无法归类")),   # ⭐本条第一次跑就抓到裸写「无法归类」被健康行命中（尺子丙）
+    dict(id=u"R6", name=u"库外（git 不可用）+ 空扫描集 ⇒ 一条读数都不印", kind=u"argv",
+         argv=(), outside=True, rc=2, lines=3, own=u"🚨扫描集为空（来源 = 「工作树列举",
+         must=(u"🚨口径降级点名",), must_not=(u"串册",)),
+    dict(id=u"R7", name=u"--extra 指一份读不到的件 ⇒ 一条都不跑", kind=u"argv",
+         argv=("--extra", MISSING), rc=2, lines=2, own=u"🚨--extra 指的文件读不到",
+         must=(u"退出码取 2 = 操作错误",), must_not=(u"E 段判据绿",)),
+    dict(id=u"R8", name=u"--pair 指一份读不到的旧件 ⇒ 拒算不许拿半份件出结论", kind=u"argv",
+         argv=("--pair", NEW_OF_PAIR, str(ROOT / MISSING)), rc=2, lines=3, own=u"🚨旧件 读不到",
+         must=(u"表 3 逐格对账",), must_not=(u"同格对数",)),
+    dict(id=u"G0", name=u"正对照 · 一字未 patch 必须复绿（证明红全在 patch 里不在文件里）",
+         kind=u"patch", patch=u"", effect=u"True", rc=0, lines=72,
+         own=u"→ 在册豁免逐条命中 ⇒ E 段判据绿（exit 0）",
+         must=(u"串册 0 条 · 无法归类 0 条", u"三者逐数相等"),
+         must_not=(u"🚨串册", u"🚨无法归类", u"🚨对不上", u"不逐数相等", u"🚨见下面逐条点名")),
+]
+
+
+def _road_run(rd, tmpdir=None):
+    """跑一条红路 ⇒ `(rc, stdout)`。patch 类走子进程 `-c`（一个进程只造一个红，跑完即弃）；
+    argv 类走真实脚本本体（`outside=True` 先把脚本副本放进一个不在任何 git 库里的临时目录）。"""
+    if rd["kind"] == "patch":
+        code = (RED_PATCH_BOOT.replace("@TOOLS@", str(Path(__file__).resolve().parent))
+                .replace("@PATCH@", rd["patch"]).replace("@EFFECT@", rd["effect"]))
+        p = subprocess.run([sys.executable, "-c", code], capture_output=True, cwd=str(ROOT))
+        return p.returncode, p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
+    script = Path(__file__).resolve()
+    cwd = str(ROOT)
+    if rd.get("outside"):
+        (Path(tmpdir) / "tools").mkdir(parents=True, exist_ok=True)
+        shutil.copy(str(script), str(Path(tmpdir) / "tools" / script.name))
+        script = Path(tmpdir) / "tools" / script.name
+        cwd = str(tmpdir)
+    p = subprocess.run([sys.executable, str(script)] + list(rd["argv"]), capture_output=True, cwd=cwd)
+    return p.returncode, p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
+
+
+def run_self_red():
+    """`--self-red` = 在册红路一条命令重跑 + 判据字面本身过机检（尺子甲专属串 / 尺子乙 patch 生效）。"""
+    reds = [r for r in RED_ROADS if r["id"] != u"G0"]
+    patches = [r for r in RED_ROADS if r["kind"] == u"patch" and r["id"] != u"G0"]
+    print(u"── 红路在册回归（--self-red · 第一百二十八刀 · 一个子进程只造一个红 · 期望值 = 第一百二十七刀实测照登）──")
+    print(u"  在册红路 %d 条（patch 类 %d · argv 类 %d）+ 正对照 1 条（一字未 patch 必须 rc=0）"
+          % (len(reds), len(patches), len(reds) - len(patches)))
+    print(u"  退出码口径：1 = 判据红 · 2 = 操作错误 · 9 = patch 没落到真名上（尺子乙）⇒ 三者不许混")
+    got = {}
+    tmp = tempfile.mkdtemp(prefix="gv_selfred_")
+    try:
+        for rd in RED_ROADS:                      # 一个进程只造一个红 ⇒ 不存在跨 case 残留
+            got[rd["id"]] = _road_run(rd, tmp)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    bad = []
+    for rd in RED_ROADS:
+        rc, out, err = got[rd["id"]]
+        why = []
+        if rc != rd["rc"]:
+            why.append(u"退出码 %d ≠ 期望 %d%s" % (rc, rd["rc"], u"（尺子乙抓到：patch 没落到真名上）" if rc == 9 else u""))
+        n = out.count(u"\n")
+        if n != rd["lines"]:
+            why.append(u"stdout %d 行 ≠ 期望 %d 行" % (n, rd["lines"]))
+        miss = [m for m in rd["must"] if m not in out]
+        if miss:
+            why.append(u"点名缺 = %s" % u" · ".join(miss))
+        bite = [m for m in rd.get("must_not", ()) if m in out]
+        if bite:
+            why.append(u"禁字现形 = %s" % u" · ".join(bite))
+            for m in bite:
+                for i, ln in enumerate(out.split(u"\n"), 1):
+                    if m in ln:
+                        why.append(u"尺子丙：第 %d 行命中禁字「%s」：该串%s ⇒ 命中行 %s" % (
+                            i, m,
+                            u"也在正对照健康面（⇒ 断言比判决树更严，换成点名形式或删掉）"
+                            if m in got[u"G0"][1]
+                            else u"不在正对照健康面（⇒ 禁的是别的支路，坐实走错支路）",
+                            ln.strip()[:110]))
+                        break
+        if err.strip():
+            why.append(u"stderr %d 字节（这八条在册读数当时都是 0 字节）" % len(err.encode("utf-8")))
+        if why:
+            bad.append(u"%s：%s" % (rd["id"], u" ｜".join(why)))
+        print(u"  %s %-40s rc=%-1d(期%-1d) %d行(期%d) 点名%d/%d 禁字%d ⇒ %s"
+              % (rd["id"], rd["name"][:40], rc, rd["rc"], n, rd["lines"],
+                 len(rd["must"]) - len(miss), len(rd["must"]), len(bite), u"过" if not why else u"🚨" + u" ｜".join(why)))
+    # ── 尺子甲：专属串交叉 = 判据字面本身过机检（命中点名 ≠ 命中通用字面）──
+    own_hit = [rd["id"] for rd in RED_ROADS if outs_get(got, rd["id"]).count(rd["own"]) == 0]
+    leak = []
+    for rd in RED_ROADS:
+        for other in RED_ROADS:
+            if other["id"] == rd["id"]:
+                continue
+            if rd["own"] in outs_get(got, other["id"]):
+                leak.append(u"%s 的专属串出现在 %s 里" % (rd["id"], other["id"]))
+    print(u"  ── 尺子甲 · 专属串交叉（本刀真正的新增量）：专属串没命中自身 %d 条 ｜跨条串味 %d 处 ⇒ 都为 0 才算这 %d 个串真在点名"
+          u"（裸「🚨」「对不上」这类通用字面一进这条就被拦下 = 第一百二十七刀第八次第三口的成因）"
+          % (len(own_hit), len(leak), len(RED_ROADS)))
+    for x in own_hit + leak:
+        print(u"    🚨%s" % x)
+    nine = [rd["id"] for rd in patches if got[rd["id"]][0] == 9]
+    print(u"  ── 尺子乙 · patch 生效自检：patch 类 %d 条里拿到达退码 9 的 %d 条 ⇒ 0 才算 patch 真落在被读的那个名字上"
+          u"（第一百二十七刀第八次第二口 = 把 patch 打在多一个 S 的孤儿名上、拿到 rc=0 冒充「机制不成立」）"
+          % (len(patches), len(nine)))
+    for r in RED_ROADS:
+        if r["kind"] == u"patch" and r["id"] != u"G0":
+            print(u"    %s effect = %s ⇒ 生效" % (r["id"], r["effect"]))
+    bad += [u"尺子甲：专属串没命中自身 = %s" % u" · ".join(own_hit)] if own_hit else []
+    bad += [u"尺子甲：跨条串味 = %s" % u" · ".join(leak)] if leak else []
+    bad += [u"尺子乙：patch 未生效 = %s" % u" · ".join(nine)] if nine else []
+    if bad:
+        print(u"  🚨红路在册回归未过 %d 处 ⇒ 判据红（exit 1）：这些红路是「改错了东西」的凭据，"
+              u"它们不红就是判据失效，不许把这一段从 fail 里摘出去灭灯" % len(bad))
+        for b in bad:
+            print(u"    %s" % b)
+        return 1
+    print(u"  → 红路在册回归 = %d 条红路 + 1 条正对照 ⇒ %d/%d 全过 ⇒ 判据绿（exit 0）"
+          u"（门数仍是六道，红路本身跑的是默认路与三条操作错误路，归档件一个字节没碰）"
+          % (len(reds), len(RED_ROADS), len(RED_ROADS)))
+    return 0
+
+
+def outs_get(got, rid):
+    """从 `(rc, stdout, stderr)` 里取 stdout —— 只为尺子甲读字面，不另存一份真源。"""
+    return got[rid][1]
+
+
 def main(argv=None):
     """⭐第一百二十五刀（候选②另一半）：`main` 从此只做一层崩兜底，读数逻辑整体搬进 `run()`（一字未动）。
     未预期异常 ⇒ traceback 照进 stderr（诊断不许因为换码而丢）+ stdout 点名一行 + 取 `2`；`1` 只由 `run()` 里的
@@ -625,7 +822,7 @@ def main(argv=None):
 def run(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     try:
-        extra, pair = parse_opts(argv)
+        extra, pair, self_red = parse_opts(argv)
     except ValueError as e:
         print(u"🚨参数用法错误：%s" % e)
         print(USAGE)
@@ -654,6 +851,10 @@ def run(argv=None):
         guards.append(u"扫描集为空")
     if guards:
         return 2
+    # ⭐第一百二十八刀（上一刀候选①）= 红路在册回归。分支放在两道闸**之后** ⇒ 退化环境里先取 2 = 操作错误，
+    #   不会拿「九条红路全红」冒充「判据红」= 第一百二十四刀「rc 说了算」的同一条口径。
+    if self_red:
+        return run_self_red()
     print("口径：只用表 3 那一列**按该件自家印面位宽**复算逆序对数/判定/首尾差，与自检行印的面值对账；该位宽下相等不算逆序；剔档 = 去掉 rho=1。")
     # 第一百一十四刀旧口径（位宽写死 4 位；第一百二十一道出口 A 后对新那一代就是错数 ⇒ 现算，旧句照登于此）：
     # print("口径：只用印面 4 位列复算逆序对数/判定/首尾差，与自检行印的 6 位内部值对账；4 位下相等不算逆序；剔档 = 去掉 rho=1。")
