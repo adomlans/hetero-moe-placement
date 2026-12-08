@@ -892,6 +892,163 @@ def exit_surface_audit(tools_dir=None):
     return tally
 
 
+def ruler_own_cross(roads, got):
+    u"""尺子甲【专属串交叉】＝判据字面本身过机检（命中点名 ≠ 命中通用字面）。
+
+    第一百三十三刀（候选④附）：这一段连同原注释整体从 `run_self_red` 搬进函数 —— 判据一字未动，
+    搬动只为让**元红路（尺子的尺子）**能在不扰动真读数的前提下驱动同一段代码：探针改的是「尺子甲的输入」
+    （在册册 / 当轮读数），断言的是「缺陷必须被抓到且点名」。返回 `(own_hit, leak, reg_ok, stale, n_reg)`。
+    """
+    own_hit = [rd["id"] for rd in roads if outs_get(got, rd["id"]).count(rd["own"]) == 0]
+    # ⭐第一百三十二刀：在册红路开始**故意互含** —— R11/R12 就是把 R6/R7 的理由叠起来造的双因 / 三因面
+    #   ⇒「本条 own 出现在别条输出里」不再一律是事故。但有意包含必须**在册登记**（own_also_in），
+    #   且登记要能过期：登记了而那条输出里其实没有本条 own ⇒ 这条登记是死的 = stale ⇒ 与串味同判。
+    #   ⇒ 尺子甲从「零容忍」改成「零容忍 + 在册豁免逐条兑现」= E 段豁免册（第一百一十五刀）同一条口径，
+    #     不是把尺子放松，是把「放松了什么」写进册里让人能逐条查。
+    leak, reg_ok, stale, n_reg = [], [], [], 0
+    for rd in roads:
+        also = list(rd.get(u"own_also_in", ()))
+        n_reg += len(also)
+        for other in roads:
+            if other["id"] == rd["id"]:
+                continue
+            if rd["own"] in outs_get(got, other["id"]):
+                if other["id"] in also:
+                    reg_ok.append(u"%s→%s" % (rd["id"], other["id"]))
+                else:
+                    leak.append(u"%s 的专属串出现在 %s 里" % (rd["id"], other["id"]))
+        for oid in also:
+            if oid not in got:
+                stale.append(u"%s 登记「own 也在 %s 现形」而 %s 不在册 ⇒ 过期登记" % (rd["id"], oid, oid))
+            elif rd["own"] not in outs_get(got, oid):
+                stale.append(u"%s 登记「own 也在 %s 现形」而 %s 输出里没有 ⇒ 过期登记（这条登记在替一个已消失的行为占名额）"
+                             % (rd["id"], oid, oid))
+
+    return own_hit, leak, reg_ok, stale, n_reg
+
+
+
+def ruler_exit2_diff(face, baseline):
+    u"""尺子丁【rc=2 出口面棘轮】的比对半段：现算面 vs 基线 ⇒ 逐文件逐函数全等才返回空清单。
+
+    第一百三十三刀：整体从 `run_self_red` 搬进函数（判据一字未动），与尺子甲同因 —— 元红路要能在进程内
+    直接对「现算面」注入已知缺陷（多一枚出口 / 基线多一枚 / 基线改一个数）而不必嵌套跑本子命令。
+    """
+    d_off = []
+    for fn in sorted(set(face) | set(baseline)):
+        now, base = face.get(fn, {}), baseline.get(fn, {})
+        if fn not in baseline:
+            d_off.append(u"%s 现算 %d 处（%s）而册内没有这个文件 ⇒ 新增取 2 出口没进基线"
+                         % (fn, sum(now.values()), u" · ".join(u"%s=%d" % (k, v) for k, v in sorted(now.items()))))
+        elif fn not in face:
+            d_off.append(u"%s 册内登记 %d 处而现算取不到 ⇒ 册在替一个已消失的面占名额" % (fn, sum(base.values())))
+        else:
+            for k in sorted(set(now) | set(base)):
+                if now.get(k, 0) != base.get(k, 0):
+                    d_off.append(u"%s/%s 现算 %d ≠ 基线 %d" % (fn, k, now.get(k, 0), base.get(k, 0)))
+
+    return d_off
+
+# 第一百三十三刀（候选④附 · 元红路进册）：上一刀给「判据」造了红路，本刀给**尺子**造红路 ——
+#   尺子甲/丁的断言若恒真（例如比对函数写错、永远返回空清单），上面所有的绿字都会静默变成零信息量。
+#   形态与在册红路同构：每枚探针把**已知缺陷**注入尺子的输入，断言 = 缺陷必须被抓到且点名逐字命中；
+#   另配良性探针（不注入 ⇒ 必须零判红），否则「探针恒红」也是一种失效。全部探针在 `--self-red` 进程内跑。
+META_PROBES = [
+    dict(id=u"M0a", name=u"良性 · 不扰动 ⇒ 尺子丁必须零判红", kind=u"benign-ding", benign=True,
+         expect=u"", n_expect=0),
+    dict(id=u"M0b", name=u"良性 · 不扰动 ⇒ 尺子甲必须零判红", kind=u"benign-jia", benign=True,
+         expect=u"", n_expect=0),
+    # 尺子丁三枚：现算面多一枚未登记出口 / 基线多登记一个已消失的面 / 基线把某个函数的条数改 1
+    dict(id=u"M1", name=u"丁 · 多一枚未登记的取 2 出口", kind=u"ghost-file", benign=False,
+         expect=u"而册内没有这个文件", n_expect=1),
+    dict(id=u"M2", name=u"丁 · 基线登记一个现算取不到的文件", kind=u"ghost-baseline", benign=False,
+         ghost_file=u"gone_face.py", ghost_tally={u"ghost": 1},
+         expect=u"册在替一个已消失的面占名额", n_expect=1),
+    dict(id=u"M3", name=u"丁 · 基线把 run 的条数改 1", kind=u"count-off", benign=False,
+         fn=u"run", delta=-1, expect=u"≠ 基线", n_expect=1),
+    # 尺子甲两枚：撤掉一条在册豁免（⇒ 按构造必然串味）/ 凭空登记一条不存在的兑现（⇒ 过期登记）
+    dict(id=u"M4", name=u"甲 · 撤掉 R7 的在册豁免", kind=u"unregister", benign=False, rid=u"R7",
+         expect=u"的专属串出现在", n_expect=2),
+    dict(id=u"M5", name=u"甲 · 凭空登记 R8 的 own 也在 R2 现形", kind=u"bogus-register", benign=False,
+         rid=u"R8", add=u"R2", expect=u"过期登记", n_expect=1),
+]
+
+
+def run_meta_probes(roads, got, face):
+    u"""尺子的尺子（第一百三十三刀 · 候选④附）：在册元红路一条命令重跑。
+
+    每枚探针只动**尺子的输入**（当轮读数 `got` / `face`、在册册、基线），一个字都不动真件、不起子进程、
+    也绝不嵌套 `--self-red`（嵌套会把尺子甲对全册的交叉检查套娃递归）。判据：注红探针必须抓到且点名，
+    良性探针必须零判红；两者一律以「判红处数 == 在册期望数」为准（多抓一处也算未过，防探针钝到通吃）。
+    """
+    def roads_with(rid, field, add=None, drop=False):
+        """在册红路的**影子副本**：只改探针要注入的那一处字段，真册一个字不动。"""
+        rs = [dict(r) for r in roads]
+        for r in rs:
+            if r[u"id"] == rid:
+                if drop:
+                    r.pop(field, None)
+                else:
+                    r[field] = tuple(list(r.get(field, ())) + [add])
+        return rs
+
+    outs, bad, passed = [], [], 0
+    tmp = Path(tempfile.mkdtemp(prefix=u"gv_metared_"))
+    work = tmp / u"work"        # 注红探针的临时 tools 目录：单独一层 ⇒ 父目录是本次新建的，不受 /tmp 残留影响
+    work.mkdir(parents=True, exist_ok=True)
+    try:
+        for pb in META_PROBES:
+            diff = []
+            if pb[u"kind"] == u"benign-ding":
+                diff = ruler_exit2_diff(face, EXIT2_BASELINE)
+            elif pb[u"kind"] == u"benign-jia":
+                oh, lk, rg, st, nr = ruler_own_cross(roads, got)
+                diff = oh + lk + st
+            elif pb[u"kind"] == u"ghost-file":
+                me = Path(__file__).resolve()      # 真件副本进临时目录 ⇒ 已登记的那枚文件面保持全等，只多一枚幽灵
+                shutil.copy(str(me), str(work / me.name))
+                (work / u"ghost_exit2.py").write_text(u"def f():\n    return 2\n", encoding=u"utf-8")
+                diff = ruler_exit2_diff(exit_surface_audit(work), EXIT2_BASELINE)
+            elif pb[u"kind"] == u"ghost-baseline":
+                base = dict(EXIT2_BASELINE)
+                base[pb[u"ghost_file"]] = dict(pb[u"ghost_tally"])
+                diff = ruler_exit2_diff(face, base)
+            elif pb[u"kind"] == u"count-off":
+                base = dict(EXIT2_BASELINE)
+                base[Path(__file__).name] = dict(base[Path(__file__).name])
+                base[Path(__file__).name][pb[u"fn"]] = base[Path(__file__).name][pb[u"fn"]] + pb[u"delta"]
+                diff = ruler_exit2_diff(face, base)
+            elif pb[u"kind"] == u"unregister":
+                oh, lk, rg, st, nr = ruler_own_cross(
+                    roads_with(pb[u"rid"], u"own_also_in", drop=True), got)
+                diff = oh + lk + st
+            elif pb[u"kind"] == u"bogus-register":
+                oh, lk, rg, st, nr = ruler_own_cross(
+                    roads_with(pb[u"rid"], u"own_also_in", pb[u"add"]), got)
+                diff = oh + lk + st
+            else:
+                bad.append(u"%s：探针类型 %s 不在册 ⇒ 探针本身失效" % (pb[u"id"], pb[u"kind"]))
+                outs.append(u"%s %-30s 🚨探针类型不在册" % (pb[u"id"], pb[u"name"][:30]))
+                continue
+            hits = [x for x in diff if pb[u"expect"] and pb[u"expect"] in x] if pb[u"expect"] else []
+            ok = len(diff) == pb[u"n_expect"] and len(hits) == pb[u"n_expect"]
+            if ok:
+                passed += 1
+            else:
+                bad.append(u"%s（%s）：判红 %d 处（期望 %d）点名命中 %d 处（期望 %d 且须含「%s」）%s"
+                           % (pb[u"id"], pb[u"name"], len(diff), pb[u"n_expect"], len(hits),
+                              pb[u"n_expect"], pb[u"expect"] or u"（良性 ⇒ 不许有判红）",
+                              (u" ｜实收：%s" % u" · ".join(x[:70] for x in diff)) if diff else u""))
+            outs.append(u"%s %-30s %s 判红%d(期%d) 点名%d/%d ⇒ %s"
+                        % (pb[u"id"], pb[u"name"][:30],
+                           u"良性" if pb[u"benign"] else u"注红",
+                           len(diff), pb[u"n_expect"], len(hits), pb[u"n_expect"],
+                           u"过" if ok else u"🚨" + u" ｜".join(b for b in bad if b.startswith(pb[u"id"]))))
+    finally:
+        shutil.rmtree(str(tmp), ignore_errors=True)
+    return bad, outs, passed
+
+
 def run_self_red():
     """`--self-red` = 在册红路一条命令重跑 + 判据字面本身过机检（尺子甲专属串 / 尺子乙 patch 生效）。"""
     reds = [r for r in RED_ROADS if r["id"] != u"G0"]
@@ -940,30 +1097,9 @@ def run_self_red():
               % (rd["id"], rd["name"][:40], rc, rd["rc"], n, rd["lines"],
                  len(rd["must"]) - len(miss), len(rd["must"]), len(bite), u"过" if not why else u"🚨" + u" ｜".join(why)))
     # ── 尺子甲：专属串交叉 = 判据字面本身过机检（命中点名 ≠ 命中通用字面）──
-    own_hit = [rd["id"] for rd in RED_ROADS if outs_get(got, rd["id"]).count(rd["own"]) == 0]
-    # ⭐第一百三十二刀：在册红路开始**故意互含** —— R11/R12 就是把 R6/R7 的理由叠起来造的双因 / 三因面
-    #   ⇒「本条 own 出现在别条输出里」不再一律是事故。但有意包含必须**在册登记**（own_also_in），
-    #   且登记要能过期：登记了而那条输出里其实没有本条 own ⇒ 这条登记是死的 = stale ⇒ 与串味同判。
-    #   ⇒ 尺子甲从「零容忍」改成「零容忍 + 在册豁免逐条兑现」= E 段豁免册（第一百一十五刀）同一条口径，
-    #     不是把尺子放松，是把「放松了什么」写进册里让人能逐条查。
-    leak, reg_ok, stale, n_reg = [], [], [], 0
-    for rd in RED_ROADS:
-        also = list(rd.get(u"own_also_in", ()))
-        n_reg += len(also)
-        for other in RED_ROADS:
-            if other["id"] == rd["id"]:
-                continue
-            if rd["own"] in outs_get(got, other["id"]):
-                if other["id"] in also:
-                    reg_ok.append(u"%s→%s" % (rd["id"], other["id"]))
-                else:
-                    leak.append(u"%s 的专属串出现在 %s 里" % (rd["id"], other["id"]))
-        for oid in also:
-            if oid not in got:
-                stale.append(u"%s 登记「own 也在 %s 现形」而 %s 不在册 ⇒ 过期登记" % (rd["id"], oid, oid))
-            elif rd["own"] not in outs_get(got, oid):
-                stale.append(u"%s 登记「own 也在 %s 现形」而 %s 输出里没有 ⇒ 过期登记（这条登记在替一个已消失的行为占名额）"
-                             % (rd["id"], oid, oid))
+    # 第一百三十三刀（候选④附）：上面那 24 行（含原注释）整体搬进 `ruler_own_cross`，判据一字未动 ——
+    #   搬动只为让元红路探针能驱动同一段比对。旧措辞与逐行判据照登在该函数体内，本行以下只剩调用。
+    own_hit, leak, reg_ok, stale, n_reg = ruler_own_cross(RED_ROADS, got)
     # 第一百三十二刀旧措辞（照登不删 · 那一版没有「有意包含」这一档 ⇒ 多因面按构造必然被判成串味）：
     # print(u"  ── 尺子甲 · 专属串交叉（本刀真正的新增量）：专属串没命中自身 %d 条 ｜跨条串味 %d 处 ⇒ 都为 0 才算这 %d 个串真在点名"...)
     print(u"  ── 尺子甲 · 专属串交叉（第一百三十二刀起加一档在册豁免）：专属串没命中自身 %d 条 ｜跨条串味 %d 处 "
@@ -993,18 +1129,8 @@ def run_self_red():
     face = exit_surface_audit()
     tot = sum(sum(v.values()) for v in face.values())
     base_tot = sum(sum(v.values()) for v in EXIT2_BASELINE.values())
-    d_off = []
-    for fn in sorted(set(face) | set(EXIT2_BASELINE)):
-        now, base = face.get(fn, {}), EXIT2_BASELINE.get(fn, {})
-        if fn not in EXIT2_BASELINE:
-            d_off.append(u"%s 现算 %d 处（%s）而册内没有这个文件 ⇒ 新增取 2 出口没进基线"
-                         % (fn, sum(now.values()), u" · ".join(u"%s=%d" % (k, v) for k, v in sorted(now.items()))))
-        elif fn not in face:
-            d_off.append(u"%s 册内登记 %d 处而现算取不到 ⇒ 册在替一个已消失的面占名额" % (fn, sum(base.values())))
-        else:
-            for k in sorted(set(now) | set(base)):
-                if now.get(k, 0) != base.get(k, 0):
-                    d_off.append(u"%s/%s 现算 %d ≠ 基线 %d" % (fn, k, now.get(k, 0), base.get(k, 0)))
+    # 第一百三十三刀：同上 —— 比对半段搬进 `ruler_exit2_diff`（判据一字未动），现算面与总数打印留在原位。
+    d_off = ruler_exit2_diff(face, EXIT2_BASELINE)
     print(u"  ── 尺子丁 · rc=2 出口面棘轮（第一百三十二刀 · 全静态 AST 现算）：全库取 2 的出口 = %d 处，"
           u"基线（写死在册）= %d 处 ⇒ 逐文件逐函数全等才算过：「跑不成」的出口每多一处，"
           u"就多一个能冒充「判据红」的口子（第一百二十五刀那一口 = 崩掉拿 2 冒充 1）"
@@ -1016,6 +1142,18 @@ def run_self_red():
               u" · ".join(u"%s=%d" % (k, v) for k, v in sorted(face[fn].items()))))
     for x in d_off:
         print(u"    🚨%s" % x)
+    # ── 尺子的尺子 · 元红路在册回归（第一百三十三刀 · 候选④附）：进程内跑，零子进程 ──
+    meta_bad, meta_outs, meta_pass = run_meta_probes(RED_ROADS, got, face)
+    n_benign = sum(1 for p in META_PROBES if p[u"benign"])
+    print(u"  ── 尺子的尺子 · 元红路在册回归（第一百三十三刀 · 进程内零子进程）：在册探针 %d 枚 = 良性 %d 枚"
+          u"（不扰动 ⇒ 必须零判红）+ 注红 %d 枚（已知缺陷 ⇒ 必须抓到且点名）⇒ 全过 %d/%d 才算上面那几把尺子"
+          u"真在比对（红路的红路从此不活在 /tmp 一次性脚本里，改坏尺子甲/丁 ⇒ 本段直接 exit 1）"
+          % (len(META_PROBES), n_benign, len(META_PROBES) - n_benign, meta_pass, len(META_PROBES)))
+    for ln in meta_outs:
+        print(u"    %s" % ln)
+    for x in meta_bad:
+        print(u"    🚨元红路 %s" % x)
+    bad += [u"尺子的尺子：元红路探针未过 = %s" % u" ｜".join(meta_bad)] if meta_bad else []
     bad += [u"尺子甲：专属串没命中自身 = %s" % u" · ".join(own_hit)] if own_hit else []
     bad += [u"尺子甲：跨条串味 = %s" % u" · ".join(leak)] if leak else []
     bad += [u"尺子甲·补1 own 与本条点名串同源 = %s" % u" ｜".join(v1)] if v1 else []
