@@ -150,8 +150,11 @@ def _sha7_reachable(tok):
         return False
     return r.stdout.strip() in _ref_commits()
 
-def _sha7_in_line(line):
-    out = []
+def _sha7_iter(line):
+    """逐枚产出「恰好 7 位十六进制」候选 = (短码, 起点, 终点)。排除口径四条一字未动：
+    不挨下划线 · 全十进制不算（GitHub 工单号）· 科学计数法中段不算（右不挨 hex 由 HEX7_RX 的断言负责）。
+    ⭐第一百三十刀把它从 `_sha7_in_line` 里抽出来给形态归类复用 —— 抽函数不是重构癖，是要**不允许出现
+    两套候选口径**：判红扫一套、归类再扫另一套的话，归类就能靠「少扫一处」把红悄悄吞掉。"""
     for m in HEX7_RX.finditer(line):
         tok, a, b = m.group(0), m.start(), m.end()
         if line[a - 1:a] == "_" or line[b:b + 1] == "_":
@@ -160,18 +163,73 @@ def _sha7_in_line(line):
             continue
         if line[b:b + 1] in "+-" or re.search(r"\d\.$", line[:a]):
             continue
-        out.append(tok)
-    return out
+        yield tok, a, b
+
+def _sha7_in_line(line):
+    return [t for t, _a, _b in _sha7_iter(line)]
+
+# ── 形态归类（第一百三十刀 · 上一刀候选④ · ⭐只报不判）───────────────────────────
+# 它抓的虫（实测凭据）：第一百二十八刀同族缺陷第十一次 —— 我把 git diff 的 index 行原文抄进台账散文，
+#   那一行里的两枚 7 位是 **blob 短码**而不是 commit ⇒ 本条判据（只认 `^{commit}` 且从任一 ref 可达）
+#   当然判红。判红本身没错，缺的是另一半：红面上只有一条通用修法（「现算换成可达值」/「三类既成事实才准
+#   进豁免册」），而对这一类**两句修法都是错的** —— blob 换不成可达 commit，「抄写方式不当」更不是既成事实。
+#   以前「认出它不是 commit + 给出拆开写的修法」只有人在读时才做 ⇒ 本刀把这另一半变成机检。
+# 🚨立场（这一段的承重墙，源码写一条、红灯现场印一条）：形态归类**只决定修法那一行怎么说** ——
+#   不许改判红条件、不许自动进 `SHA7_EXEMPT`、不许改「候选 / 可达 / 不可达」任何一处计数。
+#   理由 = 若形态能免检，谁都能在一枚真抄错的 commit 前面写一句 index 把它洗成合法 ⇒ 这条尺子当场自废。
+#   配套取向 = 归类拿不准时一律落到「类 B 散文抄值」走通用修法（宁可让人多查一眼，不放过一枚真错值）。
+MORPH_FORMS = [
+    ("A1", "git 的 index 行（该行 7 位 = blob 短码）",
+     lambda line, a, b: "index " in line[:a]),
+    ("A2", "tree/blob 对象行（ls-files -s · ls-tree · cat-file 的输出）",
+     lambda line, a, b: bool(re.search(r"\b(?:tree|blob)\s+$", line[:a]))),
+    ("A3", "git diff --raw 的冒号七段（mode + 两个 blob 短码）",
+     lambda line, a, b: bool(re.match(r"^:\d{6}\s+\d{6}\s", line))),
+    ("A4", "两段 hex 用 .. 连写（old..new 这个 diff 签名）",
+     lambda line, a, b: bool(re.match(r"^\.\.[0-9a-f]{7}(?![0-9a-f])", line[b:]))
+     or bool(re.search(r"[0-9a-f]{7}\.\.$", line[:a]))),
+    ("A5", "路径段里（a/ 或 b/ 前缀，或紧挨文件扩展名）",
+     lambda line, a, b: line[max(0, a - 2):a] in ("a/", "b/")
+     or bool(re.match(r"^\.(?:md|py|txt|sh|cpp|json)\b", line[b:]))),
+    ("A6", "hunk 段号行（@@ -N,M +N,M @@）",
+     lambda line, a, b: bool(re.match(r"^@@+\s*[-+0-9,]", line))),
+]
+MORPH_NAME = {c: n for c, n, _f in MORPH_FORMS}
+
+def morph_classify(tok, lines_by_loc):
+    """→ (类名, {形态代号: 出处数})。类 A = 该行带 git 元数据形态（多半不是 commit）· 类 B = 散文抄值。
+    纯静态只读已在册的行文本，不起子进程 ⇒ 不挤门 ⑤ 用时。出处按 where:line 逐条计数（同一行两处只算一处，
+    与上面「同一行两处只算一处出处」同一口径）。"""
+    tally = {}
+    for loc in sorted(lines_by_loc):
+        line = lines_by_loc[loc]
+        for code, _name, pred in MORPH_FORMS:
+            for t2, a, b in _sha7_iter(line):
+                if t2 == tok and pred(line, a, b):
+                    tally[code] = tally.get(code, 0) + 1
+                    break
+    return ("A" if tally else "B"), tally
+
+REMEDY_A = ("      对口修法（类 A）= 这一枚多半**不是 commit 短码**，是 git 原始输出被整段抄进仓的痕迹"
+            " ⇒ 修法 = 不抄原文，改成中文叙述（把行号、计数、对象类型拆开写；旧字不删，同一行加括注照登）；"
+            "🚨不许进 SHA7_EXEMPT：豁免册只收「历史改写 / 别的仓 / 非 SHA 词」这三类既成事实，"
+            "「抄写方式不当」不是既成事实。")
+REMEDY_B = ("      对口修法（类 B）= 形态上拿不到任何 git 元数据证据 ⇒ 按下一行通用修法办"
+            "（先现算换成可达值；确属那三类既成事实才准进豁免册并写明理由）。")
 
 def sha7_check():
     no_ex = os.environ.get("GV_NO_EXEMPT") == "1"
     hits = {}
+    hitlines = {}
     srcs_md = srcs_msg = 0
 
     def feed(where, text):
         for ln, line in enumerate(text.split("\n"), 1):
             for tok in _sha7_in_line(line):
-                hits.setdefault(tok, set()).add(f"{where}:{ln}")  # 同一行两处只算一处出处
+                loc = f"{where}:{ln}"
+                hits.setdefault(tok, set()).add(loc)  # 同一行两处只算一处出处
+                # 第一百三十刀：顺手存下行文本，**只给红路的形态归类用**（绿路一行不印 ⇒ 打印面零改）
+                hitlines.setdefault(tok, {})[loc] = line
 
     mds = [f for f in subprocess.run(
         ["git", "-C", str(ROOT), "-c", "core.quotePath=false", "ls-files", "*.md"],
@@ -216,8 +274,18 @@ def sha7_check():
     if bad:
         print(f"  🚨〔D 段附〕不可达**且不在册**的 git 短码 {len(bad)} 个 ⇒ 仓里抄死了一个外人算不出来的 SHA，"
               f"不许 commit / 不许外发:")
+        cls = {t: morph_classify(t, hitlines.get(t, {})) for t in bad}
+        n_a = sum(1 for t in bad if cls[t][0] == "A")
+        print(f"      形态归类（⭐只报不判：判红条件 · 豁免册 · 上面「候选 / 可达 / 不可达」三处计数"
+              f" 一字未动，归类只决定下一行怎么说）= 类 A 非 commit 形态 {n_a} 枚"
+              f" ｜类 B 散文抄值 {len(bad) - n_a} 枚")
         for t in sorted(bad):
             print(f"      · {t}  {bad[t][:4]}{' …' if len(bad[t]) > 4 else ''}")
+            kind, tally = cls[t]
+            det = " · ".join(f"{c} {MORPH_NAME[c]} ×{tally[c]}" for c in sorted(tally)) or \
+                  "无（六条形态规则一条都没命中 ⇒ 按散文抄值办）"
+            print(f"          形态（逐出处计数）= 类 {kind} ｜{det}")
+            print(REMEDY_A if kind == "A" else REMEDY_B)
         print("      修法 = 现算把它换成当前可达的那个（旧值不删，只在同一行加括注照登更正）；"
               "🚨若它属于历史改写/别的仓/非 SHA 词这三类既成事实，才准进 SHA7_EXEMPT 并写明理由。")
         return 1
