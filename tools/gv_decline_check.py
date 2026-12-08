@@ -967,6 +967,50 @@ def ruler_exit2_diff(face, baseline):
 
     return d_off
 
+def ruler_patch_ineffective(patches, got):
+    u"""尺子乙【patch 生效自检】的比对半段：patch 类红路里**拿到退码 9** 的 ⇒ 返回其 id 清单（空 = 全部生效）。
+
+    第一百三十五刀（候选④附之二）：整体从 `run_self_red` 搬进函数，判据一字未动 —— 与尺子甲/丁同因，
+    元红路探针要能在进程内对「当轮读数」注入已知缺陷（把某条 patch 类红路的退码改成 9）而不必嵌套跑本子命令。
+    搬动前原样照登（旧行逐字未改）：`nine = [rd["id"] for rd in patches if got[rd["id"]][0] == 9]`
+    """
+    nine = [rd["id"] for rd in patches if got[rd["id"]][0] == 9]
+    return nine
+
+
+def ruler_forbid_bite(rd, out):
+    u"""尺子丙【禁字现形】的第一半段：该条在册禁字里哪些真出现在**该条自己的印面**里 ⇒ 命中清单。
+
+    第一百三十五刀（候选④附之二）：从 `run_self_red` 的逐条循环里搬出，判据一字未动 —— 与尺子乙同因。
+    搬动前原样照登（旧行逐字未改）：`bite = [m for m in rd.get("must_not", ()) if m in out]`
+    """
+    bite = [m for m in rd.get("must_not", ()) if m in out]
+    return bite
+
+
+def ruler_forbid_lines(rid, bite, got):
+    u"""尺子丙【禁字现形】的第二半段：每枚现形的禁字给一行解释句 ⇒ **只返回那些详情行**。
+
+    第一百三十五刀（候选④附之二）：从 `run_self_red` 的逐条循环里搬出，判据一字未动 —— 搬的只有那段双层
+    `for`（含 `why` 这个局部名，逐行只差缩进层级），`禁字现形 = …` 那一行**摘要**留在调用点 ⇒ 印面一字不动。
+    解释句两支就是尺子丙的判读：该串**也在**正对照健康面 = 断言比判决树更严（禁字选成了通用字面），
+    **不在** = 禁的是别的支路 ⇒ 坐实该条走错支路。
+    """
+    out = got[rid][1]
+    why = []
+    for m in bite:
+        for i, ln in enumerate(out.split(u"\n"), 1):
+            if m in ln:
+                why.append(u"尺子丙：第 %d 行命中禁字「%s」：该串%s ⇒ 命中行 %s" % (
+                    i, m,
+                    u"也在正对照健康面（⇒ 断言比判决树更严，换成点名形式或删掉）"
+                    if m in got[u"G0"][1]
+                    else u"不在正对照健康面（⇒ 禁的是别的支路，坐实走错支路）",
+                    ln.strip()[:110]))
+                break
+    return why
+
+
 # 第一百三十三刀（候选④附 · 元红路进册）：上一刀给「判据」造了红路，本刀给**尺子**造红路 ——
 #   尺子甲/丁的断言若恒真（例如比对函数写错、永远返回空清单），上面所有的绿字都会静默变成零信息量。
 #   形态与在册红路同构：每枚探针把**已知缺陷**注入尺子的输入，断言 = 缺陷必须被抓到且点名逐字命中；
@@ -975,6 +1019,11 @@ META_PROBES = [
     dict(id=u"M0a", name=u"良性 · 不扰动 ⇒ 尺子丁必须零判红", kind=u"benign-ding", benign=True,
          expect=u"", n_expect=0),
     dict(id=u"M0b", name=u"良性 · 不扰动 ⇒ 尺子甲必须零判红", kind=u"benign-jia", benign=True,
+         expect=u"", n_expect=0),
+    # 第一百三十五刀（候选④附之二）：尺子乙/丙也各有良性探针 —— 探针恒红同样是失效，不注入必须零判红
+    dict(id=u"M0c", name=u"良性 · 不扰动 ⇒ 尺子乙必须零判红", kind=u"benign-yi", benign=True,
+         expect=u"", n_expect=0),
+    dict(id=u"M0d", name=u"良性 · 不扰动 ⇒ 尺子丙必须零判红", kind=u"benign-bing", benign=True,
          expect=u"", n_expect=0),
     # 尺子丁三枚：现算面多一枚未登记出口 / 基线多登记一个已消失的面 / 基线把某个函数的条数改 1
     dict(id=u"M1", name=u"丁 · 多一枚未登记的取 2 出口", kind=u"ghost-file", benign=False,
@@ -989,6 +1038,14 @@ META_PROBES = [
          expect=u"的专属串出现在", n_expect=2),
     dict(id=u"M5", name=u"甲 · 凭空登记 R8 的 own 也在 R2 现形", kind=u"bogus-register", benign=False,
          rid=u"R8", add=u"R2", expect=u"过期登记", n_expect=1),
+    # 第一百三十五刀（候选④附之二）：尺子乙一枚（某条 patch 类红路退码改 9 ⇒ 必须点名该条）
+    #   + 尺子丙两枚（该条自己的禁字塞进该条印面 ⇒ 必须点名该串；健康面本有的串登记成禁字 ⇒ 解释句必须走「也在」那一支）
+    dict(id=u"M6", name=u"乙 · 某条 patch 类红路退码改成 9", kind=u"patch-to-nine", benign=False,
+         rid=u"R3", expect=u"R3", n_expect=1),
+    dict(id=u"M7", name=u"丙 · 某条自己的禁字塞进该条印面", kind=u"forbid-inject", benign=False,
+         rid=u"R5", mi=0, expect=u"", n_expect=1),   # expect 运行时现算 = 该条在册 must_not[0]（不把在册字面抄进探针）
+    dict(id=u"M8", name=u"丙·反手 · 健康面本有的串登记成禁字", kind=u"forbid-healthy", benign=False,
+         rid=u"R5", add=u"\u2b50第一百一十五刀起本段是判据", expect=u"也在正对照健康面", n_expect=1),
 ]
 
 
@@ -1009,6 +1066,22 @@ def run_meta_probes(roads, got, face):
                 else:
                     r[field] = tuple(list(r.get(field, ())) + [add])
         return rs
+
+    def road_of(rs, rid):
+        u"""按 id 取一条（真册与影子副本都用它，影子副本之外的字段一个字不动）。"""
+        return [r for r in rs if r[u"id"] == rid][0]
+
+    def got_with(rid, rc=None, extra=None):
+        u"""当轮读数的**影子副本**：只改一条（改退码 / 往该条 stdout 末尾追加一行），真读数一个字不动。
+
+        第一百三十五刀：尺子乙的输入是「各条退码」、尺子丙的输入是「各条 stdout」⇒ 探针注入点就在这两样上，
+        与 `roads_with` 同一条纪律 —— 改影子、不改真读数，探针跑完真印面照登。
+        """
+        gs = dict(got)
+        rc0, out0, err0 = got[rid]
+        gs[rid] = (rc0 if rc is None else rc,
+                   out0 if extra is None else out0 + u"\n" + extra + u"\n", err0)
+        return gs
 
     outs, bad, passed = [], [], 0
     tmp = Path(tempfile.mkdtemp(prefix=u"gv_metared_"))
@@ -1044,6 +1117,25 @@ def run_meta_probes(roads, got, face):
                 oh, lk, rg, st, nr = ruler_own_cross(
                     roads_with(pb[u"rid"], u"own_also_in", pb[u"add"]), got)
                 diff = oh + lk + st
+            elif pb[u"kind"] == u"benign-yi":
+                diff = ruler_patch_ineffective([r for r in roads if r[u"kind"] == u"patch" and r[u"id"] != u"G0"], got)
+            elif pb[u"kind"] == u"benign-bing":
+                diff = []
+                for r0 in roads:
+                    diff += ruler_forbid_lines(r0[u"id"], ruler_forbid_bite(r0, got[r0[u"id"]][1]), got)
+            elif pb[u"kind"] == u"patch-to-nine":
+                diff = ruler_patch_ineffective([r for r in roads if r[u"kind"] == u"patch" and r[u"id"] != u"G0"],
+                                               got_with(pb[u"rid"], rc=9))
+            elif pb[u"kind"] == u"forbid-inject":
+                m = road_of(roads, pb[u"rid"])[u"must_not"][pb[u"mi"]]      # 该条**自己的**在册禁字，现算取 ⇒ 不抄在册字面
+                g1 = got_with(pb[u"rid"], extra=m)                          # 影子读数：把它塞进该条自己的印面
+                diff = ruler_forbid_lines(pb[u"rid"], ruler_forbid_bite(road_of(roads, pb[u"rid"]),
+                                            g1[pb[u"rid"]][1]), g1)
+                pb = dict(pb)                                               # 影子探针：期望点名 = 刚注入的那一枚串
+                pb[u"expect"] = m
+            elif pb[u"kind"] == u"forbid-healthy":
+                rd0 = road_of(roads_with(pb[u"rid"], u"must_not", pb[u"add"]), pb[u"rid"])
+                diff = ruler_forbid_lines(pb[u"rid"], ruler_forbid_bite(rd0, got[pb[u"rid"]][1]), got)
             else:
                 bad.append(u"%s：探针类型 %s 不在册 ⇒ 探针本身失效" % (pb[u"id"], pb[u"kind"]))
                 outs.append(u"%s %-30s 🚨探针类型不在册" % (pb[u"id"], pb[u"name"][:30]))
@@ -1094,19 +1186,10 @@ def run_self_red():
         miss = [m for m in rd["must"] if m not in out]
         if miss:
             why.append(u"点名缺 = %s" % u" · ".join(miss))
-        bite = [m for m in rd.get("must_not", ()) if m in out]
+        bite = ruler_forbid_bite(rd, out)      # 第一百三十五刀：比对半段搬进尺子丙（判据一字未动，旧行照登在函数 docstring）
         if bite:
             why.append(u"禁字现形 = %s" % u" · ".join(bite))
-            for m in bite:
-                for i, ln in enumerate(out.split(u"\n"), 1):
-                    if m in ln:
-                        why.append(u"尺子丙：第 %d 行命中禁字「%s」：该串%s ⇒ 命中行 %s" % (
-                            i, m,
-                            u"也在正对照健康面（⇒ 断言比判决树更严，换成点名形式或删掉）"
-                            if m in got[u"G0"][1]
-                            else u"不在正对照健康面（⇒ 禁的是别的支路，坐实走错支路）",
-                            ln.strip()[:110]))
-                        break
+            why += ruler_forbid_lines(rd["id"], bite, got)   # 同上：详情行搬走，摘要行留在原位 ⇒ 印面一字不动
         if err.strip():
             why.append(u"stderr %d 字节（在册各条当时的读数都是 0 字节）" % len(err.encode("utf-8")))
         if why:
@@ -1136,7 +1219,7 @@ def run_self_red():
           % (len(refs), (u"：" + u" · ".join(refs)) if refs else u""))
     for x in v1 + v2 + v3:
         print(u"    🚨%s" % x)
-    nine = [rd["id"] for rd in patches if got[rd["id"]][0] == 9]
+    nine = ruler_patch_ineffective(patches, got)   # 第一百三十五刀：比对半段搬进尺子乙（判据一字未动，旧行照登在函数 docstring）
     print(u"  ── 尺子乙 · patch 生效自检：patch 类 %d 条里拿到达退码 9 的 %d 条 ⇒ 0 才算 patch 真落在被读的那个名字上"
           u"（第一百二十七刀第八次第二口 = 把 patch 打在多一个 S 的孤儿名上、拿到 rc=0 冒充「机制不成立」）"
           % (len(patches), len(nine)))
