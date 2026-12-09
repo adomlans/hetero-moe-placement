@@ -1,0 +1,189 @@
+2026年 12月 09日 星期三 13:59:14 CST
+== 机器状态 ==
+== 环境指纹 2026-12-09 13:59:14 CST ==
+host=adomlans-System-Product-Name kernel=6.8.0-149-generic arch=x86_64 用户=adomlans
+CPU=Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz
+核：逻辑=12 物理=6 每核线程=2
+lscpu 摘要：CPU(s)=                                 12 On-line CPU(s) list=                    0-11 Model name=                             Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz Thread(s) per core=                     2 Core(s) per socket=                     6 Socket(s)=                              1 CPU max MHz=                            4300.0000 CPU min MHz=                            800.0000 NUMA node0 CPU(s)=                      0-11 
+governor=powersave MHz=4000.053
+loadavg=0.37 0.79 1.14
+loadavg 凭据：procs_running=1 procs_blocked=0 D态任务=0 开机时长=up 3 hours, 46 minutes
+实测核忙（2s 窗口 /proc/stat，与 loadavg 无关的独立口径）= 忙=0.1%（归一到 12 核 = 0.015 核当量，loadavg 首数此刻=0.34）
+内存：总=31.1G 可用=28.3G
+swap：用=0.0G 总=2.0G
+透明大页=always [madvise] never
+磁盘(/)：总块=61126735 可用块=5761897 块大小=4096 ⇒ 可用≈21G【本机挂载表读取阻塞 ⇒ df 不可用，改用 stat -f，见 tree.md §11】
+--- GPU ---
+NVIDIA GeForce RTX 3060, 580.196.07, 12288 MiB, 15 MiB, 210 MHz, 405 MHz, 13.81 W, 40
+--- 工具链 ---
+gcc=11.4.0
+cmake=cmake version 3.22.1
+nvcc=Build cuda_13.3.r13.3/compiler.38244171_0
+cublasLt=lrwxrwxrwx 1 adomlans adomlans 100 Dec  8 20:30 /home/adomlans/opt/cudatk13/lib/libcublasLt.so -> /home/adomlans/miniconda3/envs/dl_lab/lib/python3.11/site-packages/nvidia/cu13/lib/libcublasLt.so.13 lrwxrwxrwx 1 adomlans adomlans 100 Dec  8 20:43 /home/adomlans/opt/cudatk13/lib/libcublasLt.so.13 -> /home/adomlans/miniconda3/envs/dl_lab/lib/python3.11/site-packages/nvidia/cu13/lib/libcublasLt.so.13 
+python=3.11.18 torch=2.15.0+cu132 13.2 True
+--- 内存条标称（dmidecode 需 root ⇒ 拿不到就只报实测带宽）---
+== 被测系统身份（P1/P2 · 缺一不进表 · 口径与第一百三十六刀逐字同）==
+binary          = /home/adomlans/opt/llama.cpp/build/bin/llama-bench
+--version 原文  = version: 1.1.1-dev (build 0, commit 1579b02545274244eb159d204218d8dfab37baf0) built with GNU 11.4.0 for Linux x86_64 
+源码归档        = llamacpp-1579b02545274244eb159d204218d8dfab37baf0.tar.gz sha256=4dbb399c78926173db017bf6305c2293193d6701def327ecb886790ec8016862
+注入的 commit   = 1579b02545274244eb159d204218d8dfab37baf0（CMake -DLLAMA_BUILD_COMMIT；源码树无 .git ⇒ --version 只会印注入值）
+gguf            = olmoe-1b-7b-0924-instruct-q4_k_m.gguf 字节=4213512672 sha256=8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f
+字节账本件现算  = /home/adomlans/.local/share/gv_k/k137/gguf_bytes.json（同一份 gguf_meta.py 重跑 · sha=2b0cb348f290）
+上一件（T3/P2b 对照）= 2026-12-09_D2-①_外部基线_llamacpp_olmoe_q4km_n-cpu-moe六档_ext_llamacpp.txt 整件sha=4d2d6bdffcc8
+工装 tree.md    = sha256=5cd4887924ce mtime=2026-12-09 12:26:29
+工装 parse_thr.py = sha256=836f3bf8d858 bench_thr.sh = sha256=d9cf8dffa904
+带宽锚二进制    = /home/adomlans/.local/share/gv_k/k136/membw sha256=aaf523bf3929
+--- 跑前判据快照（tree.md §0~§4 全文，一字未改）---
+## 0 目的与唯一自变量
+
+第一百三十六刀（`results/2026-12-09_D2-①_..._ext_llamacpp.txt`）把「`-ncmoe` 把专家搬到主机侧后每 token 多付的串行时间 Δ」整段折成了 GB/s，
+得到 18.403 GB/s（6 线程），而同一窗口的 **纯顺序读**上界是 19.92 GB/s（6 线程）⇒ 92.4%，看着像撞墙。
+本件自己的勘正块指出这条归因不成立：真腿还要 q4_K 反量化 + matmul，那条腿**只能低于**上界，
+所以「Δ 折算值 ≈ 上界」这件事既可能 = 撞字节墙，也可能 = 巧合（算力侧本来就慢到只用得上这么多带宽）。
+⇒ **本机测不到 DRAM 流量**（凭据见 §6），于是改用**只动线程数**这条外部可观测的旁证去区分两堵墙：
+
+- **字节墙**（DRAM 顺序流饱和）：本机上界对线程数**几乎不敏感**（第一百三十六刀实测 1 线程 18.77 / 6 线程 19.92 / 12 线程 19.28 GB/s，跨度仅 6%）⇒ 加线程**救不了**它 ⇒ 每 token 时间几乎不变。
+- **算力 / 线程侧墙**（反量化 + matmul 吞吐、或串行延迟）：吞吐 ≈ 正比于线程数 ⇒ 每 token 时间**明显下降**。
+
+**唯一自变量 = `llama-bench -t`（∈ {1, 6, 12}）。** 其余一切与第一百三十六刀逐字相同：同一份 gguf、同一个 binary、同一份 build commit、
+`-ngl 999`、`-fa off`、`-p 0 -n 128`、`-r 1 --offline -o jsonl`、同一台机器、同一个安静窗口、每格 3 次独立调用。
+固定位 `-ncmoe` ∈ {0, 16}（0 = 空对照档：主机侧零专家字节 ⇒ Δ 必须 ≈ 0）。只跑 tg 腿（解码腿 = 有 Δ 的那条腿），不跑 pp 腿。
+⇒ 2 档 × 3 个线程数 × 3 次 = **18 次调用**。
+
+## 1 冻结的跑法与跑序（写死后不再动）
+
+```
+llama-bench -m <gguf> -ngl 999 -ncmoe <N> -t <T> -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+N ∈ {0, 16}   T ∈ {1, 6, 12}   每格独立调用 3 次
+```
+**跑序**（钉死，防热漂把线程效应和时刻效应混起来）：外层按线程数升序 `T = 1 → 6 → 12`；同一 T 内先跑完 N=0 的 3 次、紧接着跑 N=16 的 3 次
+（同一线程数下两档相邻 = 同实例配对）；同一格内 3 次连续跑。⇒ 全序 = `t1N0×3, t1N16×3, t6N0×3, t6N16×3, t12N0×3, t12N16×3`。
+每条命令行原文逐次落 `$WORK/cmds.txt`，跑完随件打印（同件同源，外人可逐字复算）。
+**为什么只跑 tg 腿**：Δ 只存在于解码腿；且 `llama-bench` 的 jsonl 没有 test 列 ⇒ pp 与 tg 混在一次调用里会串（第一百三十六刀已坐实，字段表见 `llama-bench.cpp:1569`）。
+
+## 2 前置身份门槛（缺一不进表，P1/P2 沿用第一百三十六刀口径）
+
+- **P0** 开跑前 `/proc/loadavg` 第一个数 < 0.8（最多等 90 × 5s = 7.5 分钟；等不到 ⇒ 一条不跑，exit 5）。
+- **P1** binary 自证：`--version` 原文 + 注入的 commit `1579b02545274244eb159d204218d8dfab37baf0` + 源码归档 sha256 `4dbb399c…6862`。
+- **P2** 权重 sha256 = `8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f`（权威 = HF LFS 指针 `oid`）不符 ⇒ 不许跑（exit 6）。
+- **P1b** 全部 18 次调用必须是**同一个 build_commit** ⇒ parse 现算，出现两个即红。
+- **P2b** 字节账本件**现算**（同一个 `gguf_meta.py` 对同一份 gguf 重跑，不抄上一件），并现算与第一百三十六刀件内那一列逐格比对 ⇒ 不符即红（口径漂移拦截）。
+
+## 3 判据（本段整体快照进件，跑后一字不改）
+
+通用口径：所有比值先过 `nz`（|x| < 5e-5 先归 0）；每格 3 次的「极差」= **(最大 − 最小) / 均值**（与第一百三十六刀逐字同口径）；
+跨件比对的相对差 = **(现算 − 旧) / 旧**，分母一律取第一百三十六刀件内已归档的那个数。
+
+- **P3′【每格自身可复现】每格 3 次调用的 ms/token 极差 < 5%** ⇒ 该格才许进判据；不达则该格**照样印进表体但标 🔴 不进判据**，
+  且凡用到该格的判据（T0/T1/T2/T3/T4）逐条印「该格不可用 ⇒ 本判据不判」。
+  （口径与第一百三十六刀的 P3 相同，只是从 2% 放到 5%：本件多了 `-t 1`，powersave 低频档抖动本就更大。
+  ⚠ 这一放是**跑前**放的，理由与数值都写在这里，不是跑后调的。）
+- **T0【空对照 · 自变量干不干净】`-ncmoe 0` 那一档三个线程数的 ms/token：`(max − min) / 均值 ≤ 5%`**
+  该档主机侧专家字节 = 0 ⇒ 线程数不该动它。
+  - 绿 ⇒ `-t` 这个探针在本装置上是干净的。
+  - 🔴 红 ⇒ **T2 主判据自动降为「不判」**（探针本身在动 ⇒ 任何跨线程比较都归不了因），表体、T3、T4 读数照登。
+- **T1【正对照 · 复现第一百三十六刀】`-t 6` 时 `ms/token(N=16) / ms/token(N=0) ≥ 3.0`**
+  （第一百三十六刀实测 7.94×）⇒ 🔴 红 = 本装置今天跑不出上一件那个现象，本件不得与上一件同表引用。
+- **T2【主判据】`S = ms/token(N=16, t=1) / ms/token(N=16, t=6)`**，只由这两个数决定，不许掺任何估算：
+  - **`S ≥ 2.0`** ⇒ **算力 / 线程侧墙主导**；第一百三十六刀「Δ 折算 GB/s ≈ 上界 ⇒ 撞字节墙」的读法**判红**（同一份字节换个线程数就能少付一半以上 ⇒ 那 18.403 是结果不是原因）。
+  - **`S ≤ 1.3`** ⇒ 与字节墙一致（加线程救不了）；⚠ **仍不得写成「实测字节墙」**：本机没测到 DRAM 流量，这句只能写成「与字节墙一致（流量未实测）」。
+  - **`1.3 < S < 2.0`** ⇒ **灰**：两个方向都不许写，只登读数。
+  - **`S < 0.9`** ⇒ **判红**：单线程比 6 线程还快 = 测量本身不可信（污染 / 抢占 / 降频），不是物理。
+- **T3【跨件一致性】`-t 6` 两格（N=0 与 N=16）的 ms/token 与第一百三十六刀同档的 `(现算 − 旧)/旧` 绝对值 ≤ 3%**
+  - 绿 ⇒ 两件可同表引用，且「跨日可复现性 ≤ 3%」本身成为一条可引用主张。
+  - 🔴 红 ⇒ 本件与第一百三十六刀**不得同表引用**（照登红数，两件都不许回头去修）。
+- **T4【物理自洽 · 逐格】`派生GB/s(N=16, t=T) = 该档主机侧专家字节/token ÷ Δms/token(同 t 的 N=16 减 N=0)`，与该线程数下的读带宽上界比**
+  上界 = `$GK136/membw 2 3 1,6,12` 在**本件同一个安静窗口内现测**（2GiB 缓冲 >> 12MB L3，reps=3；不沿用上一件的锚）。
+  - 任一格 `派生 > 上界` ⇒ 该格 🔴 **字节模型在该线程数下判红**（不可能读出比上界还多的字节）。
+  - 三格都不越界 ⇒ 只说明「字节数与时间不矛盾」，**不等于**证明撞了墙（上界是纯读，真腿还要反量化 + matmul ⇒ 真腿只会更低）。
+  - ⚠ 分子那份字节账的前提 = 每 token 只读 top-k 只专家 × 前 N 层（均匀路由假设，`gguf_meta.py` 明写是假设不是测量）⇒ 越界读数只否证「这份字节账 + Δ 全归主机腿」这一组合，不单独否证任何一项。
+- **P6【采样器】空载现算两条流真实频率 ≥ 5Hz**（主机内存流 + 显存流），印实测 Hz 不印设计值。
+- **P7【六元组】模型 / bs / 精度 / 机器 / 日期 / md5 六项齐**，缺一不进表。bs 口径 = tg 单流（`-p 0 -n 128`，无 batch 维），与第一百三十六刀一致。
+
+## 4 出口判定（优先级自上而下，第一条命中即为出口；这四条覆盖 S 的全部取值 ⇒ 必有出口）
+
+| 序 | 出口 | 触发（按此顺序判，命中即停） | 允许写 | 禁止写 |
+|---|---|---|---|---|
+| 1 | **④ 装置红** | P1b 或 P2 或 P2b 不符 · 或 P3′ 不达标的格子数 ≥ 3 · 或 T1 红 · 或 S 算不出 · 或 S < 0.9 | 只登红项与凭据 | 任何归因句 |
+| 2 | **③ 灰** | T0 红（⇒T2 不判）· 或 `1.3 < S < 2.0` · 或 `S ≤ 1.3` 但 T4 任一格越界 | 只登读数 + 「未裁决」 | 两个方向的任何归因句 |
+| 3 | **② 算力侧墙** | `S ≥ 2.0` 且 T0 绿 | 「Δ 随线程数放大（S=…）⇒ 第一百三十六刀把 Δ 整段折成 GB/s 的归因**判红**」 | 任何「字节墙解释得通」 |
+| 4 | **① 与字节墙一致** | T0 绿 且 `S ≤ 1.3` 且 T4 三格都不越界 | 「`-ncmoe 16` 的 Δ 不随线程数放大（S=…），与 DRAM 顺序读上界同量级 ⇒ **与字节墙一致（DRAM 流量未实测）**」 | 「实测字节墙」「已归因」 |
+
+## 5 落盘与押数
+--- 采样器自校准（P6 证据 · 空载现算，不写设计值）---
+采样器自校准（空载 5s 现算）：主机内存流 56 条 ⇒ 11.2Hz（门槛 5Hz）· 显存流 50 条 ⇒ 10.0Hz（门槛 5Hz）
+P0 过：开跑时 loadavg=0.44 0.78 1.13 时刻=13:59:40
+== DDR4 顺序读上界锚（本窗口现测 · rc=0 · 2GiB 缓冲 >> 12MB L3 · reps=3）==
+    # 线程数	顺序读 GB/s	每次遍历秒数
+    1	20.07	0.0996
+    6	20.81	0.0961
+    12	20.09	0.0996
+    口径局限：纯顺序读流，不含 q4_K 反量化也不含 matmul ⇒ 它是**上界**，被测系统 CPU 专家腿真实可用带宽只会低于它
+带宽锚跑完，loadavg 回到 0.49 ⇒ 正式开跑 18 次
+18 次调用跑完 总用时=0min 每格 3 次 · 收尾 loadavg=3.80
+== 表体（逐条判据由 parse_thr.py 现算 · 押数在表体末）==
+=== 表体起 ===
+### 表 D2-② - llama.cpp 的 CPU 专家代价 × 线程阶梯（同一台机器 · 同一份权重 · 唯一自变量 = `-t`）
+
+| 档 | `-t` 线程 | CPU 侧 MoE 层数 | 主机侧专家字节/token | 逐次 ms/token（3 次独立进程） | tg t/s 均值 | tg 极差 | ms/token 均值 | Δms/token（同 `-t` 减 N=0 档） | 派生GB/s（字节÷Δ） | 同线程读上界 GB/s | 越界 | 显存峰 MiB | RSS 峰 MiB | MemAvail 谷 MiB | 采样条数 | rc 全 0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| -ncmoe 0 | 1 | 0 | 0 | 3.335 3.336 3.338 | 299.73 | 0.1% | 3.336 | +0.000 | 0.000 | 20.07 | — | 4169.0 | 4334 | 28537 | 52/54 | 是 |
+| -ncmoe 16 | 1 | 16 | 487587840 | 45.359 45.141 45.101 | 22.12 | 0.6% | 45.200 | +41.864 | 11.647 | 20.07 | 否 | 543.0 | 4408 | 28598 | 191/195 | 是 |
+| -ncmoe 0 | 6 | 0 | 0 | 3.325 3.326 3.328 | 300.66 | 0.1% | 3.326 | +0.000 | 0.000 | 20.81 | — | 4169.0 | 4334 | 28614 | 51/52 | 是 |
+| -ncmoe 16 | 6 | 16 | 487587840 | 25.424 25.385 25.383 | 39.37 | 0.2% | 25.397 | +22.071 | 22.092 | 20.81 | 🔴越界 | 543.0 | 4409 | 28583 | 114/118 | 是 |
+| -ncmoe 0 | 12 | 0 | 0 | 3.328 3.326 3.330 | 300.47 | 0.1% | 3.328 | +0.000 | 0.000 | 20.09 | — | 4169.0 | 4334 | 28601 | 51/52 | 是 |
+| -ncmoe 16 | 12 | 16 | 487587840 | 26.528 26.544 26.562 | 37.67 | 0.1% | 26.545 | +23.216 | 21.002 | 20.09 | 🔴越界 | 543.0 | 4410 | 28576 | 117/124 | 是 |
+> **读法与口径（这一段以 `>` 开头 ⇒ 按本件自报配方不进押数）**
+> ① `ms/token` = `1000 / avg_ts`，`avg_ts` 是被测系统 `llama-bench` 自己在 jsonl 里报的净生成吞吐（已排除进程启动与权重载入；该 commit 默认自带 warmup）。
+> ② `极差` = (最大 − 最小) / 均值，与第一百三十六刀逐字同口径。`Δms/token` = 同一 `-t` 下 `-ncmoe 16` 减 `-ncmoe 0`（**同线程配对**，不跨线程相减）。
+> ③ `主机侧专家字节/token` 由 `gguf_meta.py` 直接解 gguf 张量表现算（专家张量正则照抄被测 commit 自己那条 `common/common.h:1296`，字节取相邻 offset 跨度含对齐填充）；每 token 只算 top-k=8 只 × 前 N 层 ⇒ **均匀路由假设，是假设不是测量**。档语义 = **前 N 层**的专家权重进主机（`-ncmoe` 真实语义）。
+> ④ `派生GB/s` = 该档字节 ÷ `Δms/token`（**不是**除总 token 时间 —— 第一百三十六刀除的是总时间，那一处已由本仓勘正，见 tree.md §0）。`同线程读上界` = 本件同一安静窗口内现测的 2GiB 纯顺序读带宽（不含反量化与 matmul ⇒ 上界）。
+> 
+> **P3′【每格 3 次极差 < 5%】** 6 格里不达标 0 格：无 ⇒ 全部可用
+>   - `-ncmoe 0` `-t 1`：3 次 3.335 3.336 3.338 ⇒ 极差 0.09% ⇒ 进判据
+>   - `-ncmoe 16` `-t 1`：3 次 45.359 45.141 45.101 ⇒ 极差 0.57% ⇒ 进判据
+>   - `-ncmoe 0` `-t 6`：3 次 3.325 3.326 3.328 ⇒ 极差 0.10% ⇒ 进判据
+>   - `-ncmoe 16` `-t 6`：3 次 25.424 25.385 25.383 ⇒ 极差 0.16% ⇒ 进判据
+>   - `-ncmoe 0` `-t 12`：3 次 3.328 3.326 3.330 ⇒ 极差 0.10% ⇒ 进判据
+>   - `-ncmoe 16` `-t 12`：3 次 26.528 26.544 26.562 ⇒ 极差 0.13% ⇒ 进判据
+> **T0【空对照 · `-ncmoe 0` 档三个线程数】** ms/token 3.336 3.326 3.328 ⇒ (max−min)/均值 = 0.31% ⇒ 门槛 ≤5% ⇒ **绿（探针干净）**
+> **T1【正对照 · 复现第一百三十六刀】** `-t 6` 时 N=16/N=0 的 ms/token = 25.397/3.326 = **7.64×** ⇒ 门槛 ≥3.0× ⇒ **绿**（第一百三十六刀同档 7.95×）
+> **T2【主判据】`S = ms/token(N=16,t=1) / ms/token(N=16,t=6)` = 45.200 / 25.397 = **S = 1.780** ⇒ 灰（1.3<S<2.0 ⇒ 两个方向都不许写）
+>   （本判据是**旁证不是实测**：本机测不到 DRAM 流量。字节墙之所以能被线程数区分，是因为上一件实测上界对线程数几乎不敏感 —— 1 线程 20.07 / 6 线程 20.81 / 12 线程 20.09 GB/s，跨度 3.7%。）
+> **T3【跨件一致性 · `-t 6` N=0】** 本件 3.326 vs 第一百三十六刀 3.334 ⇒ (现−旧)/旧 = **-0.24%** ⇒ 门槛 |·|≤3% ⇒ **绿**
+> **T3【跨件一致性 · `-t 6` N=16】** 本件 25.397 vs 第一百三十六刀 26.494 ⇒ (现−旧)/旧 = **-4.14%** ⇒ 门槛 |·|≤3% ⇒ **🔴红**
+> **T4【物理自洽 · `-t 1`】** Δ = 41.864 ms ⇒ 派生 **11.647 GB/s** vs 同线程上界 20.07 GB/s ⇒ **不越界（只说明不矛盾，不等于撞墙）**
+> **T4【物理自洽 · `-t 6`】** Δ = 22.071 ms ⇒ 派生 **22.092 GB/s** vs 同线程上界 20.81 GB/s ⇒ **🔴越界 ⇒ 字节模型在该线程数下判红**
+> **T4【物理自洽 · `-t 12`】** Δ = 23.216 ms ⇒ 派生 **21.002 GB/s** vs 同线程上界 20.09 GB/s ⇒ **🔴越界 ⇒ 字节模型在该线程数下判红**
+> **P1b【同一 build_commit】** 全部 18 次调用自报 commit 取值 = ['1579b02545274244eb159d204218d8dfab37baf0'] ⇒ **绿**
+> **P2【权重自证】** model_type=olmoe A1.7B Q4_K - Medium · model_size=4211730432 · 逐次一致 = 是 · gguf sha256 已在件头由 bench_thr.sh 现算比对
+> **凭据（跑前未列为判据 ⇒ 只报不判）旋钮真生效**：被测系统逐次自报 `n_threads` 与命令行 `-t` 相符 = 是 · `n_cpu_moe` 与命令行 `-ncmoe` 相符 = 是 （⇒ 本件的自变量确实进了被测系统内部，不是打在空处）
+> **P2b【字节账口径漂移拦截】** 本件现算 vs 上一件 json：逐格相同（N=0,16） ⇒ **绿（两件可比）**
+> **P7【六元组齐】** 模型=/home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf · bs=tg 单流（-p 0 -n 128，无 batch 维）· n_batch=2048 · 精度=olmoe A1.7B Q4_K - Medium · 机器=adomlans-System-Product-Name / Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz / 12 线程 · 日期=2026-12-09 13:59:14 CST · md5=见本件末行押数 ⇒ 齐
+> 
+> **⭐出口判定（tree.md §4 优先级 1→4 现算 · 第一条命中即停）** ⇒ **③ 灰 ⇒ 只登读数与「未裁决」，两个方向的归因句都不许写**
+>   读回：T0=绿 · T1=绿 7.64× · S=1.780 · T3=🔴红（N=16） · T4 越界线程数=[6, 12] · P3′ 不达标格=0
+=== 表体止 ===
+表体 md5（押数，现算）= 510b37bdfd4423fa9b26e30e9e7eb64b
+# 押数配方：两个「=== 表体 ===」标记之间、以竖线开头的行（含表头行与分隔行）按原文顺序、行尾 LF、utf-8 编码，行间单 LF 相连且末尾补一个 LF，取 md5；判定行以「>」开头不进配方。
+# 配方复算（脚本自检）= 510b37bdfd4423fa9b26e30e9e7eb64b
+== 逐次调用命令行原文（全部 18 次 · 同件同源）==
+  1:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 1 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  2:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 1 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  3:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 1 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  4:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 1 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  5:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 1 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  6:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 1 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  7:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 6 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  8:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 6 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  9:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 6 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  10:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 6 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  11:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 6 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  12:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 6 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  13:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 12 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  14:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 12 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  15:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 12 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  16:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 12 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  17:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 12 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  18:/home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 12 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+== 工作目录（原始读数全留档，路径含 mktemp 随机段）== /home/adomlans/.local/share/gv_k/k137/raw.A7NY1A
