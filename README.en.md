@@ -12,9 +12,20 @@ Model = SmolLM-135M **real weights**, `D=576, N=1536`, the 8 experts of one MLP 
 12MB L3, no AVX-VNNI) + RTX3060 (skinny-GEMM **measured 250GB/s**).
 
 > 🚨**Two calibers must not be cross-cited**: the sentence above is the **real-source** caliber. **13** verdict tables ran on the **demo-shape** caliber (`D=1024/expert=2048` + `torch.randn` toy weights; live criterion `grep -l D=1024 results/*.txt`) ⇒ when quoting those 13, "real weights, real shapes" must not be written; per-archive list: `writeups/README_en.md` §4 and `OPTLOG.md` §5.2z10.
+**Evidence** — the first number in this repository taken from an inference system nobody here wrote: same machine, same
+`olmoe-1b-7b-0924-instruct-q4_k_m.gguf` (sha256 first 12 `8c310f1435a1`), same `llama-bench` gauge, **llama.cpp commit
+`1579b025`** — moving expert layers from GPU to host slows tg down monotonically: **299.91 → 156.97 → 109.97 → 67.20 →
+48.73 → 37.74 t/s** (`--n-cpu-moe` = 0/2/4/8/12/16 · 3 independent process calls per rung · last rung Δ = **+23.160 ms/token**,
+whole-file short code `b7581835` · positive control `-ngl 0`, the whole model on CPU, **25.53 t/s** · peak VRAM 4169 → 543 MiB)
+· 2026-12-09 · full text archived in `results/`, table-body checksum `11b9432c`.
+　🚨That row is a **measurement comparison only**, not "our method is better": the `--n-cpu-moe` semantics in that commit =
+the first N **layers** of experts go to the host (no criterion is involved) ⇒ "pick a subset of the experts inside one layer
+by `u_e`" is **not expressible** there ⇒ comparable readings, no comparable claim. Which wall each rung hits is **still not
+settled** (the last rung's derived 21.05 GB/s is *above* this machine's measured 19.92 GB/s read ceiling at 6 threads, and
+DRAM traffic is not measurable without privileges here) — booked as unsettled, the deciding experiment is the thread ladder.
 
 > 🚨 **This repository contains no "adaptive / dynamic placement works" claim.** Every citable gain comes from **one-shot placement at start-up**.
-> 🚨 We **do not compare numbers with any published MoE inference system** (not run ⇒ not in a table). KTransformers-class systems are read as **motivation** only.
+> 🚨 We **do not compare numbers with any published MoE inference system** (not run ⇒ not in a table). KTransformers-class systems are read as **motivation** only.  [Appended by knife one hundred and thirty-six, old wording kept, not deleted: the scope of this sentence has narrowed to **"not run ⇒ not in a table"** — the first published system actually run here is **llama.cpp commit `1579b025`** (same machine, same weights, same gauge · D2-① · 2026-12-09 · whole-file short code `b7581835` · see the evidence paragraph below), while KTransformers / PowerInfer have never been run on this machine and stay out of every table.]
 > 🚨 All constants are **machine-specific** (42GB/s, 250GB/s, 12MB L3, 6C/12T, a desktop steals cores). **What transfers is the method and the conclusion, not the numbers.**
 
 ![LADDER cumulative ledger (14 cuts)](writeups/fig1_ladder.png)
@@ -146,13 +157,13 @@ Verdict tables are run by the author and committed in full (machine state in the
 | `README.md` | Chinese front page (authoritative) | ZH |
 | `writeups/paper_short.md` | Chinese short paper (authoritative) | ZH |
 | `writeups/related_work.md` / `writeups/related_work_en.md` | **literature positioning** (who sits in which slot, a not-found list, the exact search strings each row came from; deliberately **no performance numbers**) | ZH + EN |
-| `writeups/README.md` | deliverable index: §4 lists all 73 archived tables with their freshness credentials (count: recompute), §4.1 accounts for the 10 that never made the text [knife eighty-five: `b7bc8235` now has its citation slot in the text, so this list goes from eleven to ten], §7 limitations (honest version) | ZH (English version above) |
+| `writeups/README.md` | deliverable index: §4 lists all 74 archived tables with their freshness credentials (count: recompute), §4.1 accounts for the 11 that never made the text [knife eighty-five: `b7bc8235` now has its citation slot in the text, so this list goes from eleven to ten], §7 limitations (honest version) [Knife one hundred and thirty-eight: two counts on this row changed in place — archived files `73` to `74`, and the booked list `10` to `11` — both driven by knife one hundred and thirty-seven's external-baseline table `b7581835`; counts: recompute] | ZH (English version above) |
 | `writeups/blog1_measurement.md` / `writeups/blog2_two_walls_placement.md` / `writeups/blog3_real_shape_bf16.md` | measurement discipline / the two walls and the price derivation / real shape + bf16 + decode | ZH (all three blogs now also exist in English above) |
 | `RESUME_onepage.md` / `RESUME_onepage_en.md` | **one-page resume** (the English file is the translation of the Chinese one; identity fields and no e-mail address — contact is via Issues) | ZH + EN (English translated) |
 | `OPTLOG.md` | the lab log itself (4000+ lines: pre-registration, landing, bookings, invalidations) | ZH |
 | `CHANGELOG.md` | release log: which public snapshot got pinned as a tag, what that version ships, what it explicitly does not ship, and what it leaves open (every statement carries a recompute command; no SHA and no second version list are copied there) | ZH |
 | GitHub release page for the pinned snapshot | the public shop window for that version: what it ships, what it explicitly does not ship, what stays open, plus three recompute commands at the end; the URL and the note about what this machine cannot verify are kept in `CHANGELOG.md` only, deliberately not repeated here | deciding whether it is citable and which snapshot to cite |
-| `results/` | **73 verdict tables + 5 five-process dumps from r5 = 78 files** (count: recompute) | raw |
+| `results/` | **74 verdict tables + 5 five-process dumps from r5 + 1 P0-window-red evidence file = 80 files** (count: recompute) | raw |
 
 🚨 **Translation status, stated as a rule instead of a list**: every file in this repository whose prose carries a claim now has
 an English counterpart, and **which** files those are is machine-decidable rather than remembered: `git ls-files | grep -E
