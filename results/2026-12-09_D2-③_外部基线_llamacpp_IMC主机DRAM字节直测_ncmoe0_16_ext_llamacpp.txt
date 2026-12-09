@@ -1,0 +1,256 @@
+2026年 12月 09日 星期三 17:49:48 CST
+== 机器状态 ==
+== 环境指纹 2026-12-09 17:49:48 CST ==
+host=adomlans-System-Product-Name kernel=6.8.0-149-generic arch=x86_64 用户=adomlans
+CPU=Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz
+核：逻辑=12 物理=6 每核线程=2
+lscpu 摘要：CPU(s)=                                 12 On-line CPU(s) list=                    0-11 Model name=                             Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz Thread(s) per core=                     2 Core(s) per socket=                     6 Socket(s)=                              1 CPU max MHz=                            4300.0000 CPU min MHz=                            800.0000 NUMA node0 CPU(s)=                      0-11 
+governor=powersave MHz=4108.939
+loadavg=0.37 0.29 0.17
+loadavg 凭据：procs_running=1 procs_blocked=0 D态任务=0 开机时长=up 7 hours, 37 minutes
+实测核忙（2s 窗口 /proc/stat，与 loadavg 无关的独立口径）= 忙=0.1%（归一到 12 核 = 0.015 核当量，loadavg 首数此刻=0.37）
+内存：总=31.1G 可用=28.2G
+swap：用=0.0G 总=2.0G
+透明大页=always [madvise] never
+磁盘(/)：总块=61126735 可用块=5758069 块大小=4096 ⇒ 可用≈21G【本机挂载表读取阻塞 ⇒ df 不可用，改用 stat -f，见 tree.md §11】
+--- GPU ---
+NVIDIA GeForce RTX 3060, 580.196.07, 12288 MiB, 15 MiB, 210 MHz, 405 MHz, 13.67 W, 39
+--- 工具链 ---
+gcc=11.4.0
+cmake=cmake version 3.22.1
+nvcc=Build cuda_13.3.r13.3/compiler.38244171_0
+cublasLt=lrwxrwxrwx 1 adomlans adomlans 100 Dec  8 20:30 /home/adomlans/opt/cudatk13/lib/libcublasLt.so -> /home/adomlans/miniconda3/envs/dl_lab/lib/python3.11/site-packages/nvidia/cu13/lib/libcublasLt.so.13 lrwxrwxrwx 1 adomlans adomlans 100 Dec  8 20:43 /home/adomlans/opt/cudatk13/lib/libcublasLt.so.13 -> /home/adomlans/miniconda3/envs/dl_lab/lib/python3.11/site-packages/nvidia/cu13/lib/libcublasLt.so.13 
+python=3.11.18 torch=2.15.0+cu132 13.2 True
+--- 内存条标称（dmidecode 需 root ⇒ 拿不到就只报实测带宽）---
+== 被测系统身份（P1/P2 · 缺一不进表 · 口径与 136/137 逐字同）==
+binary          = /home/adomlans/opt/llama.cpp/build/bin/llama-bench
+--version 原文  = version: 1.1.1-dev (build 0, commit 1579b02545274244eb159d204218d8dfab37baf0) built with GNU 11.4.0 for Linux x86_64 
+源码归档        = llamacpp-1579b02545274244eb159d204218d8dfab37baf0.tar.gz sha256=4dbb399c78926173db017bf6305c2293193d6701def327ecb886790ec8016862
+注入的 commit   = 1579b02545274244eb159d204218d8dfab37baf0（CMake -DLLAMA_BUILD_COMMIT；源码树无 .git ⇒ --version 只会印注入值）
+gguf            = olmoe-1b-7b-0924-instruct-q4_k_m.gguf 字节=4213512672 sha256=8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f
+字节账本件现算  = /home/adomlans/.local/share/gv_k/k140/gguf_bytes.json（同一份 gguf_meta.py 重跑 · sha=2b0cb348f290）
+上一件（P5 对照）= 2026-12-09_D2-②_外部基线_llamacpp_线程阶梯_t1_6_12_ext_llamacpp.txt 整件sha=72ea3cbfb049
+工装 tree.md    = sha256=4780135e2b47 mtime=2026-12-09 15:21:27
+工装 parse_dram.py = sha256=fd41ffe27497 bench_dram.sh = sha256=ad3b6f7b3d42
+带宽锚二进制    = /home/adomlans/.local/share/gv_k/k136/membw sha256=aaf523bf3929
+== 仪器身份（P3 · 本刀新增 · 缺一不进表）==
+perf            = /usr/bin/perf（perf version 6.8.12）
+IMC 事件        = uncore_imc/data_reads/,uncore_imc/data_writes/（现算 perf list：5 个 uncore_imc 事件在库）
+paranoid        = 0（本刀要求 = 0 · /proc/sys/kernel/perf_event_paranoid）
+口径            = 人读面单次（perf 已换算 MiB · 140 §6 探针 v3 现算：构造已知 171.80 GB ⇒ IMC 折算 176.29 GB · 偏差 +2.7%）
+仪器探拍         = 过（空跑 `-- true` 能读出 data_reads 计数行且无 <not supported>）
+--- 跑前判据全文快照（k140/tree.md 全文，一字未改 · mtime 见上）---
+# 第一百四十刀 跑前判据 · D2-③ 主机 DRAM 字节直测（IMC uncore_imc/data_reads）
+
+> 本文件 mtime 早于任何正式跑 ⇒ 它就是跑前写死的那一份。脚本只 `sed` 快照进件，不改写本文件。
+> 第一百三十六/三十九刀把「Δ 整段折成 GB/s 再与顺序读上界比」这条推论撞在 T4 越界上（22.092 > 20.81），
+> 出口停在 ③ 灰。本刀不再用推论：直接用 IMC 计数器量**真实发生过的主机 DRAM 读字节**。
+
+## 0 目的（两问，各自独立出口，互不代替）
+- **Q1 字节账对不对**：`-ncmoe 16` 的 CPU 专家腿每生成一个 token，主机 DRAM 实际被读走多少字节？
+  与「构造字节账」`E_pt = 专家总字节 × top_k / 专家数 = 3,900,702,720 × 8 / 64 = 487,587,840 B`（由 `gguf_meta.py` 现算，不写死）比。
+- **Q2 哪堵墙**：把实测读字节乘实测 token/s 得「实测有效读带宽」，与本件同一个安静窗口内现测的
+  `membw` 顺序读上界（同线程数）比。
+- 🚨本刀**只测量、只对照**。不许出现任何「我们的方法更优」类表述；更差也照登。
+  🚨与 D2-① / D2-② 的口径差异（多套一层 `perf`）不假装不存在：P5 专门管这件事。
+
+## 1 唯一自变量与冻结位
+- 一级自变量：`-ncmoe ∈ {0, 16}`（CPU 侧 MoE 层数）。
+- 二级自变量：`-n ∈ {1, 128}`（生成 token 数）。`-n 1` 这一格**只用来把「加载期 DRAM 读」差掉**，不是被测性能。
+- 冻结不变（与第一百三十六/三十九刀逐字同）：`-ngl 999 -t 6 -fa off -p 0 -r 1 --offline -o jsonl`，同一份 gguf，同一个 build。
+- 跑序（钉死，每 rep 内相邻配对）：预热 1 次（`N=16 n=1`，不进表）→ 零对照 → 正对照 → 〔`N0n1`,`N16n1`,`N0n128`,`N16n128`〕×3 rep → 零对照 → 正对照。
+  共 **12 次被测调用 + 2 次零对照 + 2 次正对照 + 1 次预热**。
+
+## 2 装置身份（缺一不进表）
+- P1 被测系统身份：`llama-bench --version` 原文 + 注入 commit + 源码归档 sha256。
+- P2 权重身份：gguf 路径/字节/sha256（不符 ⇒ 当场拒跑 exit 6）。
+- P2b 字节账：同一份 `gguf_meta.py` 对同一份 gguf 现算重跑（`Q1` 的构造预期由它给，不抄上一件）。
+- P3 **仪器身份（本刀新增）**：`perf` 版本、`kernel.perf_event_paranoid` 现值（**必须 = 0**，否则 exit 8 ⇒ 用户态读不到 IMC）、IMC 事件名（现算 `perf list` 不写死）、`membw` 二进制 sha256。
+- P4 采样器自校准：空载 5s 现算主机内存流与显存流各自 ≥5Hz（不写设计值）。
+- P5 **跨件一致性**：同一 `-t 6` 下 N=0 与 N=16 的 tg t/s 均值须与第一百三十九刀同格在 **±3%** 内。
+  超 ⇒ 判红「包装层改变了被测吞吐」⇒ 本刀读数只能照登、不得用于 Q1/Q2 归因（`perf` 自身开销不写死为 0）。
+
+## 3 判据（跑前写死，跑完不许回改）
+- **P0 窗口门槛**：`loadavg` 首数 < 0.8 最多 90×5s；等不到 ⇒ exit 5 零测量（与 136/137/139 逐字同）。
+- **T0 零对照**：`perf stat -a -e IMC -- sleep 30` 两拍。底噪 = 均值 GB/s。
+  门槛：底噪 × 该格时长 **< 20%** × 该格 `N=16 n=128` 读数；否则判红「信噪不足」。
+- **T1 正对照（装置自检）**：`perf stat -a -e IMC -- membw 2 80 6` 两拍，尺子 = 由构造已知 160 GiB = 171.80 GB。
+  门槛：|IMC 折算 − 尺子| / 尺子 ≤ **10%**。
+  ⚠️事后知情照登：±10% 这个容差是在看过 §6 探针的 +2.7% / +3.8% 之后定的，属装置容差选择，不是实验读数。
+- **T2 空对照（被测自身的可复现性）**：同一格 3 次独立调用的 IMC 读字节极差 ≤ 3%（极差/均值）。
+- **T3 IMC 崩溃哨**：任一调用的 perf 输出解析不出 `data_reads` 计数行 ⇒ 该调用作废；作废格子数 ≥1 ⇒ 装置红 exit 4。
+
+## 4 派生量与出口（跑前写死）
+派生（全部由 `parse_dram.py` 对着原始读数现算）：
+- `R(cell)` = 该格 3 次 IMC `data_reads` 折算字节的均值（**不扣底噪**，底噪占比另印一列）。
+- `ΔR128 = R(N16,n128) − R(N0,n128)`；`ΔR1 = R(N16,n1) − R(N0,n1)`；
+  **`B_pt = (ΔR128 − ΔR1) / (n_gen(128格) − n_gen(1格))`**（token 数取 jsonl 的 `n_gen` 现算，不写死 127）。
+- `E_pt` = 构造预期（P2b 现算）；`ratio = B_pt / E_pt`。
+- `BW_eff = B_pt × tg_mean_t6(N16)`；`ρ = BW_eff / membw@t6（本窗口现测）`。
+
+**Q1 出口（按序判，命中即停）**
+| 序 | 出口 | 触发 | 允许写 | 禁止写 |
+|---|---|---|---|---|
+| 1 | **④ 装置红** | P1/P2/P2b/P3 缺项 · T1 超 ±10% · T0 占比 ≥20% · T3 作废 ≥1 · 任一格 rc≠0 · T2 极差 >3% 且无解释 | 只登红项与凭据 | 任何字节口径结论 |
+| 2 | **③ 灰** | P5 红 · 或 `B_pt ≤ 0` · 或 `ratio ∉ [0.2, 1.5]` | 只登读数 + 「未裁决」 | 「字节账对/错」两方向任何句 |
+| 3 | **① 字节账与实测一致** | P5 绿 且 `0.8 ≤ ratio ≤ 1.2` | 「实测主机 DRAM 读 = X MB/token，与构造字节账 E_pt 偏差 Y% ⇒ **q4_K 专家权重按整段冷读流过主机 DRAM 这一点是实测的**」 | 「实测字节墙已归因到顶」（那要 Q2 一起绿） |
+| 4 | **② 字节账口径需修正** | P5 绿 且 `ratio ∈ [0.2, 0.8) ∪ (1.2, 1.5]` | 「实测 = X，构造账 = E_pt，差 Y% ⇒ 构造口径在本机上不成立到 ±20% 以内，136/139 用的字节口径须照登修正」 | 「更优 / 更差 / 已归因」 |
+
+**Q2 出口（独立判，与 Q1 并排印，不得互相顶替）**
+| 出口 | 触发 | 允许写 |
+|---|---|---|
+| **ⓐ 字节墙为约束（实测）** | `ρ ≥ 0.70` 且 Q1 出口 = ① 或 ② | 「`-ncmoe 16 -t 6` 实测有效读带宽 = BW_eff GB/s = 同窗口顺序读上界的 ρ% ⇒ 主机 DRAM 是这条腿的约束」 |
+| **ⓑ 不是 DRAM 顶死的** | `ρ ≤ 0.40` | 「实测有效带宽仅为上界的 ρ% ⇒ 这条腿慢在别处（算力/访存延迟侧），字节墙解释不足」 |
+| **ⓒ 灰** | 其余 · 或 Q1 = ③/④ | 只登 ρ 读数 + 「未裁决」 |
+
+- 🚨两问都**没有**「我们的方法更好」这个出口；外部系统数字只作对照，不作胜负。
+- 🚨口径局限跑前写明：① IMC 是**整机 system-wide** 计数，同期任何第三方进程都记在本刀账上（故有 T0 与 P0）；
+  ② `perf` 窗口含模型加载（N=0 与 N=16 的加载不等价：前者上传显存、后者常驻主机），`ΔR1` 只把这部分差掉一阶，残差不超过一次加载量级（~3 GB）相对 tg 信号（几十 GB）≈ 数个百分点；
+  ③ IMC 计的是 DRAM 端字节，含反量化临时缓冲与页缓存搬运 ⇒ 天然 ≥ 构造字节账，故 `ratio > 1` 不是异常；
+  ④ `membw` 是纯顺序读流，不含 q4_K 反量化也不含 matmul ⇒ 名义上是**上界**，但 139 刀的派生值曾越过它，故 Q2 只报占比不假定方向。
+
+## 5 落盘与不覆盖
+- 正式件 = `~/GV_public/results/2026-12-09_D2-③_外部基线_llamacpp_IMC主机DRAM字节直测_ncmoe0_16_ext_llamacpp.txt`；已存在 ⇒ 不覆盖不重跑（exit 9）。
+- 表体先进临时件，验过 rc=0 + 有押数 + 无 Traceback 才并进正式件；崩则整件挪成 `.parse_failed_norecord`（不进表不进记录）。
+- 表体末印 `表体 md5（押数，现算）`。原始读数全留档在 `mktemp` 工作目录，路径印进正式件。
+- 六元组逐格齐：模型 / bs / 精度 / 机器 / 日期 / md5。
+
+## 6 跑前已知装置事实（三次探针的读数与错，照登不删）
+- 探针 v1 `probe140.sh`（sha12 `c1de63c5ed1f`）：两处工装错 ⇒ ① 失败检测漏 `<not supported>` 造成「paranoid≤2 可用」假绿；② 解析器只认整数，把有效读数 `664.40 MiB` 判成没解析出。真读数只有：`sudo perf` 空载 4s = 664.40 MiB 读 / 41.29 MiB 写。
+- 探针 v2 `probe140b.sh`（sha12 `1530bcc3609f`）：成立读数 = paranoid 逐档 2⇒`<not supported>`、1⇒权限拒、**0⇒读出数**（⇒ 用户态最低要 0）。错 = `${RUN}` 只展开数组首元素，跑成 `perf sleep 14` / `perf -x , ...`，标定没测上。
+- 探针 v3 `probe140c.sh`（sha12 `4dcd17dfd039`，15:09 真跑）：
+  - **人读面单次**（本刀采用的口径）：`membw 2×80×6` 构造已知 171.80 GB / 8.785s ⇒ 尺子 19.55 GB/s；IMC 折算 176.29 GB / 8.785s = **20.07 GB/s ⇒ 偏差 +2.7%**。
+  - **csv 分秒面**（`-I 1`）：合计 170,009.5 MiB / 8.973s = 19.87 GB/s，尺子 19.15 GB/s ⇒ **+3.8%**。🚨第三处工装错：`parse_imc.py` 没读第 3 列单位（`-x ,` 第 3 列就是 `MiB`），偏按「原始计数 × 1B/64B/4096B」三种假设 ⇒ 全印 0.00 GB/s，是本刀自己的解析错，不是仪器读不出。
+  - 零对照：csv 面合计 4,237.2 MiB 读 / 1,639.5 MiB 写 ÷ 8.000s ⇒ 空载底噪 **0.556 GB/s 读 / 0.215 GB/s 写**（v1 的 0.166 GB/s 是另一拍，地板会飘 ⇒ 故 T0 每 rep 前后各拍一次）。
+  - 单位结论：本代 perf 的人读面与 csv 面**都已换算成 MiB**（csv 第 3 列 = `MiB`），不是原始计数。
+- 本刀采用口径：**人读面单次**（一次调用一个窗口，与 P5 的 llama-bench 自身计时同窗）；解析器按「第 3 列单位优先，无单位才落计数假设」重写。
+- RAPL 四域现算 = `package-0 / core / uncore / dram`（历轮「无 dram 域」是错的，此处置正）；`energy_uj` 是 root 只读 ⇒ 能量只作旁证，本刀不采。
+- 可行性探拍（15:19，模型自跑 ⇒ **不进记录**）：`perf stat -a -e IMC -- llama-bench ... -ncmoe 16 -t 6 -p 0 -n 1 -r 1 --offline` 跑通，读数 3017.13 MiB 读 / 1366.29 MiB 写 / 0.777705s ⇒ 加载格可用。
+--- 采样器自校准（P4 证据 · 空载现算，不写设计值）---
+采样器自校准（空载 5s 现算）：主机内存流 56 条 ⇒ 11.2Hz（门槛 5Hz）· 显存流 50 条 ⇒ 10.0Hz（门槛 5Hz）
+P0 过：开跑时 loadavg=0.43 0.31 0.18 时刻=17:50:14
+== DDR4 顺序读上界锚（本窗口现测 · rc=0 · 2GiB 缓冲 >> 12MB L3 · reps=3）==
+    # 线程数	顺序读 GB/s	每次遍历秒数
+    1	20.14	0.0993
+    6	20.70	0.0966
+    12	19.94	0.1003
+    口径局限：纯顺序读流，不含 q4_K 反量化也不含 matmul ⇒ 名义上是**上界**；但 139 刀的派生值曾越过它 ⇒ Q2 只报占比不假定方向
+带宽锚跑完，loadavg 回到 0.43 ⇒ 正式开跑（预热 1 + 被测 12 + 零对照 2 + 正对照 2）
+--- 预热调用（不进表 · 目的 = 把 gguf 顶进页缓存，使 4 格的「加载期」可比）---
+  预热完 17:50:17
+对照前拍完 17:50:56
+跑完：预热 1 + 被测 12 + 零对照 2 + 正对照 2 · 总用时=1min · 收尾 loadavg=1.71
+== 表体（逐条判据由 parse_dram.py 现算 · 押数在表体末）==
+=== 表体起 ===
+
+### 表 1 - 逐次调用 IMC 原始读数（`perf stat -a -e uncore_imc/data_reads/,data_writes/` 人读面 · 整机 system-wide · 窗口 = 一次 `llama-bench` 全程含模型加载）
+
+| 格 | 第几次 | rc | 墙钟 s | IMC 读 GB | IMC 读 GB/s | IMC 写 GB | n_gen | jsonl tg t/s | IMC 写/读 | RSS 峰 MiB | MemAvail 谷 MiB | 显存峰 MiB | 采样条数 host/gpu | perf 原文 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 加载格 · `-ncmoe 0` · `-n 1` | 1 | 0 | 1.33 | 9.01 | 6.85 | 4.78 | 1 | 216.99 | 0.530 | 13 | 28599 | 4089.0 | 13/12 | /home/adomlans/.local/share/gv_k/k140/raw.7aXVfP/N0n1.1.perf.txt |
+| 加载格 · `-ncmoe 0` · `-n 1` | 2 | 0 | 1.33 | 9.01 | 7.16 | 4.78 | 1 | 214.79 | 0.530 | 13 | 28524 | 4169.0 | 13/14 | /home/adomlans/.local/share/gv_k/k140/raw.7aXVfP/N0n1.2.perf.txt |
+| 加载格 · `-ncmoe 0` · `-n 1` | 3 | 0 | 1.33 | 9.01 | 7.19 | 4.78 | 1 | 216.22 | 0.530 | 13 | 28532 | 4169.0 | 13/13 | /home/adomlans/.local/share/gv_k/k140/raw.7aXVfP/N0n1.3.perf.txt |
+| 加载格 · `-ncmoe 16` · `-n 1` | 1 | 0 | 0.72 | 2.08 | 3.16 | 0.87 | 1 | 34.84 | 0.417 | 13 | 28515 | 4089.0 | 7/7 | /home/adomlans/.local/share/gv_k/k140/raw.7aXVfP/N16n1.1.perf.txt |
+| 加载格 · `-ncmoe 16` · `-n 1` | 2 | 0 | 0.72 | 2.06 | 3.14 | 0.86 | 1 | 35.40 | 0.419 | 12 | 28516 | 4169.0 | 7/7 | /home/adomlans/.local/share/gv_k/k140/raw.7aXVfP/N16n1.2.perf.txt |
+| 加载格 · `-ncmoe 16` · `-n 1` | 3 | 0 | 0.72 | 2.06 | 3.14 | 0.87 | 1 | 35.24 | 0.420 | 13 | 28508 | 4169.0 | 7/7 | /home/adomlans/.local/share/gv_k/k140/raw.7aXVfP/N16n1.3.perf.txt |
+| 被测格 · `-ncmoe 0` · `-n 128` | 1 | 0 | 1.74 | 9.07 | 5.29 | 4.82 | 128 | 299.92 | 0.531 | 13 | 28464 | 4169.0 | 17/17 | /home/adomlans/.local/share/gv_k/k140/raw.7aXVfP/N0n128.1.perf.txt |
+| 被测格 · `-ncmoe 0` · `-n 128` | 2 | 0 | 1.74 | 9.11 | 5.39 | 4.82 | 128 | 299.76 | 0.530 | 13 | 28507 | 4169.0 | 17/17 | /home/adomlans/.local/share/gv_k/k140/raw.7aXVfP/N0n128.2.perf.txt |
+| 被测格 · `-ncmoe 0` · `-n 128` | 3 | 0 | 1.74 | 9.08 | 5.37 | 4.82 | 128 | 299.72 | 0.531 | 13 | 28486 | 4169.0 | 17/17 | /home/adomlans/.local/share/gv_k/k140/raw.7aXVfP/N0n128.3.perf.txt |
+| 被测格 · `-ncmoe 16` · `-n 128` | 1 | 0 | 3.93 | 65.20 | 16.89 | 1.15 | 128 | 39.68 | 0.018 | 13 | 28469 | 4169.0 | 38/39 | /home/adomlans/.local/share/gv_k/k140/raw.7aXVfP/N16n128.1.perf.txt |
+| 被测格 · `-ncmoe 16` · `-n 128` | 2 | 0 | 3.92 | 65.21 | 16.88 | 1.14 | 128 | 39.67 | 0.017 | 13 | 28513 | 4169.0 | 38/39 | /home/adomlans/.local/share/gv_k/k140/raw.7aXVfP/N16n128.2.perf.txt |
+| 被测格 · `-ncmoe 16` · `-n 128` | 3 | 0 | 3.92 | 65.19 | 16.85 | 1.14 | 128 | 39.69 | 0.017 | 13 | 28486 | 4169.0 | 38/39 | /home/adomlans/.local/share/gv_k/k140/raw.7aXVfP/N16n128.3.perf.txt |
+
+
+### 表 2 - 装置自检（零对照 = 空载 30s · 正对照 = `membw 2 GiB × 80 遍 × 6 线程` 由构造已知 160.0 GiB）
+
+| 对照 | 拍数 | IMC 读 GB | IMC 读 GB/s | 逐拍极差 | 口径 |
+|---|---|---|---|---|---|
+| 零对照（空载 30s） | 2 | 2.69 | 0.090 | 1.53% | 底噪：T0 拿它算信噪占比 |
+| 正对照（构造已知 171.80 GB） | 2 | 173.57 | 20.122 | 0.26% | 尺子 = 160 GiB ÷ perf 自报时长；T1 拿它算偏差 |
+
+
+### 表 3 - 逐格汇总（均值 · 3 次独立调用 · 极差 = 极差/均值）
+
+| 格 | 格数 | IMC 读 GB 逐次 | IMC 读 GB 均值 | IMC 读 极差 | IMC 写 GB 均值 | 墙钟 s 均值 | tg t/s 均值 | T2 空对照（极差 ≤3%） |
+|---|---|---|---|---|---|---|---|---|
+| 加载格 · `-ncmoe 0` · `-n 1` | 3 | 9.01 9.01 9.01 | 9.01 | 0.04% | 4.78 | 1.28 | 216.00 | 绿 0.04% |
+| 加载格 · `-ncmoe 16` · `-n 1` | 3 | 2.08 2.06 2.06 | 2.07 | 0.93% | 0.87 | 0.66 | 35.16 | 绿 0.93% |
+| 被测格 · `-ncmoe 0` · `-n 128` | 3 | 9.07 9.11 9.08 | 9.09 | 0.39% | 4.82 | 1.70 | 299.80 | 绿 0.39% |
+| 被测格 · `-ncmoe 16` · `-n 128` | 3 | 65.20 65.21 65.19 | 65.20 | 0.04% | 1.14 | 3.86 | 39.68 | 绿 0.04% |
+
+
+### 表 4 - 派生（现算 · Q1 字节账 / Q2 哪堵墙）
+
+| 量 | 数值 | 口径（写死在 tree.md §4） |
+|---|---|---|
+| `R(N0,n128)` | 9.09 GB | 3 次均值，不扣底噪 |
+| `R(N16,n128)` | 65.20 GB | 同上 |
+| `R(N0,n1)` | 9.01 GB | 加载格 |
+| `R(N16,n1)` | 2.07 GB | 加载格 |
+| `ΔR128` | 56.11 GB | `R(N16,n128) − R(N0,n128)` |
+| `ΔR1` | -6.94 GB | `R(N16,n1) − R(N0,n1)` ⇒ 把加载期一阶差掉 |
+| `Δtoken` | 127 | jsonl `n_gen` 现算（不写死 127） |
+| `**B_pt 实测主机 DRAM 读 / token**` | 473.5 MiB/token（= 496.5 MB/token） | `(ΔR128 − ΔR1) / Δtoken` |
+| `E_pt 构造预期` | 465.0 MiB/token（= 487587840 B） | `专家总字节 3900702720 × top_k 8 / 专家数 64`（P2b 现算） |
+| `**ratio = B_pt / E_pt**` | 1.018 | Q1 主判据 |
+| `tg t/s（`-ncmoe 16 -t 6`）` | 39.68 | jsonl `avg_ts` 均值 |
+| `BW_eff 实测有效读带宽` | 19.70 GB/s | `B_pt × tg t/s` |
+| `本窗口 membw@t6 上界锚` | 20.70 GB/s | 同一安静窗口现测（不沿用上一件） |
+| `**ρ = BW_eff / 上界锚**` | 95.2% | Q2 主判据（≥70% 字节墙 / ≤40% 不是 DRAM 顶死 / 之间灰） |
+| `底噪占比` | 0.53% | `T0 底噪 GB/s × 该格墙钟 ÷ R(N16,n128)`（门槛 <20%） |
+
+
+### 表 5 - P5 跨件一致性（本件 3 次均值 vs 第一百三十九刀同格 · 门槛 ±3%）
+
+| 档 | 上一件 tg t/s | 本件 tg t/s | 偏差 | 判定 |
+|---|---|---|---|---|
+| 0 | 300.66 | 299.80 | -0.29% | 绿 |
+| 16 | 39.37 | 39.68 | +0.79% | 绿 |
+
+
+### 表 6 - 六元组（缺一不进表）
+
+| 模型 | bs | 精度 | 机器 | 日期 | md5 |
+|---|---|---|---|---|---|
+| olmoe-1b-7b-0924-instruct-q4_k_m.gguf (olmoe 16 层 × 64 专家 × top-8) | prompt 0 / gen 128（加载格 gen 1） | Q4_K - Medium | adomlans-System-Product-Name / Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz / 12 线程 | 2026-12-09 17:49:48 CST | 见本件末行押数 |
+
+> **口径**：IMC 是整机计数器 ⇒ 同期任何第三方进程的 DRAM 流量都记在本行账上（故有表 2 的零对照与 tree.md §3 的 P0 窗口门槛）。
+> **单位**：perf 人读面已把 IMC 计数换算成 `MiB`（第一百四十刀 §6 探针 v3 现算坐实）⇒ 本件直接按第 3 列单位折算，不按「原始计数 × 64B/格」那一套；本件实际见到的单位 = MiB。
+> **分母口径**：`IMC 读 GB/s` 的分母 = perf 自报 `seconds time elapsed`（含加载与 teardown），不是 jsonl 的 tg 净时间 ⇒ 这一列天然被加载稀释，一切按 token 的结论走表 4。
+> **T1 正对照**：IMC 折算 173.57 GB vs 构造已知 171.80 GB ⇒ 偏差 **+1.0%**（门槛 ±10%）⇒ 绿
+>   ⚠️事后知情照登：±10% 容差是在看过 §6 探针的 +2.7% / +3.8% 之后定的，属装置容差选择，不是本件实验读数。
+> **T2 空对照**：同一格 3 次独立调用的 IMC 读字节极差门槛 ≤3% ⇒ 不达标格 = 无。
+>   ⚠️跑前原文写的是「T2 极差 >3% 且无解释」⇒ 装置红；脚本判不出「有没有解释」，一律按红处理（保守），此处收紧照登，不算回改判据。
+> **T0 零对照**：空载底噪 0.090 GB/s（两拍极差 1.53%）⇒ 在 `N=16 n=128` 那一格占比 **0.53%**（门槛 <20%）⇒ 绿
+> **为什么要这一条**：本刀比 136/137 多套一层 `perf`（整机计数 + 一次 fork）。若包装层改变了被测吞吐，本刀的字节数就不能拿去回答 Q1/Q2 ⇒ 只能照登。
+>   上一件 = 2026-12-09_D2-②_外部基线_llamacpp_线程阶梯_t1_6_12_ext_llamacpp.txt（整件 sha12 见本件文件头）
+> 
+> **⭐Q1 出口（tree.md §4 优先级 1→4 现算 · 第一条命中即停）** ⇒ **① 字节账与实测一致**
+>   允许写：实测主机 DRAM 读 = 496.5 MB/token，与构造字节账 487.6 MB/token 偏差 +1.8% ⇒ q4_K 专家权重按整段冷读流过主机 DRAM 这一点是**实测的**
+>   禁止写：「实测字节墙已归因到顶」（那要 Q2 一起绿）
+> **⭐Q2 出口（与 Q1 并排印 · 不得互相顶替）** ⇒ **ⓐ 字节墙为约束（实测）**（ρ = 95.2%）
+>   允许写：`-ncmoe 16 -t 6` 实测有效读带宽 = 19.70 GB/s = 同窗口顺序读上界 20.70 GB/s 的 95.2% ⇒ 主机 DRAM 是这条腿的约束
+> 🚨本件两问都没有「我们的方法更好」这个出口。外部系统数字只作对照。
+=== 表体止 ===
+表体 md5（押数，现算）= 92d872fdc1c57717e63b64c021243ae9
+# 押数配方：两个「=== 表体 ===」标记之间、以竖线开头的行（含表头行与分隔行）按原文顺序、行尾 LF、utf-8 编码，行间单 LF 相连且末尾补一个 LF，取 md5；判定行以「>」开头不进配方。
+# 配方复算（脚本自检）= 92d872fdc1c57717e63b64c021243ae9
+== 逐次调用命令行原文（全部 17 次 · 同件同源）==
+  1:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 6 -fa off -p 0 -n 1 -r 1 --offline -o jsonl
+  2:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- sleep 30
+  3:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/.local/share/gv_k/k136/membw 2 80 6
+  4:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 6 -fa off -p 0 -n 1 -r 1 --offline -o jsonl
+  5:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 6 -fa off -p 0 -n 1 -r 1 --offline -o jsonl
+  6:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 6 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  7:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 6 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  8:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 6 -fa off -p 0 -n 1 -r 1 --offline -o jsonl
+  9:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 6 -fa off -p 0 -n 1 -r 1 --offline -o jsonl
+  10:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 6 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  11:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 6 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  12:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 6 -fa off -p 0 -n 1 -r 1 --offline -o jsonl
+  13:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 6 -fa off -p 0 -n 1 -r 1 --offline -o jsonl
+  14:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 0 -t 6 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  15:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/opt/llama.cpp/build/bin/llama-bench -m /home/adomlans/models/gguf/olmoe-1b-7b-0924-instruct-q4_k_m.gguf -ngl 999 -ncmoe 16 -t 6 -fa off -p 0 -n 128 -r 1 --offline -o jsonl
+  16:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- sleep 30
+  17:/usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -- /home/adomlans/.local/share/gv_k/k136/membw 2 80 6
+== 工作目录（原始读数全留档，路径含 mktemp 随机段）== /home/adomlans/.local/share/gv_k/k140/raw.7aXVfP
