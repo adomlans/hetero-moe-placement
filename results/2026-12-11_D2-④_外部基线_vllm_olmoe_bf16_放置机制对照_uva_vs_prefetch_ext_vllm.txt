@@ -1,0 +1,276 @@
+== 机器状态 / 被测系统与工装身份（缺一不进表）==
+== 被测系统与工装身份（缺一不进表 · tree.md §2）==
+host/用户/日期 = adomlans-System-Product-Name / adomlans / 2026-12-11 18:16:02 CST
+CPU/线程       = Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz / 12 · governor=powersave MHz=2947.3
+内存可用/磁盘   = 29.3 GiB / 26G 剩 · loadavg=0.90 1.03 1.00
+GPU/驱动       = NVIDIA GeForce RTX 3060, 12288 MiB, 580.196.07
+vLLM           = 0.32.0 安装件=/home/adomlans/miniconda3/lib/python3.14/site-packages/vllm
+外部系统 python = Python 3.14.6 at /home/adomlans/miniconda3/bin/python · torch=2.13.0+cu130 True
+🚨必用变通      = LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib 逐调用注入（系统 libstdc++ 无 GLIBCXX_3.4.31 · tree.md §2 那条）· 不全局 export，否则每格日志首行被 libtinfo 警告占掉 · 全程不 sudo ⇒ 被测进程是普通用户身份
+模型           = /home/adomlans/models/olmoe-hf-instruct（HF bf16 三分片 · 与 141/142/143 同一份权重）
+6c79ac0487c3f23e8ee3d38752197d1e4a1a39d6c1438ec5fd7862874bb19321	字节=4997744872 n=/home/adomlans/models/olmoe-hf-instruct/model-00001-of-00003.safetensors
+b58ca7a9f28f35d76b56b0ec40fc46c356fd84ccf078083b251a3ad6a2da9a35	字节=4997235176 n=/home/adomlans/models/olmoe-hf-instruct/model-00002-of-00003.safetensors
+e93653ed509223e63eabae6f72ac8ea5a41115c5c7785574b9b2068ca0961c45	字节=3843741912 n=/home/adomlans/models/olmoe-hf-instruct/model-00003-of-00003.safetensors
+判据件 tree.md = sha256=c536ba4550e0 mtime=2026-12-11 18:00:47（🚨跑前冻结，本件只读不写）
+工装           = drive144.py 7b5f84154224 · agg144.py 79678761a0d9 · bench144.sh a717cc83c5f5
+上游件         = 2026-12-11_D1-③_真MoE档u价表_全1024格W256_四规则KL_real_routing.txt 整件 md5 前 8=f31433cd（真 MoE 档 · 🚨不同档不互引）
+带宽锚         = /home/adomlans/.local/share/gv_k/k136/membw sha256=aaf523bf3929
+仪器           = /usr/bin/perf（perf version 6.8.12）· 事件=uncore_imc/data_reads/,uncore_imc/data_writes/ · 现算 perf list 在库 5 个 uncore_imc
+paranoid       = 0（本刀要求 = 0）· 口径 = 人读面单次（perf stat -a -e IMC -o <件> -- <被测进程>）
+冻结位         = dtype=bfloat16 max_model_len=512 gpu_memory_utilization=0.90 enforce_eager tp=1 max_num_seqs=1 temperature=0 提示句=The capital of France is · 预热 8 tok（不进读数）被测 64 tok
+落盘目标       = /home/adomlans/GV_public/results/2026-12-11_D2-④_外部基线_vllm_olmoe_bf16_放置机制对照_uva_vs_prefetch_ext_vllm.txt
+
+
+== 六元组（缺一不进表 · tree.md §4）==
+- 模型 = `allenai/OLMoE-1B-7B-0924-Instruct`（HF bf16 三分片，逐片 sha256 见上身份块 · 与 141/142/143 同一份权重）
+- 外部系统 = vLLM 0.32.0（它的 python/torch 见上身份块 · 走 base 环境 + `LD_LIBRARY_PATH` 变通）
+- bs = 1 ｜`max_num_seqs=1` ｜`temperature=0` ｜`dtype=bfloat16` ｜`max_model_len=512` ｜`enforce_eager=True` ｜被测解码 64 token（预热 8 token 不进读数）
+- 机器 = adomlans-System-Product-Name ｜日期 = 2026-12-11 ｜md5 = 见本件末行押数（现算）
+- **档别 = 「vLLM bf16 + GPU-offload 单请求档」**。与玩具权重档 / 演示形状档 / 136·139·140 的 q4_K llama.cpp 解码档 / 141·142·143 的真 MoE 路由档 **不同口径不同档，不得互引**；本件的 t/s、MB/token、`rho_mech` 一个都不许与 `u_e`、`delta`、`gap`、`A`、`o`、`R`、`J`、`S`、KL 换算或并列
+- 上游件（仅作装置对照，不构成跨档引用）= 2026-12-11_D1-③_真MoE档u价表_全1024格W256_四规则KL_real_routing.txt 整件 md5 前 8 = f31433cd
+
+--- 跑前判据全文快照（tree.md 全文，一字未改 · mtime 见上）---
+# 第一百四十四刀 跑前判据 · D2-④ 第二家外部系统（vLLM）的专家放置机制对照
+
+## 0 目的（三问，各自独立出口，互不代替）
+- **Q1 口径面（静态，不需跑）**：第二家外部系统 vLLM 决定「哪些专家放主机」用的是什么口径 ——
+  它的旋钮里到底有没有「按专家单价 / 按专家下标」的入口。证据 = 现印安装件里的 dataclass 字段与 CLI 开关，不抄文档。
+- **Q2 机制面（需跑）**：**固定「留在显存里的专家字节量」**这一件事之后，两种放置机制
+  （`UVA` = 零拷贝直读，传输暴露在关键路径上；`Prefetch` = 按层分组 + 异步预取，隐藏传输）
+  在这台机上的解码代价还差不差得多。⇒ 唯一自变量 = 机制，权重驻留量必须配成对（见 P2）。
+- **Q3 比例面（需跑）**：同一机制（`UVA`）内，解码代价对「显存内专家字节量」有没有单调剂量-响应。
+- 本刀**不新增任何真路由统计口径的主张**，不出现 `u_e` / 四规则 / KL 任何一个数（那些属于第一百三十九~一百四十三刀那一档）。
+
+## 1 唯一自变量与冻结位
+- 自变量一 = 机制 ∈ {`UVA`, `PREFETCH`}，**由 vLLM 自己印的 `Offloader set to ...Offloader` 那行现证**，不许由参数名推断。
+- 自变量二 = 放置量。`UVA` 用 `cpu_offload_gb` ∈ {4, 6, 8, 10}（GiB，按参数名子串 `mlp.experts` 匹配后装箱）；
+  `PREFETCH` 用 (`offload_group_size`, `offload_num_in_group`, `offload_prefetch_step`) ∈ {(2,1,1), (2,1,2)}，另跑 (4,1,1) 一次作**可行性哨兵**（探拍里它把 9.89 GiB 权重留在显存 ⇒ KV 块为 0 ⇒ 失败，照登错因不算红）。
+- **冻结位（全程一字不动）**：`dtype=bfloat16` · `max_model_len=512` · `gpu_memory_utilization=0.90` ·
+  `enforce_eager=True` · `tensor_parallel_size=1` · `max_num_seqs=1` · `temperature=0` · 提示句固定 `The capital of France is` ·
+  被测解码长度 = 64 token · 预热解码长度 = 8 token（预热不进读数）· `HF_HUB_OFFLINE=1` · `TRANSFORMERS_OFFLINE=1`。
+- 🚨`gpu_memory_utilization` 一律 0.90，**不许逐格调**：它同时是 KV 预算，调它 = 一次动两个自变量
+  （探拍教训：v1 的 C 腿 0.55 时权重 6.89 GiB > 预算 6.4 GiB ⇒ 直接 `No available memory for the cache blocks`）。
+
+## 2 装置身份（缺一不进表）
+- vLLM 版本与安装路径 · 它的 python 版本 · torch 版本 · `torch.cuda.is_available()` · GPU 型号/显存/驱动（全部现算）
+- 🚨**必用变通登记为装置事实**：系统 `libstdc++` 无 `GLIBCXX_3.4.31` ⇒ 须 `export LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib`
+  （conda 自带那份到 3.4.34）；全程不 sudo。外部系统用它自己那套环境（base），主线口径仍用 `dl_lab`。
+- 模型 = `allenai/OLMoE-1B-7B-0924-Instruct`（HF bf16 三分片，与 141/142/143 **同一份权重**，三片 sha256 跑前跑后逐字相同 = P7）
+- vLLM 放置旋钮全清单 = 现印 `OffloadConfig / UVAOffloadConfig / PrefetchOffloadConfig` 字段与默认值 + 现 grep 安装件 `arg_utils.py` 的 CLI 开关 ⇒ 这是 Q1 的证据面
+- IMC 仪器身份 = `perf` 版本 · 事件名（现算 `perf list`）· `kernel.perf_event_paranoid`（本刀要求 = 0）·
+  口径 = **人读面单次**（`perf stat -a -e uncore_imc/data_reads/,data_writes/ -- <被测进程>`，perf 已换算 MiB）·
+  校准 = 本件内现跑正对照（`membw 2 GiB × 80 遍 × 6 线程` = 构造已知 160.0 GiB），偏差门槛 ±10%，**不抄第一百四十刀那个 +2.7%**
+
+## 3 判据（跑前写死 · 跑完不许回改）
+### 3.1 前置哨兵
+- **P0 安静窗口（补写 · 开跑前最后一改，此后一字不改）**：开跑前须**连续 3 次 15s 采样 load1 < 1.0** 才按按钮；凑不满（上限 30 分钟）⇒ 一条不跑，出口码 `6`。
+  写死理由：`tps` 是外因敏感量（本机 `powersave` 调频 + 12 线程共享），而 **P4/P5 的 5% 门槛本身就要拿 t/s 极差当判据** ⇒ 若开跑时机器已被别的进程占住，P4 绿会失去含义。
+  🚨**不设逐腿门槛**：每一腿自己就会把 load 抬到 5~8，逐腿门槛会把 20 分钟的跑卡死 ⇒ 改为**每腿现印起止 load1 作保鲜凭据**，外因风险由 P4（同配置三次）与 P5（哨兵拆首/中/末）两道承担。
+- **P1 机制实证**：每格日志必须现出 `Offloader set to UVAOffloader` 或 `... PrefetchOffloader`，且与该格参数意图一致；
+  不一致或该行缺失 ⇒ 该格作废（不进任何比值）。
+- **P2 等权重配对**：Q2 只允许在「显存内权重字节」相等的两格之间比。等权重 = `|ΔW_gib| ≤ 0.15 GiB`，
+  `W_gib` 取 vLLM 自报 `Model loading took X GiB memory`。配不出这样的对 ⇒ **Q2 出口 = 灰（装置配不出等权重对）**。
+- **P3 下界哨兵**：不 offload 那一格必须失败，且错因串含 `out of memory`（大小写不敏感）⇒ 它是「bf16 13.8 GiB > 12 GiB 卡」这条装置前提的正对照；
+  **它若跑通 ⇒ 本件红**（说明冻结位或权重不是我以为的那份）。
+- **P4 重复性**：每个被测配置 3 次独立进程调用，tps 极差 = (max−min)/mean，门槛 **≤ 5%**；超差的格只登读数、不进 Q2/Q3。
+- **P5 顺序效应哨兵**：哨兵配置 = `UVA gb6`，它的三次**故意拆开放在序列的第 1 拍 / 中段 / 末拍**。
+  三点 tps 极差 > 5% ⇒ 本件所有机制比值只许写成「本序列位置下的读数」，不得写成机制常数；≤ 5% ⇒ 顺序效应不构成混淆。
+- **P6 仪器在场**：每格的 perf 原文必须能解析出 `uncore_imc/data_reads/` 计数行且无 `<not supported>`；缺 ⇒ 该格字节列印「缺仪器」，不补数、不换算。
+- **P7 权重安全线**：三分片 sha256 跑前跑后逐字相同。
+
+### 3.2 派生量（跑前写死算法）
+- `W_gib / KV_gib / KV_tok` = vLLM 自报（显存内权重 / KV 预算 / KV 可容纳 token 数）
+- `tps` = 64 ÷ 被测解码秒（单请求 `max_num_seqs=1` 档）
+- `b_pt` = （该格 IMC 读字节 − 同窗口零对照底噪率 × 该格窗口秒）÷ 64 ⇒ **MB/token**
+  🚨窗口 = 整个被测进程含模型加载期 ⇒ `b_pt` 是**含加载的上界**，与第一百四十刀 136/139 的解码期口径**不同分母，不得并列比较**
+- `rho_mech` = `tps(UVA@等权重) / tps(PREFETCH@等权重)`（取各自三次均值）
+- `rho_s` = Spearman(tps, W_gib)，**只在 UVA 段内算**（跨机制不可比），样本 = UVA 四点 × 三次 = 12 个点
+
+### 3.3 出口（互斥 · 逐问各判各的）
+| 问 | 出口 | 触发 | 允许写 | 禁止写 |
+|---|---|---|---|---|
+| 全局 | **④ 装置红** | P1 全格作废 · P3 未失败 · P7 破 · 任一格 rc 无法归因 | 只登红项与凭据 | 任何机制/比例结论 |
+| Q1 | **绿（静态口径面）** | 现印字段里 `cpu_offload_params` / `offload_params` 是**参数名子串集合**、`offload_group_size` 是**层分组整数**、`cpu_offload_gb` 是**字节上限**，且**不存在任何按专家下标或专家单价的入口** | 「第二家外部系统（vLLM 0.32.0）的放置判据也只有结构化口径：参数名子串 + 层分组 + 字节上限；其判据面内不存在专家单价」 | 任何「因为没有单价所以慢」的因果句 |
+| Q2 | **机制主导** | P2 配成对 且 P4 两格都绿 且 (`rho_mech ≥ 1.5` 或 `≤ 1/1.5`) 且 P5 绿 | 「同为 X GiB 专家权重驻留主机时，机制不同 ⇒ 本机该档解码 t/s 差 rho_mech 倍」 | 「预取更好/更差」这类跨机跨档外推 |
+| Q2 | **机制不敏感** | P2 配成对 且 P4 两格都绿 且 `1/1.1 ≤ rho_mech ≤ 1.1` | 「本机该档下两种机制没有可分辨差」 | 同上 |
+| Q2 | **灰** | 配不成对 · 或 P4 任一格超差 · 或 P5 超差 | 只登 `W_gib` 与 `tps` 读数 + 「未裁决」 | 任何方向句 |
+| Q3 | **单调剂量-响应** | UVA 段内有效点 ≥ 8 且 `rho_s ≥ 0.90` 且这些格 P4 全绿 | 「本机 UVA 段内：显存内专家字节 ↑ ⇒ 解码 t/s 单调 ↑（rho_s = X）」 | 跨机制、跨外部系统、跨机外推 |
+| Q3 | **灰** | 其余 | 只登散点与 `rho_s` | 「无关系」 |
+
+### 3.4 「这一刀算不算交付」
+Q1 有结论 **且**（Q2 有出口 或 明确登记「配不出等权重对」）⇒ 第二家外部系统这一格**算交付**；
+Q2/Q3 落灰**也是合格交付**（照登读数 + 未裁决），只有 ④ 装置红不算。
+
+## 4 六元组与凭据（缺一不进表）
+模型（三分片 sha256 现印）· 外部系统身份（vLLM 版本 + 安装件路径 + 它的 python/torch 版本）· 机器 · 日期（表头现印）·
+md5（表体押数现算）· **档别** = 「vLLM bf16 + GPU-offload 单请求档」。
+🚨与**玩具权重档 / 演示形状档 / 136·139·140 的 q4_K llama.cpp 解码档 / 141·142·143 的真 MoE 路由档**是**不同口径不同档，不得互引**；
+尤其：本件的 t/s、MB/token、`rho_mech` 一个都不许与 `u_e`、`delta`、`gap`、`A`、`o`、`R`、`J`、`S`、KL 做任何换算或并列。
+
+## 5 落盘与不覆盖 · 出口码
+- 落盘目标 = `results/2026-12-11_D2-④_外部基线_vllm_olmoe_bf16_放置机制对照_uva_vs_prefetch_ext_vllm.txt`；已存在 ⇒ 不覆盖不重跑（`rc=9`）
+- 出口码：`0` 出表（无论判据绿灰红）· `2` 参数守卫 · `3` 单实例锁被占 · `4` 聚合崩 · `6` 身份/缺件/缺仪器 · `8` 权重安全线破 · `9` 目标已存在
+- 原始件全留档：每格的 vLLM 日志 / perf 原文 / 1Hz 显存流 / 1Hz 主机内存流 / 驱动 JSON，路径含 mktemp 随机段，一件不删
+
+## 6 跑前已知装置事实（三轮探拍读数与踩坑照登，跑前就知道 · 不是实验结论）
+- v1（探针 `01affa028c47`，被探针 `44fdf63b93be`）：`A 不offload` ⇒ `torch.OutOfMemoryError: CUDA out of memory`（卡 11.63 GiB，PyTorch 已占 11.17 GiB）；
+  `B uva gb10 gpuutil0.55` ⇒ **跑通** 5.59 tok/s，显存内权重 2.64 GiB；`C prefetch (2,1,1) gpuutil0.55` ⇒ 权重 6.89 GiB > 预算 6.4 GiB ⇒ `ValueError: No available memory for the cache blocks`
+- v2（探针 `6406e0349960`，gpuutil 抬到 0.90）：`D prefetch(2,1,1)` **跑通 1.91 tok/s**（权重 6.89 GiB，KV 2.65 GiB）；
+  `E prefetch(8,2,2)` 权重 9.89 GiB ⇒ 无 KV 失败；`F uva gb10` 7.73 tok/s（权重 2.64 GiB）；`G uva gb6` **12.48 tok/s（权重 6.89 GiB）**
+  ⇒ **`G` 与 `D` 的显存内权重都是 6.89 GiB**，差 6.5 倍 ⇒ P2 的等权重对在跑前就已知配得出，且比值远超 1.5
+- v3（探针 `f9133c83da10`）：`H prefetch(4,1,1)` 权重 9.89 GiB ⇒ 失败（故本刀只跑它一次作可行性哨兵）；
+  `I prefetch(2,1,1) 复跑` **1.92 tok/s**（与 D 的 1.91 相差 0.5%）⇒ **v2 那个 1.91 不是首拍 JIT 假象**；
+  `J uva gb4` 16.95 tok/s（权重 8.64 GiB）· `K uva gb8` 9.72 tok/s（权重 4.89 GiB）⇒ UVA 段四点单调，P2/Q3 的格由此选定
+- v3 另腿：`L prefetch(2,1,2)` **1.93 tok/s**（权重 6.89 GiB、KV 1.90 GiB）与 `I prefetch(2,1,1)` 的 1.92 相差 0.5%
+  ⇒ **预取步数旋钮在本机该档上没有可分辨效应**（此读数只作选格依据，不进结论：正式件里 `pf(2,1,1)` 与 `pf(2,1,2)` 各三次独立进程重跑）
+- 踩坑照登：v1/v2 的 leg 函数里 `awk '/MemAvailable{...}'` 少了闭合斜杠 ⇒ mawk 报 `extra '}'`（只影响一行装饰性读数）；已在 v3 起修
+- 顺序效应：v2/v3 里同参数复跑（D→I、F→G）暂未见大漂移，但**正式件仍按 P5 三点拆位**，因为探针每拍只跑一次、样本 = 1
+
+## 7 禁止（写死 · 跑完不许改口）
+- 不许写「vLLM 比 llama.cpp 快/慢」——量化（bf16 vs q4_K）、上下文口径、批、算子、机器窗口全不同档
+- 不许把本件 t/s / MB/token 换算成 `u_e`、`delta`、`gap`、`A`、`o`、`R`、`J`、`S`、KL 里任何一个，也不许反向换算
+- 不许写「动态放置有效」的任何肯定句（第五道闸门 C 段红线）
+- 不许把单机单请求（`max_num_seqs=1`）的读数当吞吐常数对外引；本件只回答「同一台机、同一份权重、两种机制差多少」
+- 判据一旦开跑，一个数字都不许改；实现层 bug 可修但必须逐条照登
+
+--- 采样器与仪器自检（P0/P6 凭据 · 空载现算，不写设计值）---
+--- 采样器自校准（P0/P6 凭据 · 空载现算，不写设计值）---
+主机内存流 10 条 / 现算 10.005s ⇒ 1.00Hz（留档口径 = tree.md §5「1Hz 主机内存流」· 本行只现算不立自造门槛）
+显存流 10 条 / 现算 10.010s ⇒ 1.00Hz（每拍调一次 nvidia-smi · 留档口径 = tree.md §5「1Hz 显存流」）
+仪器探拍 = 过（空跑 `-- true` 能读出 data_reads 计数行且无 <not supported>）；P6 逐格判据由聚合器现算
+
+== 表 1 · 逐格逐次原始读数（每格 = 一个独立 vLLM 引擎进程 · 预热 8 token 不进 tps）==
+
+| 序 | 种类 | 配置 | 机制（vLLM 自报） | rc | 墙钟 s | 加载 s | 预热 t/s | 被测 t/s | 显存内权重 GiB | CPU 驻留 GiB | KV GiB | KV tok | IMC 读 GiB | IMC 读 MiB/s | MB/token（含加载上界） | 显存峰 MiB | 主机内存谷 GiB | 采样 host/gpu | load1 收 | P1 | P4 | P6 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | zero | zero30 | — | 0 | 缺 | 缺 | 缺 | 缺 | 缺 | — | 缺 | 缺 | 2.970 | 101.369 | 缺 | 15 | 29.20 | 30/30 | 0.24 0.78 0.91 | — | — | — |
+| 2 | pos | membw6 | — | 0 | 缺 | 缺 | 缺 | 缺 | 缺 | — | 缺 | 缺 | 161.570 | 19197.596 | 缺 | 15 | 27.10 | 9/9 | 1.21 0.97 0.97 | — | — | — |
+| 3 | lower | lower_none | — | 11 | 9.174 | 缺 | 缺 | 缺 | 缺 | — | 缺 | 缺 | 29.725 | 2902.117 | 缺 | 11160 | 27.10 | 11/11 | 1.34 1.00 0.99 | — | — | — |
+|   └ | 错因（rc=11 照登不改） | torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 512.00 MiB. GPU 0 has a total capacity of 11.63 GiB of which 271.56 MiB is free. Including non-PyTorch memory, this process has 11.34 GiB memory in use. Of the allocated memory 11.17 GiB is allocated by PyTorch, and 40.97 MiB is reserved … | ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| |||
+| 4 | model | uva_gb6 | UVAOffloader | 0 | 26.155 | 14.855 | 9.938 | 13.536 | 6.890 | 6.000 | 3.410 | 27952 | 149.132 | 5320.404 | 2454.367 | 10936 | 21.10 | 29/29 | 1.35 1.03 1.00 | 绿 | — | 绿 |
+| 5 | model | uva_gb4 | UVAOffloader | 0 | 23.088 | 13.228 | 12.924 | 18.239 | 8.640 | 4.250 | 1.670 | 13648 | 125.710 | 5055.561 | 2066.787 | 10936 | 22.70 | 25/26 | 1.15 1.01 0.99 | 绿 | — | 绿 |
+| 6 | model | uva_gb4 | UVAOffloader | 0 | 23.083 | 13.201 | 12.903 | 18.260 | 8.640 | 4.250 | 1.670 | 13648 | 125.952 | 5066.681 | 2070.850 | 10936 | 22.90 | 25/26 | 1.45 1.10 1.03 | 绿 | — | 绿 |
+| 7 | model | uva_gb4 | UVAOffloader | 0 | 23.143 | 13.253 | 12.945 | 18.234 | 8.640 | 4.250 | 1.670 | 13648 | 125.896 | 5051.371 | 2069.801 | 10936 | 23.00 | 25/26 | 1.35 1.11 1.03 | 绿 | — | 绿 |
+| 8 | model | uva_gb8 | UVAOffloader | 0 | 29.509 | 16.599 | 7.767 | 10.441 | 4.890 | 8.000 | 5.410 | 44304 | 175.907 | 5584.592 | 2897.671 | 10936 | 19.00 | 32/33 | 1.51 1.19 1.06 | 绿 | — | 绿 |
+| 9 | model | uva_gb8 | UVAOffloader | 0 | 29.513 | 16.589 | 7.752 | 10.415 | 4.890 | 8.000 | 5.410 | 44304 | 175.785 | 5580.789 | 2895.623 | 10936 | 18.80 | 32/33 | 1.50 1.23 1.08 | 绿 | — | 绿 |
+| 10 | model | uva_gb8 | UVAOffloader | 0 | 29.570 | 16.666 | 7.774 | 10.446 | 4.890 | 8.000 | 5.410 | 44304 | 175.799 | 5561.520 | 2895.670 | 10936 | 18.90 | 32/33 | 1.26 1.21 1.08 | 绿 | — | 绿 |
+| 11 | model | uva_gb10 | UVAOffloader | 0 | 33.899 | 19.129 | 6.178 | 8.290 | 2.640 | 10.250 | 7.660 | 62704 | 206.943 | 5748.900 | 3410.718 | 10936 | 16.60 | 36/37 | 1.91 1.39 1.14 | 绿 | — | 绿 |
+| 12 | model | uva_gb10 | UVAOffloader | 0 | 33.684 | 18.893 | 6.088 | 8.279 | 2.640 | 10.250 | 7.660 | 62704 | 206.395 | 5764.658 | 3401.849 | 10936 | 16.70 | 36/37 | 1.47 1.34 1.13 | 绿 | — | 绿 |
+| 13 | model | uva_gb10 | UVAOffloader | 0 | 33.523 | 18.760 | 6.154 | 8.272 | 2.640 | 10.250 | 7.660 | 62704 | 206.464 | 5790.603 | 3403.272 | 10936 | 16.60 | 36/37 | 1.33 1.33 1.14 | 绿 | — | 绿 |
+| 14 | model | pf_g2_i1_s1 | PrefetchOffloader | 0 | 58.413 | 16.815 | 1.992 | 2.011 | 6.890 | 6.442 | 2.650 | 21712 | 525.122 | 8690.993 | 8707.354 | 10936 | 15.30 | 61/62 | 0.84 1.21 1.11 | 绿 | — | 绿 |
+| 15 | model | pf_g2_i1_s1 | PrefetchOffloader | 0 | 59.438 | 15.771 | 1.979 | 2.010 | 6.890 | 6.442 | 2.650 | 21712 | 523.696 | 8546.095 | 8681.959 | 10936 | 15.20 | 62/63 | 0.81 1.15 1.10 | 绿 | — | 绿 |
+| 16 | model | pf_g2_i1_s1 | PrefetchOffloader | 0 | 57.673 | 16.090 | 1.989 | 2.012 | 6.890 | 6.442 | 2.650 | 21712 | 523.662 | 8798.259 | 8684.381 | 10936 | 15.10 | 60/61 | 0.82 1.12 1.09 | 绿 | — | 绿 |
+| 17 | model | pf_g2_i1_s2 | PrefetchOffloader | 0 | 57.937 | 16.606 | 2.039 | 2.025 | 6.890 | 6.442 | 1.900 | 15568 | 525.425 | 8784.374 | 8713.470 | 10936 | 15.30 | 60/62 | 0.49 0.99 1.05 | 绿 | — | 绿 |
+| 18 | model | pf_g2_i1_s2 | PrefetchOffloader | 0 | 56.703 | 14.910 | 2.038 | 2.028 | 6.890 | 6.442 | 1.900 | 15568 | 524.509 | 8956.530 | 8700.221 | 10936 | 15.20 | 59/60 | 0.57 0.94 1.02 | 绿 | — | 绿 |
+| 19 | model | pf_g2_i1_s2 | PrefetchOffloader | 0 | 56.074 | 14.876 | 2.039 | 2.031 | 6.890 | 6.442 | 1.900 | 15568 | 524.457 | 9047.791 | 8700.368 | 10936 | 15.00 | 59/60 | 0.47 0.86 0.99 | 绿 | — | 绿 |
+| 20 | model | pf_g4_i1_s1 | PrefetchOffloader | 11 | 18.006 | 缺 | 缺 | 缺 | 9.890 | 3.221 | 缺 | 缺 | 73.596 | 3922.236 | 缺 | 11173 | 21.30 | 19/20 | 0.62 0.87 0.99 | 绿 | — | 绿 |
+|   └ | 错因（rc=11 照登不改） | ValueError: No available memory for the cache blocks. Try increasing `gpu_memory_utilization` when initializing the engine (this flag also controls CPU memory reservation on the CPU backend, despite its name). See https://docs.vllm.ai/en/latest/configuration/conserving_memory/ for more details. | ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| ||| |||
+| 21 | model | uva_gb6 | UVAOffloader | 0 | 26.228 | 14.923 | 9.938 | 13.528 | 6.890 | 6.000 | 3.410 | 27952 | 149.616 | 5320.033 | 2462.326 | 10936 | 21.20 | 29/29 | 0.85 0.90 1.00 | 绿 | — | 绿 |
+| 22 | zero | zero30 | — | 0 | 缺 | 缺 | 缺 | 缺 | 缺 | — | 缺 | 缺 | 2.969 | 101.329 | 缺 | 15 | 29.20 | 30/30 | 0.51 0.81 0.97 | — | — | — |
+| 23 | model | uva_gb6 | UVAOffloader | 0 | 26.174 | 14.902 | 9.926 | 13.539 | 6.890 | 6.000 | 3.410 | 27952 | 149.510 | 5319.460 | 2460.568 | 10936 | 21.20 | 29/29 | 0.75 0.84 0.97 | 绿 | — | 绿 |
+
+> `MB/token` = (该格 IMC 读 − 同窗口零对照底噪) ÷ 64 token，窗口含模型加载期 ⇒ **含加载的上界**，与第一百四十刀解码期口径不同分母，不得并列（tree.md §3.2）。
+
+== 表 2 · 装置自检（逐条由已落盘原始件现算）==
+
+| 哨兵 | 内容 | 现算 | 门槛（跑前写死） | 判定 |
+|---|---|---|---|---|
+| P3 下界 | 不 offload 那一格必须失败且错因含 `out of memory` | 拍数=1 全失败=True | 必须成立 | 绿 |
+| P4 重复性 | 每配置 3 次独立进程的 tps 极差（拍数 <3 的配置按定义不进 P4） | uva_gb6=0.084%（3 次）, uva_gb4=0.143%（3 次）, uva_gb8=0.293%（3 次）, uva_gb10=0.221%（3 次）, pf_g2_i1_s1=0.075%（3 次）, pf_g2_i1_s2=0.316%（3 次）, pf_g4_i1_s1=缺%（0 次）, lower_none=缺%（0 次） ｜不进 P4：pf_g4_i1_s1, lower_none | 逐配置 ≤5% 且需满 3 拍 | 绿 |
+| P5 顺序 | 哨兵配置 uva_gb6 三次拆在序列 首/中/末 | 极差=0.084%（3 点） | ≤5% | 绿 |
+| P7 权重 | 三分片 sha256 跑前跑后逐字相同 | 6c79ac0487c3 ↔ 6c79ac0487c3 | 逐字相同 | 绿 |
+| 零对照 | 空载 IMC 读底噪（2 拍） | 101.3489 MiB/s | 只作底噪扣减 | 记 |
+| 正对照 | membw 2 GiB×80 遍×6 线程 = 构造已知 160.0 GiB | IMC 折算=161.570 GiB ⇒ 偏差=0.981% | ±10% | 绿 |
+| P1 机制 | 每格 `Offloader set to ...` 与参数意图一致 | 全格一致=True | 缺一格作废 | 绿 |
+| P6 仪器 | 每格 perf 解析出 data_reads 且无 `<not supported>` | 全格可读=True | 缺一格补「缺仪器」 | 绿 |
+
+== 表 3 · 逐配置汇总（均值 · 独立进程重复）==
+
+| 配置 | 机制 | 拍数 | tps 逐次 | tps 均值 | tps 极差 | P4 | 显存内权重 GiB | KV GiB | KV tok | MB/token |
+|---|---|---|---|---|---|---|---|---|---|---|
+| uva_gb6 | uva | 3/3 | 13.536 13.528 13.539 | 13.534 | 0.084% | 绿 | 6.890 | 3.410 | 27952 | 2459.087 |
+| uva_gb4 | uva | 3/3 | 18.239 18.260 18.234 | 18.244 | 0.143% | 绿 | 8.640 | 1.670 | 13648 | 2069.146 |
+| uva_gb8 | uva | 3/3 | 10.441 10.415 10.446 | 10.434 | 0.293% | 绿 | 4.890 | 5.410 | 44304 | 2896.321 |
+| uva_gb10 | uva | 3/3 | 8.290 8.279 8.272 | 8.280 | 0.221% | 绿 | 2.640 | 7.660 | 62704 | 3405.280 |
+| pf_g2_i1_s1 | prefetch | 3/3 | 2.011 2.010 2.012 | 2.011 | 0.075% | 绿 | 6.890 | 2.650 | 21712 | 8691.232 |
+| pf_g2_i1_s2 | prefetch | 3/3 | 2.025 2.028 2.031 | 2.028 | 0.316% | 绿 | 6.890 | 1.900 | 15568 | 8704.686 |
+| pf_g4_i1_s1 | prefetch | 0/1 | — | 缺 | 缺% | 不进 P4（拍数<3） | 9.890 | 缺 | 缺 | 缺 |
+| lower_none | none | 0/1 | — | 缺 | 缺% | 不进 P4（拍数<3） | 缺 | 缺 | 缺 | 缺 |
+
+== 表 4 · Q2 等权重配对（唯一自变量 = 机制）与 Q3 剂量-响应（只在 UVA 段内）==
+
+- 等权重对 = `uva_gb6`（显存内权重 6.890 GiB · tps 13.534）↔ `pf_g2_i1_s1`（6.890 GiB · tps 2.011）⇒ ΔW = 0.000 GiB（门槛 ≤0.15）
+- `rho_mech` = 13.534 / 2.011 = **6.7306**（>1 = UVA 更快）
+- 两格的 MB/token（含加载上界）= 2459.087 ↔ 8691.232
+
+| 显存内权重 GiB | 被测 t/s | 拍 |
+|---|---|---|
+| 6.890 | 13.536 | uva_gb6 |
+| 6.890 | 13.528 | uva_gb6 |
+| 6.890 | 13.539 | uva_gb6 |
+| 8.640 | 18.239 | uva_gb4 |
+| 8.640 | 18.260 | uva_gb4 |
+| 8.640 | 18.234 | uva_gb4 |
+| 4.890 | 10.441 | uva_gb8 |
+| 4.890 | 10.415 | uva_gb8 |
+| 4.890 | 10.446 | uva_gb8 |
+| 2.640 | 8.290 | uva_gb10 |
+| 2.640 | 8.279 | uva_gb10 |
+| 2.640 | 8.272 | uva_gb10 |
+
+- Q3 样本 = UVA 段 12 个点（跨配置 × 重复） ⇒ `rho_s`(Spearman, 平均秩处理并列) = **0.971625**
+
+== 表 5 · Q1 静态口径面（现印 vLLM 安装件里的放置旋钮，不抄文档）==
+
+== Q1 证据面：vLLM 安装件里的放置旋钮（全部现印/现 grep）==
+--- EngineArgs 里带 offload 的字段（dataclasses 现算）---
+OffloadConfig: offload_backend='auto' | uva=UVAOffloadConfig(cpu_offload_gb=0, cpu_offload_params=set()) | prefetch=PrefetchOffloadConfig(offload_group_size=0, offload_num_in_group=1, offload_prefetch_step=1, offload_params=set())
+UVAOffloadConfig: cpu_offload_gb=0 | cpu_offload_params=set()
+PrefetchOffloadConfig: offload_group_size=0 | offload_num_in_group=1 | offload_prefetch_step=1 | offload_params=set()
+--- CLI 开关（现 grep 安装件 cli 参数注册处）---
+--cpu-offload-gb --cpu-offload-params --kv-offloading-backend --kv-offloading-size --offload-backend --offload-group-size --offload-num-in-group --offload-params --offload-prefetch-step --sleep-mode-offload-cudagraph 
+--- 全仓有无「按专家下标 / 按专家单价」的入口（现 grep 关键词）---
+expert_index=0 expert_id=0 expert_price=0 per_expert=0 expert_cost=0 expert_rank=0 
+--- Olmoe 在册（否则本刀模型跑不起来）---
+['OlmoeForCausalLM']
+
+== 判据（逐条照跑前写死的门槛现算 · 门槛一个数字未改）==
+
+- **全局红**：P3 下界=绿 · P7 权重线=绿 · P1 机制实证=绿 · 被测格数=19 ⇒ 现算 = **不红，下面各问可判**
+- **Q1 口径面**：现印 CLI 开关齐（`--cpu-offload-gb` / `--cpu-offload-params` / `--offload-backend` / `--offload-group-size` / `--offload-num-in-group` / `--offload-params` / `--offload-prefetch-step`）= True · 现印 dataclass 齐（`OffloadConfig`/`UVAOffloadConfig`/`PrefetchOffloadConfig`）= True · 现印字段形状（tree.md §3.3 那一栏）{'cpu_offload_params=集合': True, 'offload_params=集合': True, 'offload_group_size=整数': True, 'cpu_offload_gb=字节上限': True} = True · 放置相关目录里 `expert_index/expert_id/expert_price/per_expert/expert_cost/expert_rank` 命中文件数全为 0 = True（现算明细 {'expert_index': True, 'expert_id': True, 'expert_price': True, 'per_expert': True, 'expert_cost': True, 'expert_rank': True}）⇒ 出口 = **绿（结构化口径 · 无单价入口）**
+- **Q2 机制面**：出口 = **机制主导**（`rho_mech` = 6.7306 · 门槛 ≥1.5 或 ≤1/1.5 且 P4 两格绿且 P5 绿）
+- **Q3 比例面**：出口 = **单调剂量-响应**（`rho_s` = 0.971625 · 门槛 ≥0.90 且有效点 ≥8）
+- **交付判定（tree.md §3.4）**：Q1 有结论 且 Q2 有出口或明确登记配不成对 ⇒ **算交付**
+
+== 自检行（进表体 · 进押数）==
+自检：vllm=0.32.0 · 被测拍数=19 · 下界拍=1 · 零对照=2 · 正对照=1 · 等权重对=有 · rho_mech=6.7306 · rho_s=0.971625 · 零对照底噪=101.3489 MiB/s · 正对照偏差=0.981% · 顺序哨兵极差=0.084% · P1=绿 · P3=绿 · P6=绿 · P7=绿
+出口：全局 = 不红 ｜ Q1 = 绿（结构化口径 · 无单价入口） ｜ Q2 = 机制主导 ｜ Q3 = 单调剂量-响应
+表体 md5（押数，现算）= 056c643ff067a81c5a871c56c0919225
+
+== 逐次调用命令行原文（全部 23 拍 · 同件同源）==
+1) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/Z1.perf -- sleep 30
+2) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/P1.perf -- /home/adomlans/.local/share/gv_k/k136/membw 2 80 6
+3) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/C00.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell C00 --mech none --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/C00.json
+4) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/C10.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell C10 --mech uva --offload-gb 6 --offload-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/C10.json
+5) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/U41.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell U41 --mech uva --offload-gb 4 --offload-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/U41.json
+6) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/U42.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell U42 --mech uva --offload-gb 4 --offload-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/U42.json
+7) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/U43.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell U43 --mech uva --offload-gb 4 --offload-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/U43.json
+8) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/U81.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell U81 --mech uva --offload-gb 8 --offload-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/U81.json
+9) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/U82.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell U82 --mech uva --offload-gb 8 --offload-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/U82.json
+10) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/U83.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell U83 --mech uva --offload-gb 8 --offload-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/U83.json
+11) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/UA1.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell UA1 --mech uva --offload-gb 10 --offload-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/UA1.json
+12) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/UA2.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell UA2 --mech uva --offload-gb 10 --offload-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/UA2.json
+13) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/UA3.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell UA3 --mech uva --offload-gb 10 --offload-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/UA3.json
+14) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FD1.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell FD1 --mech prefetch --group-size 2 --num-in-group 1 --prefetch-step 1 --prefetch-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FD1.json
+15) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FD2.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell FD2 --mech prefetch --group-size 2 --num-in-group 1 --prefetch-step 1 --prefetch-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FD2.json
+16) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FD3.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell FD3 --mech prefetch --group-size 2 --num-in-group 1 --prefetch-step 1 --prefetch-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FD3.json
+17) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FL1.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell FL1 --mech prefetch --group-size 2 --num-in-group 1 --prefetch-step 2 --prefetch-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FL1.json
+18) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FL2.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell FL2 --mech prefetch --group-size 2 --num-in-group 1 --prefetch-step 2 --prefetch-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FL2.json
+19) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FL3.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell FL3 --mech prefetch --group-size 2 --num-in-group 1 --prefetch-step 2 --prefetch-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FL3.json
+20) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FH.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell FH --mech prefetch --group-size 4 --num-in-group 1 --prefetch-step 1 --prefetch-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/FH.json
+21) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/C11.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell C11 --mech uva --offload-gb 6 --offload-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/C11.json
+22) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/Z2.perf -- sleep 30
+23) /usr/bin/perf stat -a -e uncore_imc/data_reads/,uncore_imc/data_writes/ -o /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/C12.perf -- env LD_LIBRARY_PATH=/home/adomlans/miniconda3/lib /home/adomlans/miniconda3/bin/python -u /home/adomlans/.local/share/gv_k/k144/drive144.py --dir /home/adomlans/models/olmoe-hf-instruct --maxlen 512 --warmtok 8 --maxtok 64 --gpuutil 0.90 --cell C12 --mech uva --offload-gb 6 --offload-params mlp.experts --json /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK/C12.json
+
+== 工作目录（每格 vLLM 日志 / perf 原文 / 1Hz 显存流 / 1Hz 主机内存流 / 驱动 JSON 全留档）== /home/adomlans/.local/share/gv_k/k144/raw.20261211T181510.mwEnaK
+完成 2026-12-11 18:54:36 落盘=/home/adomlans/GV_public/results/2026-12-11_D2-④_外部基线_vllm_olmoe_bf16_放置机制对照_uva_vs_prefetch_ext_vllm.txt
