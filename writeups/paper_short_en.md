@@ -390,3 +390,79 @@ that some answers cannot be bought with this rig** — the bottom now passes (`2
 own cost and to the error band of `T`, and the attribution that was supposed to be tested was judged **not evaluated**.
 
 The sixth price list is `e9b4e554` of 2026-12-02 (M0⁗ the sixth): this time **the single changed variable is the machine** — the same ruler, the same `K⁗` tree, criteria and number of samples not one character changed, the landing still `M0⁗` and the question still never once read. It bought two pieces of new knowledge that **outlive the landing**: (i) `g⁗` is **the only truly red criterion that stayed red across all six rounds**, and `σ_T / decision-point spacing` walks monotonically `3.9x → 3.65x → 1.78x`; (ii) the bet this paper originally placed on '`滞后⁗` is truly red' **was wrong** (on the second machine `2.54%` turned green) ⇒ **the reason for this paper's landing point is written as `g⁗` only, from now on**. 🚨The scope limit stays as before: say only 'this ruler fails on two physical machines', never 'the ruler has been polished clean', and cite none of the masked readings of the question (r5's re-rank is **not evaluated for two rounds running**).
+
+## 9. Evidence-sourcing skeleton (the single entry point for every number written outside this repo · zero-measurement registration) [public-facing knife one hundred and forty-nine · 2026-12-12]
+
+> This section is **zero measurement**: not one conclusion of the eight sections above changes, and no new reading is introduced ⇒ it answers one sentence only ——
+> **of the numbers this text wants to cite, how many can be landed onto a short code in the §4.2 evidence list of `writeups/README.md`.**
+> The criterion for every cell of Table A is written in the code block under the table (each line copyable) ⇒ a re-run should return the same number; only `C1` moves as the text grows or shrinks, since it is a function of the text itself.
+
+**Table A · The current state of this text's citation surface (all recomputed)**
+
+| Recomputed measure | What this cell asks | Value |
+|---|---|---|
+| `C1` archived short codes this text cites (deduplicated) | how large this text's own citation surface is | `90` |
+| `C2` landing points of those seven rows of §4.2 inside this text | the summed occurrences of the seven whole-file short codes in this text | `0` |
+| `C3` the three systems under test named in this text | `olmoe` / `llama.cpp` / `vllm`, one by one | `0`/`0`/`0` |
+| `C4` archive base (for comparison, recomputed) | version-controlled verdict tables under `results/` | `80` |
+| `C5` how many rows §4.2 has | how many rows the evidence list has in total | `7` |
+| `C6` landing points of those seven rows in the three blogs (Chinese and English, six files) | summed over the six files one by one | `0` |
+
+```bash
+cd <repo root>
+# C1: this text's citation surface (deduplicated)
+grep -oE '\b[0-9a-f]{8}\b' writeups/paper_short_en.md | sort -u | wc -l
+# C2: how many times each of the seven whole-file short codes of §4.2 hits this text
+for c in 2dcf0212 3c656109 f31433cd b7581835 8cdd22b0 86a40015 5d77ac42; do grep -c "$c" writeups/paper_short_en.md; done
+# C3: the three systems under test, by name
+grep -ci olmoe writeups/paper_short_en.md
+grep -ci 'llama\.cpp\|llamacpp' writeups/paper_short_en.md
+grep -ci vllm writeups/paper_short_en.md
+# C4 / C5
+git -c core.quotePath=false ls-files results | grep -c '\.txt$'
+grep -c '^| .D' writeups/README.md
+# C6: the three blogs, Chinese and English (six files), summed per file over the seven whole-file short codes
+for f in writeups/blog1_measurement.md writeups/blog1_measurement_en.md \
+         writeups/blog2_two_walls_placement.md writeups/blog2_two_walls_placement_en.md \
+         writeups/blog3_real_shape_bf16.md writeups/blog3_real_shape_bf16_en.md; do
+  echo -n "$f "; for c in 2dcf0212 3c656109 f31433cd b7581835 8cdd22b0 86a40015 5d77ac42; do
+    grep -c "$c" "$f" | tr '\n' ' '; done; echo; done
+# self-pollution correction (re-check all three readings above under this caliber): first cut this whole section out, then apply any criterion above; the cut-out copy has 1 line more than the body = the blank line in front of this section
+sed '/^## 9\. /,$d' writeups/paper_short_en.md > /tmp/body_without_sec9.md && wc -l /tmp/body_without_sec9.md
+```
+
+**Self-pollution registration (this section pollutes those very commands · 🚨this entry may not be skipped)**
+
+- that column of Table A is the recomputed reading from **before this section entered the file** (the state this section registers is exactly that one); after this section is in the file, the same batch of commands run uncorrected returns `C1` = `104`, `C2` = `3` per code (`21` summed over the seven) and `C3` = `2`/`3`/`3` per code ⇒ those are the times this section itself wrote them in, not landing points of the body;
+- the correction = take that last `sed` line above, cut this whole section out first, then point the criterion at the extracted copy ⇒ once cleanly cut, `C1` returns to `90`, `C2` returns to `0` per code and `C3` returns to `0`/`0`/`0` (cross-checked against one and the same file) ⇒ **exit ② is not flipped by this section**;
+- the short codes this section writes into Table B **are not landing points**: a landing point = a body subsection carrying a category label that actually puts that number to work in an argument ⇒ the "landing points now" column of Table B is still `0` after this section enters the file, and the day it turns non-zero is the day this work order gets closed.
+
+⇒ **one conclusion, registered verbatim (no glossing over)**: the evidence base of this text's body comes **entirely** from the toy-weight category (that `P1-②*` batch) together with the real-shape/bf16/decode categories;
+those `7` rows of §4.2 —— the real-MoE category (`D1-①②③`) and the external-system decode category (`D2-①②③④`) —— have **zero landing points** in this text and in the three blogs
+⇒ the newest half of the work done on this machine **has not entered the body yet**. 🚨This line must not be read as 'those seven rows do not matter', nor as 'the body is finished and only the citations are missing' ——
+**what is missing are new subsections carrying a category label**, not a couple of brackets.
+
+**Table B · The landing plan for those seven rows (= the work order titled "which subsections are still owed before submission" · two short codes = whole-file / that table's body stamp)**
+
+| Archive (category) | Short codes | Planned subsection | Landing points now | Caliber ceiling (one sentence) | How it must not be used (one sentence) |
+|---|---|---|---|---|---|
+| `D1-①` real-MoE category · routing statistics | `2dcf0212`/`ff3a741f` | a new subsection (planned §3.4): routing hotness and cross-segment drift in the real-MoE category | `0` | six segments · non-overlapping windows · single request · bf16 · CPU | a grey reading must not be written as 'hotspots are concentrated'; this category carries no per-token claim |
+| `D1-②` real-MoE category · caliber attribution | `3c656109`/`c6176439` | §2 measurement method: put the caliber itself onto an assessed seat | `0` | single segment only · three calibers share one and the same token sequence | no extrapolation to six segments; a set-intersection size must not be converted into accuracy |
+| `D1-③` real-MoE category · the `u_e` price table | `f31433cd`/`b6a67d46` | §4 unit-price criterion: `u_e` appears on the **criterion** face only | `0` | the leading tokens of one segment · every cell swept · only the in-memory copy is touched | the payoff half was never measured in this repo ⇒ it must not appear as a payoff |
+| `D2-①` external-system decode category · llama.cpp | `b7581835`/`11b9432c` | a new subsection (planned §4.6): whether an external system can **express** this criterion at all | `0` | autoregressive decode of quantised weights · single request on this machine | must not be plotted in one figure next to the toy-weight category; which wall it hits = not evaluated |
+| `D2-②` external-system decode category · thread ladder | `8cdd22b0`/`510b37bd` | §7 limitations: grey = undecided, not a conclusion | `0` | that scale is decided by two readings only, no other quantity may be mixed in | attribution sentences in either direction are both forbidden (written down before that run) |
+| `D2-③` external-system decode category · direct IMC | `86a40015`/`92d872fd` | §3.1 the two walls: the byte wall gets a host-side corroboration for the first time | `0` | host memory counters read from user space · single-shot caliber · the conversion bias is printed by that table itself | host bytes must not be converted into a per-token claim; measured on two cells only |
+| `D2-④` the second external system · vLLM | `5d77ac42`/`056c643f` | §5 the migration price tag + §7 limitations: the second system gives mechanism readings only | `0` | single-request category · equal-weight pair = yes · the number of measured shots is printed by that table itself | no payoff claim for dynamic placement; must not be merged with the first system into one curve |
+
+**Four things this machine cannot do (registered verbatim as 'not evaluated' — 🚨must not be read as 'not applicable', and must not be written as an expectation)**
+
+- the end-to-end payoff once `u_e` is turned into an actual resident set = **there is no number** ⇒ the placement chapter may stop only at the criterion face (six unsettled bookings in this project, and dynamic placement was put inside an evaluable window zero times);
+- the full-context caliber with a KV cache got as far as a single segment ⇒ that 'insensitive to caliber' exit may be scoped to this one segment; extrapolation to six segments = **not evaluated**;
+- direct host-byte measurement happened only on those two cells of the first external system ⇒ on the second system's side there is no host-byte reading at all; the two systems' byte walls are two calibers and must not be merged into one figure;
+- a third external system, and a replication on a second machine = **there is none** ⇒ this text may not write 'cross-platform / cross-machine'; the one time a machine was swapped landed in the toy-weight category.
+
+**Three red lines (this section is itself governed by the whole set of rules above)**
+
+- the three categories (toy-weight / real-MoE / external-system decode) **may not cite one another** ⇒ the readings behind those `C1` old short codes and the readings of these seven rows of Table B may not be converted into one another, may not share a figure, may not share a sentence;
+- the "planned subsection" column of Table B is **a work order, not a fact** ⇒ until that subsection has actually been written, no external text may cite anything from this column;
+- this section's criterion file was frozen before the run (sha256 first 12 `f86fa6eb6032`, md5 first 12 `46e1c63b9578`) and not one character of it moved afterwards; this knife left every file under `results/` untouched.
