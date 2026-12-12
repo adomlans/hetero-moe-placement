@@ -74,6 +74,18 @@ End-to-end (11 paired rounds, L2 p50): **A −6.8%, C −12.4%**; with 1 core-st
 that stealer, so this cut holds without any attached process at all; the attached processes only amplify it for viewing.
 **Transferable conclusion: on a machine with contention, "split it up front" gets its length decided by the straggler.**
 
+### 1.1 The bytes on that wall got counted directly — 473.5 MiB per token measured, against a constructed account of 465.0 MiB
+
+Everything above reasons from throughput back to bytes; this subsection measures the other way round: wrap a host memory-controller counter around the first external system's own decoding process and count how many bytes it pulls from host DRAM for each generated token [external-system `q4_K` decode tier · whole-file `86a40015` / body `92d872fd` · 🚨this section sits in a different tier under a different caliber from the tiers earlier in this piece, so the two may not be quoted against each other]
+- Measured `473.5` MiB per token against a constructed expectation (total expert bytes × top-k ÷ number of experts) of `465.0` MiB ⇒ ratio `1.018`, deviation `1.8%` ⇒ exit = ① "byte account agrees with measurement" ⇒ that the expert weights stream cold through host DRAM in whole stretches is **measured**, not back-derived from throughput (body `92d872fd`)
+- The measured effective read bandwidth in that same cell is `19.70` GB/s while the sequential-read ceiling measured in the same quiet window is `20.70` GB/s ⇒ share `95.2%`, threshold `70%` written before the run ⇒ exit = ⓐ "the byte wall is the constraint (measured)" ⇒ that byte wall above was measured in this cell, not assumed (body `92d872fd`)
+- The instrument certifies itself first: feed it a sequential read stream of a constructed, known `171.80` GB ⇒ it converts back `173.57` GB, a deviation of `1.0%` (threshold `10%`); the table itself registers that this tolerance was set after seeing the probes, so it is an apparatus-tolerance choice and not an experimental reading of this piece (body `92d872fd`)
+- Empty control: the idle background is `0.090` GB/s ⇒ it accounts for only `0.53%` in the measured cell (threshold `<20%`) ⇒ a system-wide counter really does book third-party traffic on the same line, but at that magnitude it cannot flip the conclusion in this cell (body `92d872fd`)
+- Repeatability: three independent ticks in the same cell read `65.20` / `65.21` / `65.19` GB, a spread of `0.04%` (threshold `3%`) ⇒ that ratio above was not jittered into existence (body `92d872fd`)
+- The subtraction caliber: the numerator is `56.11` GB after subtracting the zero-expert cell from the measured cell, then removing the first-order loading term; the denominator is a recomputed `127` tokens rather than a hard-coded number ⇒ this line counts "the extra bytes read", not "all bytes read" (body `92d872fd`)
+- **Caliber ceiling**: host bytes were measured only on those two cells of the first external system · `3` ticks per cell · a single request · the counter is **system-wide** (third-party traffic in the same period lands on the same ledger line) · the second external system has no host-byte reading at all ⇒ not one number in this section may be moved onto the second system or onto this machine
+- **How it may not be used**: this section measures somebody else's implementation, and the table prints its own sentence: "neither of the two questions in this piece has an exit saying our method is better; external system numbers serve only as a comparison." ⇒ it neither constitutes a placement benefit nor may it be converted into a per-token performance claim (whole-file `86a40015`)
+
 ---
 
 ## 2. The wall on the GPU side: you pay by weight bytes, and the calibration value must be measured
