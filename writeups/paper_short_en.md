@@ -70,6 +70,15 @@ routing**, on an i5-10400 (6C/12T, dual-channel DDR4, measured 42GB/s, 12MB L3, 
 **The key discipline**: pre-conditions (is the ruler fit) and question (the science) are **separate**. Pre-check fails ⇒ the question
 may not be read, and the landing can only be "booked unsettled".
 
+**The caliber itself is put on the assessed seat**【real-MoE category · whole file `3c656109` / table body `c6176439` · 🚨this paragraph cites the real-MoE category only, a different category from the toy-weight one the rest of this text stands on】
+The table above governs "how each reading was produced"; this paragraph governs "whether it still holds once the caliber changes": one and the same weights, one and the same token sequence, `bs=1`, and only the attention context is swapped, from "non-overlapping 512 windows" to "chunked feeding while carrying a KV cache", to see how many of the top-8 expert sets per token per layer get replaced.
+- the per-layer mean set intersection `o = 7.346802` and the flip rate `0.800000` under the strict set caliber "all 8 must hit" **hold at the same time** ⇒ the readings did not move, what moved is how strict the caliber is (table body `c6176439`)
+- the null hypothesis = the marginal-independence expectation that keeps only "each expert's own multi-hot usage rate inside each caliber" = `3.325838` ⇒ excess ratio `2.2090` ⇒ the criterion lands on exit ③ "insensitive to caliber" (whole file `3c656109`)
+- the mechanism is separated with a third caliber as instrumentation: give back the absolute positions only, attention stays local ⇒ `o` reaches `7.912622`; with the positions given back, against the full context `o` is still only `7.347266` ⇒ what was missing is **the preceding context**, not the absolute positions (table body `c6176439`)
+- two corroborations pointing the same way: last third minus first third of the in-window offset = `+0.392763` (inside a window the context grows back little by little) · the absence rate goes from `0.003931` at rank 1 to `0.308936` at rank 8 ⇒ the flips sit on that rank 8/9 boundary
+- 🚨the same-caliber baseline obtained by swapping in another corpus stretch = `2.237467` (ratio `3.2835`) ⇒ this paragraph does not read a corpus difference as a caliber difference
+- **caliber ceiling**: the full-context caliber got as far as a single segment ⇒ not one number in this paragraph may be extrapolated to six segments. **How it must not be used**: `o` is only a set-intersection size; it may not be converted into accuracy, hit rate, or any performance claim
+
 ---
 
 ## 3. Evidence for the three legs
@@ -84,6 +93,14 @@ they honestly pay 3x. 🚨 It is neither a whole-frame ratio nor "real shape vs 
 rotation caliber, C column bs=1/4/32/128 = **2.25/2.79/2.89/3.02** (`ebf87c3b`); solo caliber =
 **2.241/2.310/2.690/3.018** (`3840ec53`) ⇒ **≈3x holds only at bs=128; the low-bs truth is 2.2~2.4**.
 For the real shape (SmolLM `D=576/N=1536`, w1/w3/w2 = **2.53MB**/expert) the byte wall is **63us/expert**, not the 147us of the 6MB case.
+
+**This wall is read back from the host side for the first time**【external-system decode category · whole file `86a40015` / table body `92d872fd` · 🚨this paragraph cites the external-system decode category only, a different category from the constructed byte accounts above it】
+The byte wall in the lines above is **computed** (bytes per expert divided by a bandwidth ceiling); this paragraph is **bytes read back out of the host memory-controller counters** — the first external system, running the same real-MoE weights at `q4_K` quantisation with `-ncmoe 16 -t 6`, generating 128 tokens.
+- measured host DRAM reads of `473.5 MiB` per token against a constructed expectation of `465.0 MiB` per token ⇒ `ratio = 1.018` ⇒ the criterion lands on exit ① "the byte account and the measurement agree" (whole file `86a40015`)
+- the sequential-read upper bound measured in that same quiet window `20.70 GB/s` against the measured effective read bandwidth `19.70 GB/s` ⇒ `ρ = 95.2%` ⇒ exit ⓐ "the byte wall is the binding constraint (measured)": this cell really is pinned down by DRAM (table body `92d872fd`)
+- three instrument readings: the idle floor `0.090 GB/s` is `0.53%` of this cell (threshold `<20%`) · positive control = a constructed-known `171.80 GB` folds out to `173.57 GB` (deviation `+1.0%`, threshold `±10%`) · spread over three independent calls of the same cell `0.04%` (table body `92d872fd`)
+- 🚨caliber limitation: the IMC is a **whole-machine** counter ⇒ any third-party process's DRAM traffic in the same window is booked onto this line (those two instrument readings above exist exactly for this); the denominator of the `GB/s` column includes loading and teardown, it is not net generation time
+- **How it must not be used**: it measures **an external system's implementation** ⇒ it only turns this section's wall from "computed" into "read back", and it is not a measured benefit of any placement claim in this text; it also covers this cell alone, while the second external system has no host-side byte reading at all (registered as not evaluated)
 
 ### 3.2 The GPU side pays by weight bytes
 
@@ -436,6 +453,7 @@ sed '/^## 9\. /,$d' writeups/paper_short_en.md > /tmp/body_without_sec9.md && wc
 - that column of Table A is the recomputed reading from **before this section entered the file** (the state this section registers is exactly that one); after this section is in the file, the same batch of commands run uncorrected returns `C1` = `104`, `C2` = `3` per code (`21` summed over the seven) and `C3` = `2`/`3`/`3` per code ⇒ those are the times this section itself wrote them in, not landing points of the body;
 - the correction = take that last `sed` line above, cut this whole section out first, then point the criterion at the extracted copy ⇒ once cleanly cut, `C1` returns to `90`, `C2` returns to `0` per code and `C3` returns to `0`/`0`/`0` (cross-checked against one and the same file) ⇒ **exit ② is not flipped by this section**;
 - the short codes this section writes into Table B **are not landing points**: a landing point = a body subsection carrying a category label that actually puts that number to work in an argument ⇒ the "landing points now" column of Table B is still `0` after this section enters the file, and the day it turns non-zero is the day this work order gets closed.
+- **supplementary entry, knife one hundred and fifty (from this line on, the numbers in the two registrations above are no longer the current state)**: this knife turned the first two rows of Table B into real body subsections carrying a category label —— `D1-②` landed in §2 measurement method and `D2-③` landed in §3.1 the two walls ⇒ once this section is cut out and the count redone, both `C1` and `C2` come out larger than the two numbers written above (every lift of `C2` comes out of those two new subsections, not out of what this section copied in), while `C3` did not move (this knife names no system under test) ⇒ the current state must be recomputed with the three criteria above under that last `sed` correction, it may not be copied from this line; not one character of this section was changed (this knife's criterion demands pure insertion) ⇒ this entry is itself a continuation of this section's self-registration, and the other five rows of Table B still have zero landing points.
 
 ⇒ **one conclusion, registered verbatim (no glossing over)**: the evidence base of this text's body comes **entirely** from the toy-weight category (that `P1-②*` batch) together with the real-shape/bf16/decode categories;
 those `7` rows of §4.2 —— the real-MoE category (`D1-①②③`) and the external-system decode category (`D2-①②③④`) —— have **zero landing points** in this text and in the three blogs
