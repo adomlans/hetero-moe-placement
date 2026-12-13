@@ -312,6 +312,21 @@ box measured 13.8~22.8ms = **2.6~4.4 frames**) turns from a slogan into **a nume
 > **In one sentence**: "who is hotter" is a proxy; "who makes int8 pay more KL" is the ledger — and this ledger holds
 > **only 8 floats** on this machine.
 
+### 8.4 The same question asked again in the real-MoE tier — the price table grows from eight numbers to 1024 cells, and price splits from heat
+
+The price table above holds only 8 floats; this section asks the same question again in the real-MoE tier: 16 layers × 64 experts per layer = 1024 cells, each with one measured unit price u [real-MoE tier · whole-file `f31433cd` / body `b6a67d46` · 🚨this section sits in a different tier under a different caliber from that toy-weight price table above, so the two may not be quoted against each other]
+- The apparatus fact lands first: every one of the 1024 cells has the same per-cell byte count, a single value = 12582912 B ⇒ the integer knapsack degenerates into "pack by descending u", so the optimum no longer needs a knapsack (body `b6a67d46`)
+- Price order and heat order barely intersect at the smallest budget: resident-set overlap J(64) = 0.062500 (the two orders' resident sets differ by 60 cells), only climbing back to 0.273438 at J(256) (a difference of 186 cells) ⇒ thresholds 0.60 and 0.80 written before the run ⇒ exit "divergent" (whole-file `f31433cd`)
+- The correlation side points the same way: Spearman(price, hits) = 0.317927 and tau-b = 0.223375; while the ratio "price ÷ hits" is in reverse order against heat at -0.309887 (body `b6a67d46`)
+- The two objective functions are not the same thing: objective A sums u, all-CPU = 1.944611e+00 and the exact optimum with 256 resident cells = 6.514023e-01; objective B is hits × u, all-CPU = 7.022156e+01 ⇒ the file writes it down: these may not be merged into one quoted number (whole-file `f31433cd`)
+- The two endpoints of the quality leg: with every cell resident KL = 0.000000e+00 (all four rules give this), and with zero resident cells all four rules give the same value 9.571194e-03 ⇒ both ends are positive controls on the apparatus (body `b6a67d46`)
+- The middle budgets invert: at 64 resident cells pricing-by-u gives 9.569962e-03 while pricing-by-heat gives 8.489007e-03, and at 256 resident cells it flips to 6.444850e-03 against 9.978254e-03 ⇒ which one is better flips with the budget (whole-file `f31433cd`)
+- The inseparable budgets are logged as printed: across the four rules there are 8 budgets whose KL difference is too small to separate ⇒ at those budgets KL cannot tell the rules apart; and on a 32-cell sub-instance Spearman(objective A, kl) = 0.881057, which answers only "can the additive proxy predict the order" (body `b6a67d46`)
+- The triviality is logged rather than hidden: the unit-price criterion C5 prints red — objective A is exactly 0 at every budget while objective B is not — and the file's own words are "printed as a credential, not earned as a result" (whole-file `f31433cd`)
+- The zero-hit cells are proved over the full table rather than sampled: of the 1024 cells 35 are zero-hit, and the number of those whose price is non-zero is 0 ⇒ "a cell nobody walks through costs nothing" holds table-wide (body `b6a67d46`)
+- **Caliber ceiling**: the master table = the 256-window tier over the first 256 tokens of one segment, not the full W512 table (the full table would need ≈7.1 hours, unacceptable on this machine, and that cost was logged before the run) · the full-context caliber carrying a KV cache was not run by this knife ⇒ this u holds only inside that caliber family (whole-file `f31433cd`)
+- **How it may not be used**: it may not be converted against those eight numbers above; u may not be read as heat, as performance, or as gain — the gain half of placement was not measured by this knife, and the file's own wording ceiling is: not one sentence about it (body `b6a67d46`)
+
 ---
 
 ## 9. The fifth missing leg: the price tag of migration — once it is measured, the fourth leg's gain zeroes out into "one-off placement at start-up"
@@ -384,6 +399,18 @@ Added 2026-12-02 (`e9b4e554` = **the sixth** booking, `M0⁗`, the single change
 > eats only the one-off payment.
 > On the gain side the only citable thing today is **placing the resident set correctly by `u_e` at start-up**; the word
 > "adaptive" **has never once passed a valid assessment in this repository.**
+
+### 9.4 The second external system also has only a structural caliber, and its two equal-weight cells differ by 6.7306 — neither fact rewrites the sentence above
+
+The second external system's bf16 offload single-request tier · three questions, three independent exits [external-system placement-mechanism tier · whole-file `5d77ac42` / body `056c643f` · 🚨this section sits in a different tier under a different caliber from the toy-weight tier, the real-MoE tier and the first external system's q4_K decode tier above, so they may not be quoted against each other]
+- The caliber question answers itself without running: its placement knobs have only three shapes — a set of parameter-name substrings, an integer layer-group size, a byte ceiling; while the entries for "by expert index / by expert unit price" hit 0 files in the freshly grepped placement-related directories ⇒ exit green; "no unit-price entry" describes the caliber of its criterion itself, not a performance reading (body `056c643f`)
+- The mechanism question pairs the resident amount first: both cells of that pair self-report 6.890 GiB of weights in VRAM ⇒ difference = 0.000 GiB against a threshold of 0.15 ⇒ the pair exists (whole-file `5d77ac42`)
+- Only once paired does a ratio mean anything: decode rate 13.534 against 2.011 ⇒ ratio = 6.7306 against a threshold of 1.5; the two cells' own three-run spreads = 0.084% and 0.075% against a threshold of 5% ⇒ exit "mechanism-dominated" (body `056c643f`)
+- The dose-response question is computed inside one mechanism family only: over those 12 points Spearman = 0.971625 against a threshold of 0.90 ⇒ exit "monotone dose-response"; across mechanisms it may not be computed (whole-file `5d77ac42`)
+- The byte side has exactly one caliber: the two cells' per-token bytes = 2459.087 and 8691.232 MB/token, and the window includes the model-loading phase ⇒ the file's own words are that its three quantities may not be converted against the unit-price or KL quantities (body `056c643f`)
+- The apparatus credentials are logged together: measured shots 19, lower-bound shot 1, zero control 2, positive control 1, idle background 101.3489 MiB/s, positive-control deviation 0.981%, order-sentinel spread 0.084% (whole-file `5d77ac42`)
+- **Caliber ceiling**: the equal-weight pair is a single pair, the dose-response side lives inside one mechanism family only, bf16 single-request, one machine, and replication on a second machine = not done; the 5% spread threshold and the 1.5 ratio threshold were written before the run (body `056c643f`)
+- **How it may not be used**: it may not be written as "which mechanism is worse", nor extrapolated across machines or across tiers; those three quantities may not be quoted against the u price table above; 🚨that sentence above — "has never once passed a valid assessment" — is not changed by one character: this section's exit only says the two mechanisms are far apart on this machine, it rewrites no conclusion above (whole-file `5d77ac42`)
 
 ---
 

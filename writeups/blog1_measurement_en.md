@@ -111,6 +111,19 @@ the archived copy was **demoted to a "pairwise-difference reference column"**.
 The worst option is to pretend it is 0 — the relRMSE of the first 30 cuts fell into exactly that hole, using one measurement
 basis as the denominator of another.
 
+### 3.1 A timing ladder judged grey — all six cells reproduce, while attribution sentences are forbidden in both directions
+
+External-system decode-timing tier · the only independent variable = CPU-side MoE layers offloaded to the host 0/16 × thread count 1/6/12 = 6 cells · 3 independent processes per cell = 18 calls [whole-file `8cdd22b0` / body `510b37bd` · 🚨this section sits in a different tier under a different caliber from the toy-weight, real-shape and real-MoE-routing tiers earlier in this piece, so they may not be quoted against each other]
+- The empty control first proves the probe is clean: the three thread counts of the zero-layer cell give ms/token = 3.336 3.326 3.328 ⇒ (max−min)/mean = 0.31% ⇒ threshold ≤5% ⇒ green (body `510b37bd`)
+- All six cells pass their own reproducibility: the per-cell ranges = 0.09% 0.57% 0.10% 0.16% 0.10% 0.13% ⇒ failing cells = 0, not one cell was removed from the criteria (whole-file `8cdd22b0`)
+- The positive control reproduces the previous knife: at `-t 6` the 16-layer cell over the zero-layer cell in ms/token = 25.397/3.326 = 7.64× ⇒ threshold ≥3.0× ⇒ green (the same file also prints the previous knife's same-variant reading, 7.95×) (body `510b37bd`)
+- The main criterion lands inside the grey band: S = 45.200 / 25.397 = 1.780 ⇒ 1.3<S<2.0 ⇒ exit ③ "grey" ⇒ only readings and "unadjudicated" may be logged, attribution sentences are forbidden in both directions (body `510b37bd`)
+- Cross-file consistency is green on one cell and red on the other, and the red one is logged as printed: zero-layer 3.326 against the previous knife's 3.334 = -0.24% green; 16-layer 25.397 against the previous knife's 26.494 = -4.14% ⇒ 🔴 red (threshold |·|≤3%) (whole-file `8cdd22b0`)
+- The physical-consistency cell is red: Δ = 41.864 ms derives 11.647 GB/s against a same-thread ceiling of 20.07 without crossing it, but 22.092 against 20.81 and 21.002 against 20.09 both cross ⇒ crossing thread counts = [6, 12] (body `510b37bd`)
+- That the ceiling barely moves with thread count is the premise that made the previous cell readable at all: 1 thread 20.07 / 6 threads 20.81 / 12 threads 20.09 GB/s, a span of only 3.7% (whole-file `8cdd22b0`)
+- **Caliber ceiling**: this machine cannot measure DRAM traffic ⇒ that 1.780 is corroboration, not measurement; the two edges of the grey band, 1.3 and 2.0, were written before the run; caliber = single stream `-p 0 -n 128`, quantized weights, one machine, three independent processes per cell (body `510b37bd`)
+- **How it may not be used**: it may not be written as "adding threads works" nor as "adding threads does not work" — the exit is grey and both directions are banned; those three derived GB/s figures are a bytes-divided-by-Δ division and may not be quoted as measured bandwidth; they are a different tier from the toy-weight tier's relRMSE / slot / KL set, so no conversion between them (whole-file `8cdd22b0`)
+
 ---
 
 ## 4. Ten gates: each one must be able to say what it once caught
@@ -148,6 +161,20 @@ instance being compared** — 乙-1 compared against an fp32 reference taken at 
 | **measure "fixed cost + slope" first, then decide which term to cut** (§4-15) | assuming "half the bytes ⇒ half the time" | the bare-mm `gu` variant gives −49%, the 4MB-class `down` only −28%, and the whole GPU half only −19%~−39% (inside it sits **≈0.05ms** of pre+D2H graph that does not move with dtype) |
 | **an attribution table must pin placement (`FIXGC`)** (§4-9) | "everything on vs baseline" smuggled in a change of the placement rule | bs=32/A's `+T5` went from **−24.4% (mixed) to −1.4% (clean)** |
 | **with different measurement bases, both numbers of the same conclusion can be true** (§1 note + LADDER 🚨) | assuming one of T14's −3.4% (ladder) and −12.4% (dedicated table) must be wrong | the ladder builds all 28 models in GPU memory and runs only 30×3 per variant ⇒ **long-tail gains get washed out**; both numbers are true, **a citation must name its basis** |
+
+### 5.1 How one derived bandwidth sentence kills its own attribution — three readings that cannot all be true
+
+A second file from the same external system · the only independent variable = six variants of CPU-side MoE layers offloaded to the host plus one all-CPU positive control · 42 calls in total [whole-file `b7581835` / body `11b9432c` · 🚨this section sits in a different tier under a different caliber from the toy-weight, real-shape and real-MoE-routing tiers earlier in this piece, so they may not be quoted against each other]
+- The table body itself is clean: decode rate falls from 299.91 token/s all the way to 37.74 token/s, ms/token rises from 3.334 to 26.494, and the number of reproducibility failures = 0 (body `11b9432c`)
+- The per-token extra cost, zeroed at the zero-layer variant, comes as a row of five = +3.036 / +5.759 / +11.547 / +17.188 / +23.160 ms/token, and the all-CPU positive control variant = +35.834 (whole-file `b7581835`)
+- The first reading: the deepest variant's derived byte-throughput requirement = 487587840 B/token × 37.74 token/s = 18.403 GB/s, already 92.4% of this file's own measured 6-thread pure-read ceiling of 19.92 GB/s (body `11b9432c`)
+- The second reading: if that same variant's +23.160 ms/token is charged entirely to the host expert leg, the same bytes give ⇒ 21.05 GB/s, **above** that very ceiling (whole-file `b7581835`)
+- The third reading: the real host expert leg also performs q4_K dequantisation and matmul on the same bytes ⇒ the byte rate it can reach may only be **below** that pure-read ceiling (body `11b9432c`)
+- The three cannot hold at once ⇒ the attribution "derived GB/s crossing the ceiling means a byte wall" fails, and this file demotes it itself to unassessed; the same bytes producing only 12.449 GB/s on the all-CPU positive control is corroborating evidence of the same incoherence (whole-file `b7581835`)
+- Measuring DRAM traffic directly to adjudicate it ⇒ unprivileged on this machine it **cannot be measured** (`perf_event_paranoid=4` ⇒ an unprivileged attempt is refused outright, `uncore_imc/cas_count_read` is judged an invalid event name, the power cap has only a `package-0` domain and no DRAM domain) ⇒ that "cannot be measured" is recorded in the upstream issue entry, and an estimate may not be pushed in to replace it (body `11b9432c`)
+- The positive control judges direction only, not magnitude: the pre-run threshold gave no numeric bar for "significant" ⇒ only the measured 11.75-fold is logged, with no threshold added after the fact; that memory-bandwidth ruler serves in this file only as a ceiling anchor (whole-file `b7581835`)
+- **Caliber ceiling**: the 18.403 and 21.05 above are both derived "bytes ÷ time" quantities, not measured traffic; "which variant hits which wall" was not assessed on this machine in this round; the per-token byte count comes from a uniform-routing assumption (top-k=8 summed per layer), which is an assumption and not a measurement (body `11b9432c`)
+- **How it may not be used**: those two derived GB/s figures may not be quoted as measured bandwidth, may not be placed alongside any scale from any other tier in this piece, and may not be read backwards as "the host leg is already saturated"; the only two things this file may be cited for are the table body's decode rate and its per-token extra cost (whole-file `b7581835`)
 
 ---
 
