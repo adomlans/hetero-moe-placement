@@ -524,6 +524,27 @@ B=writeups/paper_short.md
 sed '/^## 9\. /,$d' "$B" > /tmp/body.md; wc -l /tmp/body.md
 # C1 -- body citation face, deduplicated
 grep -oE '\b[0-9a-f]{8}\b' /tmp/body.md | sort -u | wc -l
+# C1 split -- the same face broken out by which face its coins come from.
+# Purely additive: the legs above keep reading exactly what they read before.
+# Both sorts below are pinned to LC_ALL=C: on a C.UTF-8 default locale the
+# set operations can otherwise return a bogus zero.
+LC_ALL=C grep -oE '\b[0-9a-f]{8}\b' /tmp/body.md | LC_ALL=C sort -u > /tmp/c1p.txt
+git -c core.quotePath=false ls-files results | grep '\.txt$' | LC_ALL=C sort > /tmp/c1f.txt
+while IFS= read -r f; do md5sum "$f" | cut -c1-8; done < /tmp/c1f.txt | LC_ALL=C sort -u > /tmp/c1a.txt
+: > /tmp/c1all.txt
+while IFS= read -r f; do cat "$f"; done < /tmp/c1f.txt >> /tmp/c1all.txt
+LC_ALL=C comm -12 /tmp/c1p.txt /tmp/c1a.txt > /tmp/c1stamp.txt
+LC_ALL=C comm -23 /tmp/c1p.txt /tmp/c1a.txt > /tmp/c1x.txt
+: > /tmp/c1body.txt; : > /tmp/c1md.txt
+while IFS= read -r h; do
+  if grep -qF -- "$h" /tmp/c1all.txt; then printf '%s\n' "$h" >> /tmp/c1body.txt
+  else printf '%s\n' "$h" >> /tmp/c1md.txt; fi
+done < /tmp/c1x.txt
+printf 'C1 split stamp=%s archive_body=%s md_only=%s\n' \
+  "$(wc -l < /tmp/c1stamp.txt)" "$(wc -l < /tmp/c1body.txt)" "$(wc -l < /tmp/c1md.txt)"
+printf 'C1 md-only coins:\n'
+cat /tmp/c1md.txt
+test $(( $(wc -l < /tmp/c1stamp.txt) + $(wc -l < /tmp/c1body.txt) + $(wc -l < /tmp/c1md.txt) )) -eq "$(wc -l < /tmp/c1p.txt)" && echo 'C1 split closure OK' || echo 'C1 split closure BROKEN'
 # C2 -- leg two prints the seven whole-file stamps one by one
 for c in 2dcf0212 3c656109 f31433cd b7581835 8cdd22b0 86a40015 5d77ac42; do
   printf 'C2 %s %s\n' "$c" "$(grep -c "$c" /tmp/body.md)"; done
