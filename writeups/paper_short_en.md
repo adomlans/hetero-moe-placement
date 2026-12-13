@@ -473,6 +473,8 @@ The sixth price list is `e9b4e554` of 2026-12-02 (M0⁗ the sixth): this time **
 
 **Table A · The current state of this text's citation surface (all recomputed)**
 
+> 🚨 **Freeze note (one inserted line · how to read it: see §9.1)**: the six cells of this table are to be read as a **frozen snapshot** from this line on —— what it records is the citation surface from **before §9 entered the file**, and it does **not update again**; for the current state run the unified criterion of §9.1. 🚨 This note restates no value of any cell (a second restatement would be a fourth piece of arithmetic), and it is **not** an addendum line of the §9 registration block (that block stopped taking addenda one knife ago). This note sits **inside** §9 ⇒ the same `sed '/^## 9\. /,$d'` strips it together with §9 and with §9.1 ⇒ it contributes **zero pollution** to the body face measured by those three criteria of Table A ⇒ that is why it can safely sit here.
+
 | Recomputed measure | What this cell asks | Value |
 |---|---|---|
 | `C1` archived short codes this text cites (deduplicated) | how large this text's own citation surface is | `90` |
