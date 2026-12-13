@@ -488,3 +488,58 @@ sed '/^## 9\. /,$d' writeups/paper_short.md > /tmp/body_without_sec9.md && wc -l
 - 三档（玩具权重档 / 真 MoE 档 / 外部系统解码档）**不得互引** ⇒ `C1` 那批旧短码所属的读数与表 B 这七行的读数不许互相换算、不许同图、不许同句；
 - 表 B 的「拟落的小节」一列是**工单不是事实** ⇒ 那一节没写出来之前，任何外部文本不许引用这一列；
 - 本节的判据件跑前冻结（sha256 前 12 `f86fa6eb6032` · md5 前 12 `46e1c63b9578`）跑后一字未动；本刀 `results/` 一张未动。
+
+## 9.1 表 A 的冻结宣告与三处前向计数的收口（零测量 · 口径变更的理由跑前写死）【公开面第一百五十五刀 · 2026-12-13】
+
+> 本节**零测量**：上面那一整节的字一个都不动，本节也不引入任何新读数 ⇒ 它只办两件事 ——
+> ① 把表 A 那一列**当众宣布为冻结快照**（冻结的理由与「从此不再逐刀追加补登行」都写在下面第一条，跑前写死）；
+> ② 把散在三处的三套前向计数**收成一条判据加一处现算** = 本节那条统一判据块 + 下面那张追平表。
+> 🚨 本节落在 §9 **之后**是构造性要求：`sed '/^## 9\. /,$d'` 会把本节连同 §9 一起摘掉 ⇒ 本节对表 A 那几条判据的正文面**零污染** ⇒ 不必再为它补一句「摘掉本节」。
+
+- **口径变更的理由（跑前写死 · 跑完不许改）**：§9 的登记段自落进文件那一刀起，每落一刀就在段尾追加一行「这一行之后上面的数字不再是现状」⇒ 登记段自己每刀长一行 ⇒ **快照永远追不上解释它的那段话**；再追加下去，「现状」退化成一段按刀号排序的散文，外人从表 A 那一列读不出任何一个数。改法 = **现状只剩一个出处** = 下面这张追平表 + 本节那条统一判据 ⇒ 🚨 **从本刀起 §9 登记段不再追加补登行**（已写下的那几条旧字一条不删，从此只算历史）。
+- **表 A 那一列从此的读法**：它是「§9 落进文件之前」的读数，从此**不更新**；要现状就跑本节那条统一判据，要抄数就连同本节标题里的现算日期一起抄。🚨 这不是把旧读数改成新读数（旧字一个不删），只是给它换一条「什么时候算过期」的读法。
+- **三处前向计数逐处标注**（只标「该按哪条判据读」，一个数都不抄进本节）：
+  - `writeups/README.md` §4.1 那一行同时挂着两件事 = 归档的总件数、与那份「没进正文」清单的长度 ⇒ 前者归门 ⑥ 自己那行现算（口径 = 受版本控制的 `.txt` 计数），后者归该小节自己那张表的行数；两套算术分属两条判据，**不许读成一个数**，也不许拿其中一个去核另一个；
+  - `writeups/README.md` §4.2 那张表的行数 = 取证清单的入口数，判据 = 该小节自己印的那条 `grep -c '^| .D' writeups/README.md`；它与表 A 的 `C2` 是两个对象 —— `C2` 数的是那七枚整件短码在正文里的出现次数，不是清单入口数；
+  - `README.en.md` 目录地图那一行 = 英文面一处已知陈旧的计数 ⇒ 取数一律从中文正本与 `results/` 走，那一处不参与对账（这条限制在 §4.2 末尾那份清单里已经登记，本节只指一次路径，不重复登记）。
+- **本节只印合计，逐枚／逐件拆分交给判据自己印**：复述第二遍就是第四套算术，而「新增第四套」正是本刀要关的东西 ⇒ 本节不设逐枚表、不设逐件表。
+
+**追平表 · 表 A 六格里要追平的四格（另两格 `C4`／`C5` 由门 ⑥ 现算与那张表自己的行数直接给，本节一个都不抄）**
+
+| 格 | 表 A 当初印（本节起冻结） | 现状（现算 · 日期见本节标题） | 这个数从此由谁决定 |
+|---|---|---|---|
+| `C1` | `90` | `105` | 本文正文的引用面（去重后）⇒ 正文动一个字它就可以动 |
+| `C2` | 逐枚全 `0` | 合计 `30` | 那七枚整件短码在正文里的出现次数之和 ⇒ 逐枚读数由统一判据第二段现印 |
+| `C3` | `0`／`0`／`0` | `0`／`1`／`2` | 三枚系统字样在正文里的命中行数 ⇒ 逐枚由统一判据第三段现印；🚨 三篇 blog 那一侧的口径一字未动 |
+| `C6` | `0` | `64` | 那七枚短码在三篇 blog 六件里的落点之和 ⇒ 逐件读数由统一判据第四段现印；正文面不在这一格 |
+
+```bash
+# k155 unified criterion -- the ONLY place where the current values are recomputed.
+# Leg 0 strips section 9, and with it section 9.1, which sits below it: the body
+# face measured here is exactly the face on which Table A was measured.
+# Run this whole block from the repo root.
+B=writeups/paper_short.md
+sed '/^## 9\. /,$d' "$B" > /tmp/body.md; wc -l /tmp/body.md
+# C1 -- body citation face, deduplicated
+grep -oE '\b[0-9a-f]{8}\b' /tmp/body.md | sort -u | wc -l
+# C2 -- leg two prints the seven whole-file stamps one by one
+for c in 2dcf0212 3c656109 f31433cd b7581835 8cdd22b0 86a40015 5d77ac42; do
+  printf 'C2 %s %s\n' "$c" "$(grep -c "$c" /tmp/body.md)"; done
+# C3 -- leg three prints the three system strings one by one
+grep -ci olmoe /tmp/body.md; grep -ci 'llama\.cpp\|llamacpp' /tmp/body.md; grep -ci vllm /tmp/body.md
+# C6 -- leg four prints the six blog files one by one
+for f in writeups/blog1_measurement.md writeups/blog1_measurement_en.md \
+         writeups/blog2_two_walls_placement.md writeups/blog2_two_walls_placement_en.md \
+         writeups/blog3_real_shape_bf16.md writeups/blog3_real_shape_bf16_en.md; do
+  s=0
+  for c in 2dcf0212 3c656109 f31433cd b7581835 8cdd22b0 86a40015 5d77ac42; do
+    s=$((s + $(grep -c "$c" "$f"))); done
+  printf 'C6 %s %s\n' "$s" "$f"; done
+```
+
+**自检行（本节零测量的凭据）**
+
+- 本节的判据件跑前冻结（sha256 前 12 `bce11bf1a3ef` · md5 前 12 `6f6c57f2f500`）跑后一字未动；
+- 本节只往两个文件各自末尾追加一节 ⇒ 上面表 A 与表 B 一字未动、三篇 blog 六件一字未动、`results/` 一张未动、`README.md` 与 `README.en.md` 一字未动；
+- 按 §9 那条修正口径重算，表 A 那三条判据在**本节落进文件之后**与落进之前逐字相同 ⇒ 追平表不是本节自己改出来的（构造理由见本节开头那条 🚨）；
+- 🚨 本节不裁表 A 任何一格的口径对错、不结任何一张工单 ⇒ 只宣布冻结与收口；表 B 那一列的落点判据仍由现算判定，不由小节编号判定。

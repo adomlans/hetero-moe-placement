@@ -545,3 +545,58 @@ those `7` rows of §4.2 —— the real-MoE category (`D1-①②③`) and the ex
 - the three categories (toy-weight / real-MoE / external-system decode) **may not cite one another** ⇒ the readings behind those `C1` old short codes and the readings of these seven rows of Table B may not be converted into one another, may not share a figure, may not share a sentence;
 - the "planned subsection" column of Table B is **a work order, not a fact** ⇒ until that subsection has actually been written, no external text may cite anything from this column;
 - this section's criterion file was frozen before the run (sha256 first 12 `f86fa6eb6032`, md5 first 12 `46e1c63b9578`) and not one character of it moved afterwards; this knife left every file under `results/` untouched.
+
+## 9.1 The Table A freeze and the closing of the three forward counts (zero measurement · the reason for the caliber change is written down before the run) [public-facing knife one hundred and fifty-five · 2026-12-13]
+
+> This section is **zero measurement**: not one character of the whole section above moves and no new reading is introduced ⇒ it does exactly two things ——
+> ① it declares **in front of the reader** that the Table A column is a **frozen snapshot** (the reason for the freeze and the rule "no further per-knife addendum lines" both sit in the first bullet below, written down before the run);
+> ② it **closes the three forward counts scattered over three places into one criterion plus one recomputation** = the unified-criterion block of this section plus the catch-up table below.
+> 🚨 This section sitting **below** §9 is a constructive requirement: `sed '/^## 9\. /,$d'` strips §9 together with this section ⇒ this section contributes **zero pollution** to the body face on which those Table A criteria were measured ⇒ no extra sentence saying "strip this section too" is needed.
+
+- **The reason for the caliber change (written down before the run, may not be altered after it)**: since the knife in which the §9 registration block entered the file, every knife appends one line at the tail of that block saying 'after this line the numbers above are no longer the current state' ⇒ the registration block itself grows one line per knife ⇒ **a snapshot can never catch up with the paragraph that explains it**; keep appending and 'the current state' degenerates into prose ordered by knife number, and an outsider cannot read a single number out of the Table A column. The fix = **the current state keeps one and only one source** = the catch-up table below plus the unified criterion of this section ⇒ 🚨 **from this knife on the §9 registration block takes no further addendum lines** (the lines already written are not deleted by one character; from now on they count as history).
+- **How to read the Table A column from now on**: it is the reading taken **before §9 entered the file** and it does **not** update again; for the current state run the unified criterion of this section, or copy the numbers together with the recomputation date sitting in this section's heading. 🚨 This is not rewriting an old reading into a new one (not one old character is deleted) — it only gives that old reading one new rule: when it counts as expired.
+- **The three forward counts, each place annotated** (only 'which criterion reads it' is annotated; not one number is copied into this section):
+  - the §4.1 line in `writeups/README.md` carries two things at once = the total count of the archive, and the length of the list of the ones that are 'not in the body' ⇒ the first belongs to gate ⑥'s own recomputed line (caliber = count of version-controlled `.txt`), the second to the row count of that subsection's own table; the two pieces of arithmetic belong to two criteria ⇒ **they may not be read as one number**, and neither may be used to check the other;
+  - the row count of the §4.2 table = the number of entry points in the evidence-sourcing list, criterion = the `grep -c '^| .D' writeups/README.md` that subsection prints itself; it and Table A's `C2` are two objects —— `C2` counts occurrences of those seven whole-file stamps in the body, not entry points in a list;
+  - the directory-map line in `README.en.md` = one known stale count on the English face ⇒ sourcing always goes through the Chinese originals and `results/`; that line does not take part in the reconciliation (the limit already sits in the list at the end of §4.2; this section points at the path once and does not re-register it).
+- **This section prints totals only; the per-code and per-file breakdown is left to the criterion itself**: restating it a second time would be a fourth piece of arithmetic, and a new fourth piece is exactly what this knife is closing ⇒ no per-code table here and no per-file table here.
+
+**Catch-up table · the four cells to catch up out of the six cells of Table A (the other two, `C4` and `C5`, come straight from gate ⑥'s recomputed line and from that table's own row count; this section copies neither)**
+
+| Cell | What Table A printed (frozen from this section on) | Current state (recomputed · date in this heading) | What decides this number from now on |
+|---|---|---|---|
+| `C1` | `90` | `105` | the body's own citation face (deduplicated) ⇒ it may move as soon as the body moves by one character |
+| `C2` | each one `0` | total `30` | the sum of occurrences of those seven whole-file stamps in the body ⇒ per-code readings printed by the second leg of the unified criterion |
+| `C3` | `0`/`0`/`0` | `0`/`1`/`2` | matching lines of the three system strings in the body ⇒ per-string readings printed by the third leg; 🚨 the caliber on the three-blog side did not move by one character |
+| `C6` | `0` | `64` | the sum of landing points of those seven stamps across the six blog files ⇒ per-file readings printed by the fourth leg; the body face is not this cell |
+
+```bash
+# k155 unified criterion -- the ONLY place where the current values are recomputed.
+# Leg 0 strips section 9, and with it section 9.1, which sits below it: the body
+# face measured here is exactly the face on which Table A was measured.
+# Run this whole block from the repo root.
+B=writeups/paper_short.md
+sed '/^## 9\. /,$d' "$B" > /tmp/body.md; wc -l /tmp/body.md
+# C1 -- body citation face, deduplicated
+grep -oE '\b[0-9a-f]{8}\b' /tmp/body.md | sort -u | wc -l
+# C2 -- leg two prints the seven whole-file stamps one by one
+for c in 2dcf0212 3c656109 f31433cd b7581835 8cdd22b0 86a40015 5d77ac42; do
+  printf 'C2 %s %s\n' "$c" "$(grep -c "$c" /tmp/body.md)"; done
+# C3 -- leg three prints the three system strings one by one
+grep -ci olmoe /tmp/body.md; grep -ci 'llama\.cpp\|llamacpp' /tmp/body.md; grep -ci vllm /tmp/body.md
+# C6 -- leg four prints the six blog files one by one
+for f in writeups/blog1_measurement.md writeups/blog1_measurement_en.md \
+         writeups/blog2_two_walls_placement.md writeups/blog2_two_walls_placement_en.md \
+         writeups/blog3_real_shape_bf16.md writeups/blog3_real_shape_bf16_en.md; do
+  s=0
+  for c in 2dcf0212 3c656109 f31433cd b7581835 8cdd22b0 86a40015 5d77ac42; do
+    s=$((s + $(grep -c "$c" "$f"))); done
+  printf 'C6 %s %s\n' "$s" "$f"; done
+```
+
+**Self-check lines (the credentials for this section being zero measurement)**
+
+- this section's criterion file was frozen before the run (sha256 first 12 `bce11bf1a3ef`, md5 first 12 `6f6c57f2f500`) and not one character of it moved afterwards;
+- this section appends one section to the tail of two files only ⇒ Table A and Table B above did not move by one character, the six blog files did not move by one character, not one file under `results/` moved, and `README.md` and `README.en.md` did not move by one character;
+- recomputed with the correction caliber of §9, those three Table A criteria read **identical after this section lands** to what they read before it landed ⇒ the catch-up table was not produced by editing this section (the constructive reason is the 🚨 line at the top of this section);
+- 🚨 this section adjudicates no caliber of Table A and closes no work order ⇒ it only declares a freeze and closes the arithmetic; the landing criterion of Table B's column is still decided by recomputation, not by subsection numbering.
