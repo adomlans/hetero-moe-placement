@@ -562,7 +562,29 @@ for f in writeups/blog1_measurement.md writeups/blog1_measurement_en.md \
   for c in 2dcf0212 3c656109 f31433cd b7581835 8cdd22b0 86a40015 5d77ac42; do
     s=$((s + $(grep -c "$c" "$f"))); done
   printf 'C6 %s %s\n' "$s" "$f"; done
+# C7 -- leg five: is a colloquial conclusion covered by a note at all?
+# Unit = paragraph BLOCK, not line: an arrow conclusion wraps over several lines,
+# and what covers it is the block sitting directly above it, not the line above.
+# Fenced regions are stripped first, so this leg can never read its own text.
+# T = blocks that start with the arrow · H = those naming an archive tier stem
+# · U = those whose previous block does not start with a quote marker.
+c7() { sed '/^```/,/^```/d' "$1" > /tmp/c7_body.txt
+  LC_ALL=C awk 'BEGIN{RS=""} /^⇒/{t++}
+    /^⇒/ && /D1-|D2-|P0-|P1-|P2-|T14|red_af/ { h++; if (prev !~ /^> /) u++ }
+    { prev = $0 } END { printf "%d %d %d", t+0, h+0, u+0 }' /tmp/c7_body.txt; }
+c7u=0; c7q=0
+for p in paper_short blog1_measurement blog2_two_walls_placement \
+         blog3_real_shape_bf16 README related_work; do
+  z=$(c7 "writeups/$p.md"); e=$(c7 "writeups/${p}_en.md")
+  printf 'C7 %s zh=[%s] en=[%s]\n' "$p" "$z" "$e"
+  [ "$z" = "$e" ] || c7q=$((c7q + 1))
+  c7u=$((c7u + $(printf '%s' "$z" | awk '{print $3}') + $(printf '%s' "$e" | awk '{print $3}')))
+done
+test "$c7u" -eq 0 -a "$c7q" -eq 0 \
+  && echo 'C7 closure OK (uncovered = 0 · parity mismatches = 0)' || echo 'C7 closure FAIL'
 ```
+
+> 🚨 **上面围栏里最后那条腿量的是「文档面自己」**：它不数论文里的任何一个测量数，只数「一句口语结论的头顶上有没有一行注」这一类**文档毛病** ⇒ 它**不进上面那张追平表**（那张追的是正文引用面，两个对象不同），也**不由六道闸门代跑**（那六道闸门的在册清单里没有它）；🚨它数的单位是**段落块**而不是行 —— 一句结论会折成好几行，行口径在中英两侧从构造上就对不齐，只有块口径能逐对相等；🚨它先把代码围栏整段摘掉再数 ⇒ 判据永远数不到自己头上，代价是**写在围栏里的口语结论它扫不到**；🚨它认档别代号靠 ASCII 字面谓词 ⇒ 中文档别前缀与压根不点档别的口语结论对它仍然隐形 ⇒ 这条腿绿**不等于**仓内没有同型毛病。
 
 **自检行（本节零测量的凭据）**
 

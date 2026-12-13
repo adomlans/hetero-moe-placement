@@ -619,7 +619,29 @@ for f in writeups/blog1_measurement.md writeups/blog1_measurement_en.md \
   for c in 2dcf0212 3c656109 f31433cd b7581835 8cdd22b0 86a40015 5d77ac42; do
     s=$((s + $(grep -c "$c" "$f"))); done
   printf 'C6 %s %s\n' "$s" "$f"; done
+# C7 -- leg five: is a colloquial conclusion covered by a note at all?
+# Unit = paragraph BLOCK, not line: an arrow conclusion wraps over several lines,
+# and what covers it is the block sitting directly above it, not the line above.
+# Fenced regions are stripped first, so this leg can never read its own text.
+# T = blocks that start with the arrow · H = those naming an archive tier stem
+# · U = those whose previous block does not start with a quote marker.
+c7() { sed '/^```/,/^```/d' "$1" > /tmp/c7_body.txt
+  LC_ALL=C awk 'BEGIN{RS=""} /^⇒/{t++}
+    /^⇒/ && /D1-|D2-|P0-|P1-|P2-|T14|red_af/ { h++; if (prev !~ /^> /) u++ }
+    { prev = $0 } END { printf "%d %d %d", t+0, h+0, u+0 }' /tmp/c7_body.txt; }
+c7u=0; c7q=0
+for p in paper_short blog1_measurement blog2_two_walls_placement \
+         blog3_real_shape_bf16 README related_work; do
+  z=$(c7 "writeups/$p.md"); e=$(c7 "writeups/${p}_en.md")
+  printf 'C7 %s zh=[%s] en=[%s]\n' "$p" "$z" "$e"
+  [ "$z" = "$e" ] || c7q=$((c7q + 1))
+  c7u=$((c7u + $(printf '%s' "$z" | awk '{print $3}') + $(printf '%s' "$e" | awk '{print $3}')))
+done
+test "$c7u" -eq 0 -a "$c7q" -eq 0 \
+  && echo 'C7 closure OK (uncovered = 0 · parity mismatches = 0)' || echo 'C7 closure FAIL'
 ```
+
+> 🚨 **the last leg inside the fence above measures the document face itself**: it does not count a single measured number from the paper, it counts a document flaw — whether a colloquial conclusion has a note above its head ⇒ it does **not** join the catch-up table above (that one chases the body citation face, a different object), and it is **not** run by the six gates (their registered lists do not contain it); 🚨 its unit is the paragraph **block**, not the line — a conclusion wraps over several lines, and a line caliber cannot line up across the two faces by construction, only a block caliber can; 🚨 it strips fenced regions before counting, so a criterion can never count itself — the price is that a colloquial conclusion written inside a fence stays invisible to it; 🚨 it recognises archive tier stems with an ASCII literal predicate, so Chinese tier prefixes and conclusions that never name a tier stay invisible to it ⇒ this leg being green does **not** mean the repo holds no further instance of the same flaw.
 
 **Self-check lines (the credentials for this section being zero measurement)**
 
