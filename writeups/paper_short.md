@@ -61,6 +61,8 @@
 
 **关键纪律**：前置条件（尺子合不合格）与问句（科学问题）**分开**。前置不过 ⇒ 问句不许读，落点只能是"挂账"。
 
+> [GV-BLOCK] 取数块开 · 归档 `D1-②` · 表体 `c6176439`
+
 **口径本身也被放上考核位**【真 MoE 档 · 整件 `3c656109`／表体 `c6176439` · 🚨这一段只引真 MoE 档，与本文其余各节的玩具权重档不同档】
 上面那张表管"每个读数是怎么来的"；这一段管"换个口径它还认不认"：同一份权重、同一串 token、`bs=1`，只把注意力上下文从"不重叠 512 窗口"换成"逐块喂 + 携带 KV cache"，看每个 token 每层的 top-8 专家集合被换掉几个。
 - 逐层集合交集均值 `o = 7.346802` 与"8 个必须全中"那条严格集合口径下的翻转率 `0.800000` **同时成立** ⇒ 读数没变，变的是口径的严格程度（表体 `c6176439`）
@@ -73,6 +75,8 @@
 ---
 
 ## 3. 三条腿的证据
+
+> [GV-BLOCK] 取数块开 · 归档 `D1-①` · 表体 `ff3a741f`
 
 **真 MoE 档第一次印出路由统计**【真 MoE 档 · 整件 `2dcf0212`／表体 `ff3a741f` · 🚨这一段只引真 MoE 档，与本文其余各节的玩具权重档不同档、与本节后面那段外部系统解码档也不同档】
 上面那几行管"一个专家放到 CPU 上要多付多少"的三条腿；这一段先回答另一件事：真 MoE 的路由到底有多偏、换一段语料它会不会挪地方——权重是真权重（bf16 原档 · `bs=1` · 每 token 只取 top-8），语料是六段互不相干的文本（整件 `2dcf0212`）。
@@ -94,6 +98,8 @@
 整帧 `swiglu/gemm` 随 bs 走 —— 轮转口径 C 列 bs=1/4/32/128 = **2.25/2.79/2.89/3.02**（`ebf87c3b`）、
 solo 口径 = **2.241/2.310/2.690/3.018**（`3840ec53`）⇒ **≈3x 只在 bs=128 成立、低 bs 真值 2.2~2.4**。
 真形状（SmolLM `D=576/N=1536`，w1/w3/w2 共 **2.53MB**/专家）的字节墙是 **63us/专家**，不是 6MB 档的 147us。
+
+> [GV-BLOCK] 取数块开 · 归档 `D2-③` · 表体 `92d872fd`
 
 **这堵墙第一次被从主机侧读回来**【外部系统解码档 · 整件 `86a40015`／表体 `92d872fd` · 🚨这一段只引外部系统解码档，与上面那些构造账不同档】
 上面那几行的字节墙是**算出来的**（每专家字节数除以带宽上限）；这一段是**从主机内存控制器计数器读回来的字节**——第一家外部系统跑同一份真 MoE 权重的 `q4_K` 量化、`-ncmoe 16 -t 6`、生成 128 个 token。
@@ -211,6 +217,8 @@ traffic-sparse 分批把它压到 **3.6 / 1.8us**（÷9.9 / ÷11.4），于是 b
 - **⭐E 段判据第一次判红并走完整套处置：两条红出自两件新点位，处置 = 出口 B 入册 + 出口 A 提印面精度（同刀落地）**：附26 与附27 各独立新增 `2` 条降沿（逐件换入换出单跑归因：不入库「新增 0」、只加附25「新增 0」、加到附26 起「新增 2」、附26 换出改加附27 也是「新增 2」⇒ 与「口径被改宽」无关）⇒ 在册册子从 `4` 条 / `2` 件 / `2` 枚涨到 **`8` 条 / `4` 件 / `4` 枚**。两枚降沿强度不同：附27 A 侧 `rho 8 → 12` 六位在 `0.014519` 与 `0.014512`、降幅只有 `7.0e-06`、`4` 位同为 `0.0145` ⇒ 自检行印「否」而外人照印面复算得「是」（逆序 `1`/`36` 数成 `0`/`36`）= **翻面**，且降幅低于归零阈 `5e-5`（与在册旧那两条同源）；附26 B 侧 `rho 6 → 8` 六位在 `0.003026` 与 `0.002959`、`4` 位同为 `0.0030`，但降幅 `6.7e-05` **大于**归零阈 ⇒ 它沿用不了旧那句「降幅小于归零阈 ⇒ 印面无存在形式」，在册理由只剩「归档件不追改 + 判定不翻面（否 → 否，只把逆序 `4` 数成 `3`）」，这条理由比旧的那条弱，照登。⭐出口 A 同日落地：表 3 那 `8` 列与附表那 `4` 列由 `4` 位提到 `6` 位小数（归零阈 `5e-5`、判定容差、种子、谓词一字未动），凭据 = 同点位 `(E=16, phi=0.5, n=227)` 沙盒复跑（模型自跑 ⇒ 不进记录）—— `8` 行自检逐字相同、而表体押数由归档的 `71d975da` 变成 `b63b5155` ⇒ ⚠️「同点位复跑押数逐字相同」这项凭据（附18 与附19 那种归档对）**跨印面代当场失效**，第一百一十九刀立的「归档件复现资格两档」口径在本刀收窄成「同代才可逐字复现」。⭐新代件一枚虫都不带：沙盒里 `4` 位 `27` 件与 `6` 位 `1` 件同池，甲/乙/丙三套分子 `8` 行 / `4` 枚 / `5` 对一字不涨（分母各涨 `4` 行与 `72` 对与 `128` 对）⇒ 提精度确实灭这一类；**但丁不灭**：丁的分子由 `59` 涨到 `61`，那 `2` 格定位到 `rho = 1` 平凡档且两个序本来就是 `0`（`4` 位与 `6` 位下同为同值）⇒ 丁那套「同值格」里混着「两个序真的相等」的格 ⇒ 它不是纯位宽度量，本刀新登记这一条装置边界。【第一百二十一刀 · 2026-12-07】
 
 ### 4.6 真 MoE 档上的 `u_e` 价表：1024 个单元全扫完 —— 背包退化了，四规则 KL 里有 8 处判到不可分（整件 `f31433cd` · 表体押数 `b6a67d46`）
+> [GV-BLOCK] 取数块开 · 归档 `D1-③` · 表体 `b6a67d46`
+
 `u` = KL(基线 ‖ 只扰这一个单元)：把一个 (层, 专家) 单元的权重行换成 int8 量化再反量化、其余一字不动，看输出分布偏离多少；"下放 CPU"在这一档就是这一行不再常驻。正本表口径 = seg0 前 `256` 个 token 的 `W256`（256 窗口档），整件 `f31433cd`。
 - 价表第一次成表：`1024` 个 (层, 专家) 单元逐格扫过 · 零命中的 `35` 格 `u` 恰好是 `0`（全表判定不是抽样）· 端点 `B=1024` 的 KL 恰 `0.000000e+00`、`B=0` 四规则同值 `9.571194e-03`（整件 `f31433cd`）
 - `u` 序不是热度序：全 `1024` 格上 Spearman(`u`, 命中) = `0.317927`、Kendall tau-b = `0.223375`、Spearman(单价/命中, 命中) = `-0.309887`、常驻 `64` 格的重合率 `J(64) = 0.062500` ⇒ 出口 Q1-c"分歧"（表体 `b6a67d46`）
@@ -222,6 +230,8 @@ traffic-sparse 分批把它压到 **3.6 / 1.8us**（÷9.9 / ÷11.4），于是 b
 - **口径上限**：正本表 = seg0 前 `256` 个 token · `W256`（256 窗口档）· 全表 W512 需 `≈7.1` 小时（本机不可接受，由该件跑前照登）· `F`／全上下文口径这一刀没跑 ｜ **不许怎么用**：`u_e` 只作判据出场，这里一个 t/s、GB、显存读数、加速比都没有；不许外推到六段；不与玩具权重档或外部系统解码档互引（表体 `b6a67d46`）
 
 ### 4.7 这条判据在外部系统上**能不能表达**：第一家外部系统的 CPU 专家代价六档曲线（整件 `b7581835` · 表体押数 `11b9432c`）
+> [GV-BLOCK] 取数块开 · 归档 `D2-①` · 表体 `11b9432c`
+
 【外部系统解码档 · 第一家 · 整件 `b7581835`／表体 `11b9432c` · 🚨这一小节只引外部系统解码档，与本节前一段的真 MoE 档不同档】前面各节在算「一个专家放到 CPU 上要多付多少」；这一小节先问一件更前面的事：**第一家外部系统（`llama.cpp`）根本没有「按专家单价挑常驻子集」这个入口**（整件 `b7581835`）。
 - 它跑的是同一台机器上同一份真权重的 q4_K 档，口径是自回归解码（`-ngl 999 -ncmoe N -t 6 -fa off -p 0 -n 128 -r 1`），不是本文自家的每帧口径（表体 `11b9432c`）
 - 粒度这一层就对不上：它的「常驻专家集」可选粒度 = **整层 / 全部**，「按单价选专家子集」在它上面**不可表达**；这一条是装置粒度，不是数字优劣，也不是任何方向的结论（整件 `b7581835`）
@@ -247,6 +257,8 @@ traffic-sparse 分批把它压到 **3.6 / 1.8us**（÷9.9 / ÷11.4），于是 b
 
 自洽检查：两把尺都归一到 **ms/帧** 后自洽差 sync **9%**（<50%）⇒ "抵消成立"，`19.9ms` 才可用。
 ⇒ **`thr_rel` 要的是"换一次付几帧"（一次性），稳态项在真决策里符号是反的，不能当门槛。**
+
+> [GV-BLOCK] 取数块开 · 归档 `D2-④` · 表体 `056c643f`
 
 【外部系统解码档 · 第二家 · 整件 `5d77ac42`／表体 `056c643f` · 🚨这一后置块只引外部系统解码档，与上面三刀的玩具权重档不同档】上面三刀量的是自家的迁移价签；这一后置块记第二家外部系统（`vllm` 安装件）的三问三答 —— 🚨它给的是**机制读数**，不是收益（整件 `5d77ac42`）
 - Q1 口径面 = 绿（结构化口径 · 无单价入口）：`vllm` 的放置旋钮里 `cpu_offload_params` 与 `offload_params` 是参数名子串集合、`offload_group_size` 是层分组整数、`cpu_offload_gb` 是字节上限，而 `expert_index`／`expert_id`／`expert_price`／`per_expert`／`expert_cost`／`expert_rank` 六个标识符在放置相关目录里的命中文件数全是 `0`（整件 `5d77ac42`）
@@ -379,6 +391,8 @@ r6（`4e6c652d`）换**配对单位**：同一台实例的「关腿」比「开�
 - **一条平台侧未兑现的挂账（截止日已定稿）**：force-push 之后的旧 commit 至今仍可按 SHA 取回 ⇒ 工单 `Ticket 5065130` 的「旧对象应被回收」判据**从未满足过**；每轮逐字读数与判据本体都在 `OPTLOG.md`，本文件不抄复测次数（抄一次就多一处会漂的地方）。这条是**平台侧事实** ⇒ 它不是本文任何结论的证据，也不进入任何判决树。
 
 ### 7.2 线程这一维的阶梯判到**灰** = 未裁决，不是结论（整件 `8cdd22b0` · 表体押数 `510b37bd`）
+> [GV-BLOCK] 取数块开 · 归档 `D2-②` · 表体 `510b37bd`
+
 【外部系统解码档 · 同一家第二件 · 整件 `8cdd22b0`／表体 `510b37bd` · 🚨这一小节只引外部系统解码档，与玩具权重档、真 MoE 档不同档】上一小节是把已有数据整理一遍；这一小节照登一件外部系统的阶梯读数 —— 它既没判绿也没判红（整件 `8cdd22b0`）
 - 主判据 `T2` = `S = ms/token(N=16,t=1) / ms/token(N=16,t=6)` = `45.200 / 25.397` ⇒ **`S = 1.780`** ⇒ 判到**灰**（`1.3 < S < 2.0`）；该件的出口原文写死了「**③ 灰 ⇒ 只登读数与「未裁决」，两个方向的归因句都不许写**」（表体 `510b37bd`）
 - 探针本身干净：`T0` 空对照在三个线程数上的 ms/token = `3.336` `3.326` `3.328` ⇒ 极差 `0.31%`（门槛 `≤5%`）；`T1` 正对照复现上一件同档 = `25.397`／`3.326` = **`7.64×`**（门槛 `≥3.0×`，上一件同档 `7.95×`）；`P3′` 每格 `3` 次极差 `<5%` 的判据下不达标格 = `0`（表体 `510b37bd`）
@@ -386,6 +400,9 @@ r6（`4e6c652d`）换**配对单位**：同一台实例的「关腿」比「开�
 - 它凭什么能被线程数区分：同件现测的纯顺序读上界对线程数几乎不敏感 = `1` 线程 `20.07`、`6` 线程 `20.81`、`12` 线程 `20.09` GB/s ⇒ 跨度 `3.7%`；而该件自己把这行标成**旁证不是实测**（本机测不到 DRAM 流量）（表体 `510b37bd`）
 - 读数照登：`2` 档（`N=0`／`N=16`）× `3` 个线程数（`1`／`6`／`12`）× `3` 次 = `18` 次调用，全部自报同一个 commit；`P2b` 字节账口径漂移拦截印「与上一件逐格相同」⇒ 两件可比（表体 `510b37bd`）
 - **口径上限**：单请求解码档 · `Q4_K - Medium` · `bs=tg` 单流（`-p 0 -n 128`，无 batch 维）（表体 `510b37bd`）｜ **不许怎么用**：灰 = 未裁决 ⇒ 两个方向的归因句都不许写 —— 既不许写「线程数无关」，也不许写「证伪了字节墙」；本小节是外部系统解码档，不许与玩具权重档或真 MoE 档同图同句（整件 `8cdd22b0`）
+
+> [GV-BLOCK] 取数块开 · 归档 `D2-④` · 表体 `056c643f`
+
 - 同段替第二家承载那两句（整件 `5d77ac42`）：它给的是机制读数不是收益，**不构成动态放置的收益凭据**；两家是两个口径 ⇒ 不许并成一条曲线，也不许写成「哪种机制更好」（整件 `5d77ac42`）
 
 ---
@@ -562,6 +579,65 @@ for f in writeups/blog1_measurement.md writeups/blog1_measurement_en.md \
   for c in 2dcf0212 3c656109 f31433cd b7581835 8cdd22b0 86a40015 5d77ac42; do
     s=$((s + $(grep -c "$c" "$f"))); done
   printf 'C6 %s %s\n' "$s" "$f"; done
+# C8 -- leg six: do a sourcing block's own decimal numbers come back from the archive
+# that the block's marker line names? A marker line sits above a stretch of sourcing
+# text and names its archive by tier stem and by the table-body stamp. Block = the
+# lines under a marker, up to the next marker or the next heading (neither included).
+# Q = the distinct decimals inside the block; V = those the named archive prints itself
+# (same regex on both sides, so a value glued to other digits cannot pass); U = Q - V.
+# 🚨 This leg sits ABOVE the C7 block on purpose: the note under this fence pins the
+# words "the last leg above" to the coverage leg and old text is never edited, so that
+# leg keeps its place. This leg reads the document face; it restates no reading from
+# any archive and answers "where do these numbers come from", not "were they used".
+c8mk() { LC_ALL=C awk '
+    /^#/ { nh++; hd[nh] = NR }
+    /^> \[GV-BLOCK\]/ { nm++; ml[nm] = NR; split($0, a, "`"); tier[nm] = a[2]; body[nm] = a[4] }
+    END { for (i = 1; i <= nm; i++) { s = ml[i] + 1; e = NR
+          if (i < nm && ml[i+1] - 1 < e) e = ml[i+1] - 1
+          for (j = 1; j <= nh; j++) if (hd[j] > ml[i]) { if (hd[j] - 1 < e) e = hd[j] - 1; break }
+          printf "%d %d %s %s %d %d\n", i, ml[i], tier[i], body[i], s, e } }' "$1"; }
+c8run() { tag=$1; src=$2; sig=$3; n=0
+  c8mk "$src" > /tmp/c8_$tag.idx
+  while read -r i ml tier body s e; do
+    [ -n "$tier" ] || continue
+    n=$((n + 1)); miss=""
+    arch=$(git -c core.quotePath=false ls-files results | grep '\.txt$' | grep -F "_${tier}_" | head -1)
+    if [ -z "$arch" ]; then printf 'C8 %s blk=%s tier=%s ARCH-MISS\n' "$tag" "$i" "$tier"
+      c8bad=$((c8bad + 1)); continue; fi
+    LC_ALL=C grep -oE '[0-9]+\.[0-9]+' "$arch" | LC_ALL=C sort -u > /tmp/c8_arch.txt
+    sed -n "${s},${e}p" "$src" | LC_ALL=C grep -oE '[0-9]+\.[0-9]+' | LC_ALL=C sort -u > /tmp/c8_blk.txt
+    q=$(wc -l < /tmp/c8_blk.txt); v=0
+    while IFS= read -r x; do grep -qxF -- "$x" /tmp/c8_arch.txt && v=$((v + 1)); done < /tmp/c8_blk.txt
+    u=$((q - v)); c8u=$((c8u + u))
+    if [ "$u" -gt 0 ]; then c8bad=$((c8bad + 1))
+      miss=" missing=$(LC_ALL=C comm -23 /tmp/c8_blk.txt /tmp/c8_arch.txt | tr '\n' ',')"; fi
+    printf 'C8 %s blk=%s markerL=%s tier=%s body=%s rows=%s Q=%s V=%s U=%s%s\n' \
+      "$tag" "$i" "$ml" "$tier" "$body" "$((e - s + 1))" "$q" "$v" "$u" "$miss"
+    printf '%s %s %s %s\n' "$i" "$tier" "$q" "$v" >> "$sig"
+  done < /tmp/c8_$tag.idx
+  printf 'C8 %s markers=%s file=%s\n' "$tag" "$n" "$src"; }
+c8u=0; c8bad=0; c8cov=0; c8par=0
+: > /tmp/c8_zh.sig; : > /tmp/c8_en.sig
+c8run zh writeups/paper_short.md /tmp/c8_zh.sig
+c8run en writeups/paper_short_en.md /tmp/c8_en.sig
+nz=$(wc -l < /tmp/c8_zh.idx); ne=$(wc -l < /tmp/c8_en.idx)
+c8par=$(LC_ALL=C awk 'NR==FNR { z[$1] = $2" "$3" "$4; next }
+  ($1 in z) && z[$1] != $2" "$3" "$4 { p++ } END { printf "%d", p + 0 }' /tmp/c8_zh.sig /tmp/c8_en.sig)
+c8cov=0
+for t in D1-① D1-② D1-③ D2-① D2-② D2-③ D2-④; do
+  nzh=$(LC_ALL=C awk -v t="$t" '$3 == t { c++ } END { printf "%d", c + 0 }' /tmp/c8_zh.idx)
+  nen=$(LC_ALL=C awk -v t="$t" '$3 == t { c++ } END { printf "%d", c + 0 }' /tmp/c8_en.idx)
+  printf 'C8 coverage tier=%s zh=%s en=%s\n' "$t" "$nzh" "$nen"
+  [ "$nzh" -ge 1 -a "$nen" -ge 1 ] || c8cov=$((c8cov + 1))
+done
+c8ok=1
+if [ "$c8bad" -ne 0 -o "$c8u" -ne 0 -o "$c8cov" -ne 0 -o "$c8par" -ne 0 ]; then c8ok=0; fi
+if [ "$nz" -ne 8 -o "$ne" -ne 8 ]; then c8ok=0; fi
+if [ "$c8ok" -eq 1 ]; then
+  echo 'C8 closure OK (numbers missing from the named archive = 0 · uncovered tiers = 0 · zh/en block mismatches = 0)'
+else
+  echo 'C8 closure FAIL'
+fi
 # C7 -- leg five: is a colloquial conclusion covered by a note at all?
 # Unit = paragraph BLOCK, not line: an arrow conclusion wraps over several lines,
 # and what covers it is the block sitting directly above it, not the line above.
@@ -585,6 +661,8 @@ test "$c7u" -eq 0 -a "$c7q" -eq 0 \
 ```
 
 > 🚨 **上面围栏里最后那条腿量的是「文档面自己」**：它不数论文里的任何一个测量数，只数「一句口语结论的头顶上有没有一行注」这一类**文档毛病** ⇒ 它**不进上面那张追平表**（那张追的是正文引用面，两个对象不同），也**不由六道闸门代跑**（那六道闸门的在册清单里没有它）；🚨它数的单位是**段落块**而不是行 —— 一句结论会折成好几行，行口径在中英两侧从构造上就对不齐，只有块口径能逐对相等；🚨它先把代码围栏整段摘掉再数 ⇒ 判据永远数不到自己头上，代价是**写在围栏里的口语结论它扫不到**；🚨它认档别代号靠 ASCII 字面谓词 ⇒ 中文档别前缀与压根不点档别的口语结论对它仍然隐形 ⇒ 这条腿绿**不等于**仓内没有同型毛病。
+
+> 🚨 **上面围栏里的 `C8` 那条腿量的是「一块取数文字里的十进制数能不能在它自己那行标注点名的那件归档里原样查到」**：它的单位是**由标注行宣告开块的取数块**（下一个标注或下一个标题之前，两者都不算进去）⇒ 它只回答「这一块的字是从哪件来、查不查得到」，🚨**不回答「这一块到底有没有把数用进论证」**（那是上一条腿管的事），也不是任何性能或命中率主张 ⇒ 它同样**不进上面那张追平表**、同样**不由六道闸门代跑**；🚨它认归档件靠标注行反引号里的**档别代号**去 `results/` 里现算唯一命中 ⇒ 标注行把档别写错，那一块就当场报查无此件；🚨它只查「这块的数在那件归档里出现过没有」，不查抄自哪一行、也不查那个数抄得对不对 —— 后者仍是人工审的活，这条腿绿不等于抄对了。
 
 **自检行（本节零测量的凭据）**
 

@@ -70,6 +70,8 @@ routing**, on an i5-10400 (6C/12T, dual-channel DDR4, measured 42GB/s, 12MB L3, 
 **The key discipline**: pre-conditions (is the ruler fit) and question (the science) are **separate**. Pre-check fails ⇒ the question
 may not be read, and the landing can only be "booked unsettled".
 
+> [GV-BLOCK] sourcing block opens · archive `D1-②` · table body `c6176439`
+
 **The caliber itself is put on the assessed seat**【real-MoE category · whole file `3c656109` / table body `c6176439` · 🚨this paragraph cites the real-MoE category only, a different category from the toy-weight one the rest of this text stands on】
 The table above governs "how each reading was produced"; this paragraph governs "whether it still holds once the caliber changes": one and the same weights, one and the same token sequence, `bs=1`, and only the attention context is swapped, from "non-overlapping 512 windows" to "chunked feeding while carrying a KV cache", to see how many of the top-8 expert sets per token per layer get replaced.
 - the per-layer mean set intersection `o = 7.346802` and the flip rate `0.800000` under the strict set caliber "all 8 must hit" **hold at the same time** ⇒ the readings did not move, what moved is how strict the caliber is (table body `c6176439`)
@@ -82,6 +84,8 @@ The table above governs "how each reading was produced"; this paragraph governs 
 ---
 
 ## 3. Evidence for the three legs
+
+> [GV-BLOCK] sourcing block opens · archive `D1-①` · table body `ff3a741f`
 
 **The real-MoE category prints its routing statistics for the first time**【real-MoE category · whole file `2dcf0212` / table body `ff3a741f` · 🚨this paragraph cites the real-MoE category only: a different category from the toy-weight one the rest of this text stands on, and a different one from the external-system decoding stretch later in this section】
 The lines above govern the three legs of "how much extra an expert placed on the CPU has to pay"; this paragraph answers another question first: how skewed is real MoE routing, and does it move once the corpus changes —— real weights (bf16 originals · `bs=1` · top-8 only per token), six mutually unrelated stretches of text (whole file `2dcf0212`).
@@ -104,6 +108,8 @@ they honestly pay 3x. 🚨 It is neither a whole-frame ratio nor "real shape vs 
 rotation caliber, C column bs=1/4/32/128 = **2.25/2.79/2.89/3.02** (`ebf87c3b`); solo caliber =
 **2.241/2.310/2.690/3.018** (`3840ec53`) ⇒ **≈3x holds only at bs=128; the low-bs truth is 2.2~2.4**.
 For the real shape (SmolLM `D=576/N=1536`, w1/w3/w2 = **2.53MB**/expert) the byte wall is **63us/expert**, not the 147us of the 6MB case.
+
+> [GV-BLOCK] sourcing block opens · archive `D2-③` · table body `92d872fd`
 
 **This wall is read back from the host side for the first time**【external-system decode category · whole file `86a40015` / table body `92d872fd` · 🚨this paragraph cites the external-system decode category only, a different category from the constructed byte accounts above it】
 The byte wall in the lines above is **computed** (bytes per expert divided by a bandwidth ceiling); this paragraph is **bytes read back out of the host memory-controller counters** — the first external system, running the same real-MoE weights at `q4_K` quantisation with `-ncmoe 16 -t 6`, generating 128 tokens.
@@ -225,6 +231,8 @@ compresses it to **3.6 / 1.8us** (÷9.9 / ÷11.4), so the best `bs=1` cell is **
 - **⭐E-gate goes red for the first time and runs the whole disposition: two reds from two new positions, disposition = exit B registration + exit A print-precision raise (landed in the same knife)**: ladders 26 and 27 each independently add `2` decline edges (per-file swap-in/swap-out attribution: not registered "new 0", ladder 25 only "new 0", adding ladder 26 "new 2", swapping 26 out for 27 also "new 2" ⇒ nothing to do with the gauge being widened) ⇒ the on-books register grows from `4` entries / `2` files / `2` edges to **`8` entries / `4` files / `4` edges**. The two edges differ in strength: ladder 27 A-side at `rho 8 → 12` sits at `0.014519` and `0.014512` in six digits, a drop of only `7.0e-06`, identical `0.0145` in `4` digits ⇒ the self-check line prints [no] while an outsider recomputing from the printed face gets [yes] (inversions `1`/`36` recomputed as `0`/`36`) = **a flag flip**, and the drop is below the zeroing threshold `5e-5` (same root as the two older registered entries); ladder 26 B-side at `rho 6 → 8` sits at `0.003026` and `0.002959` in six digits, identical `0.0030` in `4` digits, but the drop `6.7e-05` is **larger** than the zeroing threshold ⇒ it cannot inherit the old sentence [drop below the zeroing threshold ⇒ no existence on the printed face], leaving only [archived files are not retro-edited + the verdict does not flip (no → no, only counting `4` inversions as `3`)] — a weaker reason than the old one, booked as-is. ⭐Exit A lands the same day: the `8` columns of table 3 and the `4` columns of the appendix move from `4` to `6` decimals (the `5e-5` zeroing threshold, the verdict tolerance, the seed and the predicates untouched one byte); the credential = a sandbox re-run of the same position `(E=16, phi=0.5, n=227)` (model-run ⇒ not part of the record) — `8` self-check lines byte-identical, while the table-body checksum changes from the archived `71d975da` to `b63b5155` ⇒ ⚠️[re-running the same position reproduces the checksum byte-for-byte], the credential behind archived pairs such as ladder 18 and ladder 19, **lapses across print generations**, and the [two tiers of archived-file reproducibility] gauge set up at knife one hundred and nineteen narrows here to [byte-for-byte only within a generation]. ⭐The new generation carries no bugs: in the sandbox, `27` `4`-digit files and `1` `6`-digit file in one pool, the numerators of ji / yi / ding-pair sets stay `8` lines / `4` edges / `5` pairs to the letter (denominators grow by `4` lines, `72` pairs, `128` pairs) ⇒ raising precision does kill this bug class; **but ding is not killed**: ding's numerator grows from `59` to `61`, and those `2` cells sit in the `rho = 1` trivial rung where both orders really are `0` (equal in `4` digits and in `6` digits alike) ⇒ ding's [equal-value cells] count includes cells where the two orders are genuinely equal ⇒ it is not a pure precision measure; this knife registers that device boundary. [knife one hundred and twenty-one · 2026-12-07]
 
 ### 4.6 The `u_e` price table on the real-MoE category: all 1024 cells scanned —— the knapsack degenerates, and 8 rungs of the four-rule KL come out indistinguishable (whole file `f31433cd` · table-body checksum `b6a67d46`)
+> [GV-BLOCK] sourcing block opens · archive `D1-③` · table body `b6a67d46`
+
 `u` = KL(baseline ‖ only this one cell perturbed): the weight row of one (layer, expert) cell is replaced by its int8 quantization and dequantized, everything else untouched by one byte, and the deviation of the output distribution is measured; "placed on the CPU" in this category means that row stops being resident. The canonical table's caliber = the first `256` tokens of seg0 under `W256` (the 256-window category), whole file `f31433cd`.
 - the price table comes out as a table for the first time: `1024` (layer, expert) cells swept one by one · the `35` zero-hit cells carry `u` exactly `0` (decided over the whole table, not sampled) · at the `B=1024` endpoint the KL is exactly `0.000000e+00`, at `B=0` the four rules print one and the same value `9.571194e-03` (whole file `f31433cd`)
 - the `u` order is not the heat order: over all `1024` cells Spearman(`u`, hits) = `0.317927`, Kendall tau-b = `0.223375`, Spearman(unit price/hits, hits) = `-0.309887`, the residency overlap of `64` cells `J(64) = 0.062500` ⇒ exit Q1-c "divergent" (table body `b6a67d46`)
@@ -236,6 +244,8 @@ compresses it to **3.6 / 1.8us** (÷9.9 / ÷11.4), so the best `bs=1` cell is **
 - **caliber ceiling**: canonical table = the first `256` tokens of seg0 · `W256` (256-window category) · the full table at W512 would need `≈7.1` hours (unacceptable on this machine, booked before the run by that file) · the `F` / full-context caliber was not run in this knife ｜ **how it must not be used**: `u_e` appears as a criterion only — not one t/s, GB, memory reading or speed-up ratio here; no extrapolation to six segments; no cross-citation with the toy-weight or the external-system decoding category (table body `b6a67d46`)
 
 ### 4.7 Whether this criterion is even **expressible** in an external system: the first external system's six-rung CPU expert cost curve (whole file `b7581835` · table-body checksum `11b9432c`)
+> [GV-BLOCK] sourcing block opens · archive `D2-①` · table body `11b9432c`
+
 【external-system decode category · the first system · whole file `b7581835` / table body `11b9432c` · 🚨this subsection cites the external-system decode category only, a different category from the real-MoE stretch earlier in this section】the sections above compute "how much extra an expert placed on the CPU has to pay"; this subsection asks a more primitive question first: **the first external system (`llama.cpp`) has no entry at all for "picking the resident subset by expert unit price"** (whole file `b7581835`).
 - what it runs is the q4_K file of the same real weights on the same machine, in an autoregressive-decode caliber (`-ngl 999 -ncmoe N -t 6 -fa off -p 0 -n 128 -r 1`), not this text's own per-frame caliber (table body `11b9432c`)
 - the granularity does not match: the granularity its "resident expert set" can choose = **a whole layer / all of them**, and "pick an expert subset by unit price" is **inexpressible** on it; this is device granularity, not a numeric better-or-worse and not a conclusion in any direction (whole file `b7581835`)
@@ -263,6 +273,8 @@ Self-consistency: after normalising both rulers to **ms/frame**, the self-consis
 ⇒ "the cancellation holds", so `19.9ms` may be used.
 ⇒ **what `thr_rel` needs is "how many frames does one switch cost" (a one-off); the steady term has the opposite sign in a real
 decision and cannot be the threshold.**
+
+> [GV-BLOCK] sourcing block opens · archive `D2-④` · table body `056c643f`
 
 【external-system decode category · the second system · whole file `5d77ac42` / table body `056c643f` · 🚨this trailing block cites the external-system decode category only, a different category from the toy-weight category of the three knives above】the three knives above measured our own migration price tag; this trailing block records three questions and three answers for the second external system (the `vllm` installation) —— 🚨what it gives are **mechanism readings**, not a benefit (whole file `5d77ac42`)
 - Q1 the caliber side = green (structured caliber, no unit-price entry): among the placement knobs of `vllm`, `cpu_offload_params` and `offload_params` are sets of parameter-name substrings, `offload_group_size` is an integer layer-group size, `cpu_offload_gb` is a byte cap, while the six identifiers `expert_index`／`expert_id`／`expert_price`／`per_expert`／`expert_cost`／`expert_rank` hit `0` files in the placement-related directories (whole file `5d77ac42`)
@@ -434,6 +446,8 @@ same gates, `BS=512`, 20 cells green):
   relative terms**, and is **not written up as a strict held-out**; neither corpus gives an absolute scale.
 
 ### 7.2 The thread dimension's ladder came out **grey** = not adjudicated, not a conclusion (whole file `8cdd22b0` · table-body checksum `510b37bd`)
+> [GV-BLOCK] sourcing block opens · archive `D2-②` · table body `510b37bd`
+
 【external-system decode category · the second file of that same system · whole file `8cdd22b0` / table body `510b37bd` · 🚨this subsection cites the external-system decode category only, a different category from the toy-weight and the real-MoE category】the subsection above reorganises data already held; this one books an external-system ladder readout —— it was judged neither green nor red (whole file `8cdd22b0`)
 - the main criterion `T2` = `S = ms/token(N=16,t=1) / ms/token(N=16,t=6)` = `45.200 / 25.397` ⇒ **`S = 1.780`** ⇒ judged **grey** (`1.3 < S < 2.0`); that file's own exit text is written as "**③ grey ⇒ only the readouts and 'not adjudicated' may be entered; attribution sentences in either direction may not be written**" (table body `510b37bd`)
 - the probe itself is clean: `T0` the empty control's ms/token at three thread counts = `3.336` `3.326` `3.328` ⇒ spread `0.31%` (gate `≤5%`); `T1` the positive control reproduces the previous file's same rung = `25.397`/`3.326` = **`7.64×`** (gate `≥3.0×`, previous file same rung `7.95×`); under the `P3′` criterion of `3` runs per cell with spread `<5%`, failing cells = `0` (table body `510b37bd`)
@@ -441,6 +455,9 @@ same gates, `BS=512`, 20 cells green):
 - what lets the thread count separate them at all: the pure sequential-read ceiling measured inside the same file is almost insensitive to the thread count = `1` thread `20.07`, `6` threads `20.81`, `12` threads `20.09` GB/s ⇒ spread `3.7%`; and that file labels this very line **corroboration, not measurement** (this machine cannot measure DRAM traffic) (table body `510b37bd`)
 - the readouts as entered: `2` rungs (`N=0`/`N=16`) × `3` thread counts (`1`/`6`/`12`) × `3` runs = `18` calls, all of them self-reporting one and the same commit; the `P2b` byte-account caliber-drift interception prints "cell-by-cell identical with the previous file" ⇒ the two files are comparable (table body `510b37bd`)
 - **caliber ceiling**: single-request decode category · `Q4_K - Medium` · `bs=tg` single stream (`-p 0 -n 128`, no batch dimension) (table body `510b37bd`) ｜ **how it must not be used**: grey = not adjudicated ⇒ attribution sentences in either direction may not be written —— not "the thread count does not matter", not "the byte wall was refuted"; this subsection is the external-system decode category and may not share a figure or a sentence with the toy-weight or the real-MoE category (whole file `8cdd22b0`)
+
+> [GV-BLOCK] sourcing block opens · archive `D2-④` · table body `056c643f`
+
 - two sentences for the second system carried in this same subsection (whole file `5d77ac42`): what it gives are mechanism readings, not a benefit —— they are **not evidence of any benefit for dynamic placement**; the two systems are two calibers ⇒ not one shared curve, and not a sentence about "which mechanism is better" (whole file `5d77ac42`)
 
 ---
@@ -619,6 +636,65 @@ for f in writeups/blog1_measurement.md writeups/blog1_measurement_en.md \
   for c in 2dcf0212 3c656109 f31433cd b7581835 8cdd22b0 86a40015 5d77ac42; do
     s=$((s + $(grep -c "$c" "$f"))); done
   printf 'C6 %s %s\n' "$s" "$f"; done
+# C8 -- leg six: do a sourcing block's own decimal numbers come back from the archive
+# that the block's marker line names? A marker line sits above a stretch of sourcing
+# text and names its archive by tier stem and by the table-body stamp. Block = the
+# lines under a marker, up to the next marker or the next heading (neither included).
+# Q = the distinct decimals inside the block; V = those the named archive prints itself
+# (same regex on both sides, so a value glued to other digits cannot pass); U = Q - V.
+# 🚨 This leg sits ABOVE the C7 block on purpose: the note under this fence pins the
+# words "the last leg above" to the coverage leg and old text is never edited, so that
+# leg keeps its place. This leg reads the document face; it restates no reading from
+# any archive and answers "where do these numbers come from", not "were they used".
+c8mk() { LC_ALL=C awk '
+    /^#/ { nh++; hd[nh] = NR }
+    /^> \[GV-BLOCK\]/ { nm++; ml[nm] = NR; split($0, a, "`"); tier[nm] = a[2]; body[nm] = a[4] }
+    END { for (i = 1; i <= nm; i++) { s = ml[i] + 1; e = NR
+          if (i < nm && ml[i+1] - 1 < e) e = ml[i+1] - 1
+          for (j = 1; j <= nh; j++) if (hd[j] > ml[i]) { if (hd[j] - 1 < e) e = hd[j] - 1; break }
+          printf "%d %d %s %s %d %d\n", i, ml[i], tier[i], body[i], s, e } }' "$1"; }
+c8run() { tag=$1; src=$2; sig=$3; n=0
+  c8mk "$src" > /tmp/c8_$tag.idx
+  while read -r i ml tier body s e; do
+    [ -n "$tier" ] || continue
+    n=$((n + 1)); miss=""
+    arch=$(git -c core.quotePath=false ls-files results | grep '\.txt$' | grep -F "_${tier}_" | head -1)
+    if [ -z "$arch" ]; then printf 'C8 %s blk=%s tier=%s ARCH-MISS\n' "$tag" "$i" "$tier"
+      c8bad=$((c8bad + 1)); continue; fi
+    LC_ALL=C grep -oE '[0-9]+\.[0-9]+' "$arch" | LC_ALL=C sort -u > /tmp/c8_arch.txt
+    sed -n "${s},${e}p" "$src" | LC_ALL=C grep -oE '[0-9]+\.[0-9]+' | LC_ALL=C sort -u > /tmp/c8_blk.txt
+    q=$(wc -l < /tmp/c8_blk.txt); v=0
+    while IFS= read -r x; do grep -qxF -- "$x" /tmp/c8_arch.txt && v=$((v + 1)); done < /tmp/c8_blk.txt
+    u=$((q - v)); c8u=$((c8u + u))
+    if [ "$u" -gt 0 ]; then c8bad=$((c8bad + 1))
+      miss=" missing=$(LC_ALL=C comm -23 /tmp/c8_blk.txt /tmp/c8_arch.txt | tr '\n' ',')"; fi
+    printf 'C8 %s blk=%s markerL=%s tier=%s body=%s rows=%s Q=%s V=%s U=%s%s\n' \
+      "$tag" "$i" "$ml" "$tier" "$body" "$((e - s + 1))" "$q" "$v" "$u" "$miss"
+    printf '%s %s %s %s\n' "$i" "$tier" "$q" "$v" >> "$sig"
+  done < /tmp/c8_$tag.idx
+  printf 'C8 %s markers=%s file=%s\n' "$tag" "$n" "$src"; }
+c8u=0; c8bad=0; c8cov=0; c8par=0
+: > /tmp/c8_zh.sig; : > /tmp/c8_en.sig
+c8run zh writeups/paper_short.md /tmp/c8_zh.sig
+c8run en writeups/paper_short_en.md /tmp/c8_en.sig
+nz=$(wc -l < /tmp/c8_zh.idx); ne=$(wc -l < /tmp/c8_en.idx)
+c8par=$(LC_ALL=C awk 'NR==FNR { z[$1] = $2" "$3" "$4; next }
+  ($1 in z) && z[$1] != $2" "$3" "$4 { p++ } END { printf "%d", p + 0 }' /tmp/c8_zh.sig /tmp/c8_en.sig)
+c8cov=0
+for t in D1-① D1-② D1-③ D2-① D2-② D2-③ D2-④; do
+  nzh=$(LC_ALL=C awk -v t="$t" '$3 == t { c++ } END { printf "%d", c + 0 }' /tmp/c8_zh.idx)
+  nen=$(LC_ALL=C awk -v t="$t" '$3 == t { c++ } END { printf "%d", c + 0 }' /tmp/c8_en.idx)
+  printf 'C8 coverage tier=%s zh=%s en=%s\n' "$t" "$nzh" "$nen"
+  [ "$nzh" -ge 1 -a "$nen" -ge 1 ] || c8cov=$((c8cov + 1))
+done
+c8ok=1
+if [ "$c8bad" -ne 0 -o "$c8u" -ne 0 -o "$c8cov" -ne 0 -o "$c8par" -ne 0 ]; then c8ok=0; fi
+if [ "$nz" -ne 8 -o "$ne" -ne 8 ]; then c8ok=0; fi
+if [ "$c8ok" -eq 1 ]; then
+  echo 'C8 closure OK (numbers missing from the named archive = 0 · uncovered tiers = 0 · zh/en block mismatches = 0)'
+else
+  echo 'C8 closure FAIL'
+fi
 # C7 -- leg five: is a colloquial conclusion covered by a note at all?
 # Unit = paragraph BLOCK, not line: an arrow conclusion wraps over several lines,
 # and what covers it is the block sitting directly above it, not the line above.
@@ -642,6 +718,8 @@ test "$c7u" -eq 0 -a "$c7q" -eq 0 \
 ```
 
 > 🚨 **the last leg inside the fence above measures the document face itself**: it does not count a single measured number from the paper, it counts a document flaw — whether a colloquial conclusion has a note above its head ⇒ it does **not** join the catch-up table above (that one chases the body citation face, a different object), and it is **not** run by the six gates (their registered lists do not contain it); 🚨 its unit is the paragraph **block**, not the line — a conclusion wraps over several lines, and a line caliber cannot line up across the two faces by construction, only a block caliber can; 🚨 it strips fenced regions before counting, so a criterion can never count itself — the price is that a colloquial conclusion written inside a fence stays invisible to it; 🚨 it recognises archive tier stems with an ASCII literal predicate, so Chinese tier prefixes and conclusions that never name a tier stay invisible to it ⇒ this leg being green does **not** mean the repo holds no further instance of the same flaw.
+
+> 🚨 **the `C8` leg inside the fence above measures whether the decimal numbers inside a stretch of sourcing text can be found verbatim in the archive file that the block's own marker line names**: its unit is the sourcing block declared by a marker line (the lines below it up to the next marker or the next heading, neither of them counted) ⇒ it answers only "which archive file do this block's numbers come from, and are they findable there", 🚨 **it does not answer "did this block actually put those numbers to use in an argument"** (that is the leg above's job), and it is not a performance or hit-rate claim ⇒ like that leg it does **not** join the catch-up table above and is **not** run by the six gates; 🚨 it resolves the archive file from the **tier stem inside backticks** in the marker line against `results/` by recomputation, so a wrong tier makes that block report a missing archive on the spot; 🚨 it checks only whether a number occurs somewhere in that archive file — not which line it was copied from and not whether it was copied correctly; that part stays a human review job, so this leg being green does not mean the numbers were transcribed right.
 
 **Self-check lines (the credentials for this section being zero measurement)**
 
