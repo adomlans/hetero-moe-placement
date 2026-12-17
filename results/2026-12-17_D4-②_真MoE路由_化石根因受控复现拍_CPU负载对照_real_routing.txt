@@ -1,0 +1,189 @@
+2026-12-17 Thursday 10:38:02 CST
+== 机器状态（bench 现算 · 含 G8 权重安全线凭据）==
+  == 机器状态 ==
+  host=adomlans-System-Product-Name 用户=adomlans 目录=/home/adomlans/GV_public 起时刻=2026-12-17 10:15:28（跑前快照 · 机器状态凭据进件内 · tree.md §4）
+  governor=powersave MHz=3213.570 loadavg=0.08 0.27 0.31
+  可用核数=12 物理核=0 内存可用=28.8GiB 磁盘(/)=29G 剩
+  python=Python 3.11.18 torch=2.15.0+cu132 transformers=5.22.1 numpy=2.4.6
+  线程口径=threads=12 · bf16 · bs=1 · attn=eager · full-ctx-cache seg0（本刀 CPU 推理 · 无 GPU 搬运 ⇒ 不记 GPU/PCIe 链路 · loadavg 是对照变量本身进台账）
+  G8 跑前：三片 safetensors 的 sha256 前 16 与归档登记值逐字相同（6c79ac0487c3f23e… / b58ca7a9f28f35d7… / e93653ed509223e6… · 全串已落 /home/adomlans/.local/share/gv_k/k177/raw.20261217T101530.0USaWz/sha_before.txt）⇒ 过
+  腿 R-0 rc=0 起=10:16:23 收=10:21:28 seg*.npz=1/1 腿内采样 62 条 中位 2.8550 loadavg=3.85 2.29 1.20 日志=/home/adomlans/.local/share/gv_k/k177/raw.20261217T101530.0USaWz/R-0.log
+  R-0 复现 fail-fast 守卫绿：数组级 sha16=1f32595a5999f2ef
+  burner 开：PID 对账峰值 4 行（PID 落 /home/adomlans/.local/share/gv_k/k177/raw.20261217T101530.0USaWz/burners.txt · 对账件 /home/adomlans/.local/share/gv_k/k177/raw.20261217T101530.0USaWz/burner_pids.txt）10:21:35
+  腿 H-1 rc=0 起=10:21:35 收=10:29:21 seg*.npz=1/1 腿内采样 93 条 中位 11.2900 loadavg=8.87 8.92 5.22 日志=/home/adomlans/.local/share/gv_k/k177/raw.20261217T101530.0USaWz/H-1.log
+  H-1 负载闸门过：中位=11.2900 ≥ 3.0
+  腿 H-2 rc=0 起=10:29:21 收=10:37:04 seg*.npz=1/1 腿内采样 93 条 中位 12.5500 loadavg=8.77 10.61 7.80 日志=/home/adomlans/.local/share/gv_k/k177/raw.20261217T101530.0USaWz/H-2.log
+  H-2 负载闸门过：中位=12.5500 ≥ 3.0
+  burner 杀净：burners_after.txt 空（PID 对账 + argv[0] 锚定双验）10:37:09
+  G8 跑后：三片 safetensors 的 sha256 跑前跑后逐字相同 ⇒ 权重安全线未破（本件只读 RAM 副本、不改写权重）
+口径声明（tree.md §1 跑前写死）：本件表体 = 整数集合运算与数组比较 ⇒ 与负载无关 ⇒ **不设 G7 计时门**；
+loadavg 是本刀的对照变量本身（表3 负载台账）；三条新推理腿的起止 loadavg 见「身份与输入凭据」（meta 现算）。
+
+== 六元组（缺一不进表）==
+- 模型 = allenai/OLMoE-1B-7B-0924-Instruct revision 7f1c97f440f06ce36705e4f2b843edb5925f4498（真 MoE · 层 16 / 专家每层 64 / top-k 8 · npz 结构现算核验：四腿各一段 [n,16,8]）
+- bs = 1 ｜精度 = bfloat16（router logits float32 · 索引 = topk(softmax) 的 indices 照抄 OlmoeTopKRouter）
+- 机器 = adomlans-System-Product-Name ｜日期 = 2026-12-17 ｜md5 = 见本件末行押数（现算）
+- 档别 = **真 MoE 档 · 化石根因受控复现拍（CPU 负载对照）**；与玩具权重档 / 演示形状档 / q4_K 自回归解码档**不同口径不同档，不得互引**；
+  本件**不含** u_e / 四规则 / KL 任何一个数（tree.md §7）
+
+== 身份与输入凭据 ==
+- 判据件 = /home/adomlans/.local/share/gv_k/k177/tree.md sha256 前 12 = d0ebcf954399 mtime = 2026-12-16 20:29:19（🚨跑后一字未动；三条新推理腿的开跑时刻均晚于此刻）
+- 聚合器/推理件 = agg177.py 42ee555352e3 ｜ route177.py 5b03b8df3cb2（= 已冻结 route141.py a1dbcd61b15c 的两处派生：docstring/help 说明文字 + tool_shas 字段 · tree.md §5.4）
+- 前件 = 2026-12-16_D4-①_真MoE路由_六段全上下文F口径_JS与W对照_逐段出口_real_routing.txt 整件 md5 前 8 = a388cfc6（守卫值 a388cfc6 · 其表内登记漂移值 = 本件管线自证锚）
+- trace_sha256 = f4c7d56265f4a799569c1355979376bdd2336cbdd1be1e4256b1b3234afd860b（四腿 R-0/H-1/H-2/F0归档 逐字同 ⇒ G1 绿）
+- R-0 腿 = /home/adomlans/.local/share/gv_k/k177/work.20261217T101530/r0/seg0.npz 形状=(3043, 16, 8) tok_sha=6f5c7dc155b0 mode=full-ctx-cache threads=12 2026-12-17 10:16:24 → 2026-12-17 10:21:27 loadavg 起 0.63 0.40 0.35 收 4.19 2.33 1.21
+- H-1 腿 = /home/adomlans/.local/share/gv_k/k177/work.20261217T101530/h1/seg0.npz 形状=(3043, 16, 8) tok_sha=6f5c7dc155b0 mode=full-ctx-cache threads=12 2026-12-17 10:21:37 → 2026-12-17 10:29:20 loadavg 起 3.94 2.33 1.22 收 9.20 8.98 5.22
+- H-2 腿 = /home/adomlans/.local/share/gv_k/k177/work.20261217T101530/h2/seg0.npz 形状=(3043, 16, 8) tok_sha=6f5c7dc155b0 mode=full-ctx-cache threads=12 2026-12-17 10:29:23 → 2026-12-17 10:37:03 loadavg 起 8.87 8.92 5.22 收 9.18 10.72 7.82
+- F0 归档（化石 · 对照对象 · 零新推理）= /home/adomlans/.local/share/gv_k/k141/raw.20261209T212656/fullctx seg0.npz 文件级 sha256=7b4f3c4b6af9e1ce175af6be27a9d7773aad17198b41db1c471fff6877f6660f 数组级 sha16=4ae7ee9ae8300601 tok_sha=6f5c7dc155b0 mode=full-ctx-cache threads=12 n_tok=3043 loadavg 起 6.75 6.39 4.96 收 4.05 5.49 5.04（三查全过 ⇒ G1 绿）
+- burner 凭据：峰值 4 行（715198 715199 715200 715201）· 杀后 pgrep = 空（空 ⇒ 净）
+- 权重分片 model-00001-of-00003.safetensors 字节=4997744872 sha256=6c79ac0487c3f23e8ee3d38752197d1e4a1a39d6c1438ec5fd7862874bb19321
+- 权重分片 model-00002-of-00003.safetensors 字节=4997235176 sha256=b58ca7a9f28f35d76b56b0ec40fc46c356fd84ccf078083b251a3ad6a2da9a35
+- 权重分片 model-00003-of-00003.safetensors 字节=3843741912 sha256=e93653ed509223e63eabae6f72ac8ea5a41115c5c7785574b9b2068ca0961c45
+
+== 跑前判据全文快照（tree.md · 冻结 sha12=d0ebcf954399 mtime=2026-12-16 20:29:19 · 跑后一字未动）==
+  # 第一百七十七刀 · D4-② 跑前判据（化石根因受控复现拍 · CPU 负载对照 · 调用与化石逐字同）· 本件写完即冻结，跑后一字不改
+  
+  ## 0. 本刀只问一件事
+  第一百七十六刀（D4-①）把化石事件全记照登（详见该刀 tree.md §5）：第一百四十一刀归档 `fullctx/seg0`（F0 · 12/9 · threads=12 · 文件级 sha256 = `7b4f3c4b6af9e1ce175af6be27a9d7773aad17198b41db1c471fff6877f6660f` · topk 数组级 sha16 = `4ae7ee9ae8300601`）**今日全上下文推理不可复现** —— 今日三方对照彼此逐位相同（数组级 sha16 = `1f32595a5999f2ef`）而与归档皆不同：n = 3043 · token 翻（集合）= 58 · token 翻（含顺序）= 200 · 元素翻 = 863/389504 = 0.22%，集中在层 6–15 与最后 512 块的 token 2761–3042（块 5 内 200/483）。根因未定，疑**高 CPU 负载使 oneDNN 内核选择改变**（化石跑 meta：loadavg 起 6.75 收 4.05；今日复现拍 loadavg ~1）。
+  本刀只问一件事：**高 CPU 负载能否复现化石 F0？**
+  - 高压下复现 ⇒ 根因指向 CPU 负载（内核选择 / 归约路径随负载而变）；
+  - 高压下也不复现 ⇒ 排除负载 ⇒ 化石挂账改「跨日环境态变化 · 根因未定」照登不圆；
+  - 部分复现 / 同负载不自洽 ⇒ 照登 + 机制台账。
+  本刀**不新增任何优化 / 解码 / 搬运预算主张**，也不做 u_e / 四规则 / KL（§7）。
+  
+  ## 1. 腿口径（跑前写死 · 全部 threads=12 · bf16 · bs=1 · attn=eager · 调用与化石逐字同）
+  - `R-0` = 空闲基线腿（full-ctx seg0 · 机器空闲 · 软前置 = 轮询 loadavg1 ≤ 1.2 最长 300 s，超时照跑、台账如实记 · **必须复现今日基线 `1f32595a5999f2ef`** —— 此腿不复现则整刀对照失效 ⇒ 装置红 rc=7）
+  - `H-1` / `H-2` = 高压腿 ×2（与 R-0 同参 · burner K=4 纯自旋 · 负载闸门 = 腿内 loadavg1 中位 ≥ 3.0 · bench fail-fast ⇒ 7 · agg 复算再核 ⇒ 7）
+  - `F0` = 归档（第一百四十一刀 `fullctx/seg0.npz` · 化石 · 对照对象 · **零新推理**）
+  - 🚨**不设 G7 计时门**：本件表体 = 整数集合运算 + 数组比较 ⇒ 与负载无关；loadavg 是**对照变量本身**（台账进表）。
+  - 三腿调用（逐字同 · 跑前写死）：`route177.py --out DIR --dir MODEL --trace TRACE --threads 12 --attn eager --full-ctx 0 --ctx-mode cache`
+  - 腿序（跑前写死）：前置守卫 → R-0 → burner 开（K=4 · pgrep 预查无残留 ⇒ 否则 7）→ 负载爬升轮询（loadavg1 ≥ 3.0 · 每 15 s 一采样 · 最长 300 s · 超时照进 H 腿、台账如实记）→ H-1 → H-2 → burner 杀（TERM→KILL→pgrep 验证空 · 不净 ⇒ 7）→ G8 跑后半边 → 聚合器。
+  
+  ## 2. 记号与比较量（全部由 npz 现算 · 代码与 agg176/agg142 逐字同）
+  - topk 数组 `[n,16,8]` uint8 · **数组级 sha16 = `sha256(topk.tobytes()).hexdigest()[:16]`**（约定第一百七十六刀 §5 定死：化石 = `4ae7ee9ae8300601` · 今日基线 = `1f32595a5999f2ef`）
+  - 两两 `np.array_equal` 六对：(R-0,H-1) (R-0,H-2) (H-1,H-2) (R-0,F0) (H-1,F0) (H-2,F0)
+  - G3 漂移台账（agg176 逐字公式）：`n0f = min(n)`；`tokflip`（排序后）/ `ordtok`（不排序）/ `elem`（分母 `n0f·L·K`）/ `layerflip[l]`（逐层含顺序）/ `firstlayer` / 翻 token 范围与块归属（块 = `t // 512` · 化石签名 = 全在 2761–3042 = 块 5 · 层 6–15）
+  - `o(0)` 重叠 = 两腿逐 token 逐层交集大小的均值（`ind`/`ov` · 只印不判 · 对照化石签名）
+  
+  ## 3. 判据（跑前写死 · 跑完不许改一个数字）
+  ### 3.1 前置守卫（任一红 ⇒ 不落盘）
+  - **G1 身份（⇒ 6）**：四腿（R-0/H-1/H-2/F0归档）`trace_sha256` 逐字同（= `f4c7d56265f4…`）+ 化石文件级 sha256 逐字同（`7b4f3c4b…660f`）+ 化石数组级 sha16 = `4ae7ee9ae8300601` + 化石 tok_sha = `6f5c7dc155b0` + 前件 md5 前 8 = `a388cfc6`
+  - **腿 meta 身份（⇒ 6）**：三条新腿 `mode=full-ctx-cache` / `threads=12` / `attn_implementation=eager` / `random_init=false`
+  - **R-0 复现守卫（⇒ 7）**：R-0 数组级 sha16 ≡ `1f32595a5999f2ef`
+  - **token 账（⇒ 7）**：三条新腿 `n_tok=3043` / `dropped=0` / `raw_token_len=3043` / `tok_sha=6f5c7dc155b0`
+  - **负载闸门（⇒ 7）**：H-1 / H-2 腿内 loadavg1 中位 ≥ 3.0（中位 = 奇数中值 / 偶数中双均 · bench awk+sort -n 与 agg numpy.median 同式）
+  - **burner 清洁（⇒ 7）**：burners.txt 峰值 = 4 行 · burners_after.txt 杀后为空
+  - **管线自证（⇒ 7）**：R-0 vs F0 台账 ≡ D4-① 登记值（tokflip=58 / ordtok=200 / elem=863 / 首翻层=6 / 逐层向量 `[0,0,0,0,0,0,14,25,38,26,41,56,52,60,59,35]` / 范围=(2761,3042) / 块归属 ⊆ {5}）⇒ 证 agg177 台账代码与 k176 逐数一致
+  ### 3.2 结论三分（判序跑前写死 · 先命中即停 · 三者均 rc=0 出表）
+  - **C-A** = `H-1 ≡ F0 ∨ H-2 ≡ F0`（array_equal）⇒ 根因指向 CPU 负载；若 `H-1 ≢ H-2` 机制台账照登（同负载不逐位相同 = 机制非单值）
+  - **C-B** = `H-1 ≡ H-2 ≡ R-0`（且 R-0 ≡ 今日基线 · 复现守卫保证）⇒ 排除负载 ⇒ 化石挂账改「跨日环境态变化 · 根因未定」照登不圆
+  - **C-C** = 其余（部分复现 / 同负载不自洽）⇒ 照登 + 机制台账
+  
+  ## 4. 六元组凭据、档位与预计代价
+  - 模型 = `allenai/OLMoE-1B-7B-0924-Instruct` revision `7f1c97f440f06ce36705e4f2b843edb5925f4498`（本机 `~/models/olmoe-hf-instruct` · 三分片 sha256 前 16 = `6c79ac0487c3f23e` / `b58ca7a9f28f35d7` / `e93653ed509223e6` · `weights_identity.json` verdict=green · G8 跑前跑后逐字相同）
+  - bs = 1 ｜精度 = bfloat16（router logits float32 · 索引 = `topk(softmax(router_logits), 8).indices` 照抄 `OlmoeTopKRouter` · 官方 OutputRecorder 非猴子补丁）
+  - 机器 = RTX 3060 12G + CPU bf16 · threads=12 ｜日期 = 跑日 ｜md5 = 表末押数（现算）
+  - 档别 = **真 MoE 档 · 化石根因受控复现拍（CPU 负载对照）**；与玩具权重档 / 演示形状档 / q4_K 自回归解码档不同口径不同档**不得互引**
+  - trace = `~/models/trace`（`trace_sha256 = f4c7d56265f4a799569c1355979376bdd2336cbdd1be1e4256b1b3234afd860b` · seg0 bytes = 6029 · bench 跑前逐段核对）
+  - 前件 = D4-①（md5 前 8 = `a388cfc6` · 其表内登记漂移值作管线自证锚）
+  - 锚常数 = `TRACE_SHA` / `TOK_SHA0=6f5c7dc155b0` / `FOSSIL_FILE_SHA=7b4f3c4b…660f` / `FOSSIL_ARR16=4ae7ee9ae8300601` / `BASELINE_ARR16=1f32595a5999f2ef` / `REG_TOKFLIP_SET=58` / `REG_TOKFLIP_ORD=200` / `REG_ELEM=863` / `REG_FIRSTLAYER=6` / `REG_LAYERFLIP=[0,0,0,0,0,0,14,25,38,26,41,56,52,60,59,35]` / `REG_FLIP_RANGE=(2761,3042)` / `N_TOK=3043` / `LOAD_GATE=3.0` / `K_BURN=4` / `PRIOR_MD5_8=a388cfc6` / `BLOCK=512` / `L,E,K = 16,64,8`
+  - **预计代价 ≈ 15–30 min**：R-0 2–4 min ＋ H 腿各 ~5–8 min（12/9 化石实测 277 s 量级 · 负载更高或更慢）＋ ramp ≤ 300 s ＋ G8 两半 ~2×50 s ＋ 模型载入 <1 min ＋ 聚合器 <1 min。🚨照登：若实测明显超过本预估，照登不圆。
+  
+  ## 5. 化石事件全记 + 本刀新事实（跑前写死于此处）
+  ### 5.1 化石事件（与第一百七十六刀 tree.md §5 逐字同 · 全文见彼件）
+  2026-12-16 开工前冒烟发现：第一百四十一刀归档 `fullctx/seg0`（F0 · 12/9 · threads=12）**今日全上下文推理不可复现**；今日三方对照（route176 threads=1 / threads=12 / route141 原件 threads=12）彼此逐位相同而与归档皆不同；窗口路径跨日稳定（route141 窗口 seg0 ≡ 归档 main/seg0 逐位）。已排除：代码 / 版本 / 权重（G8）/ 内核（同环境同 wheel）/ 重启 / tokenizer / trace。**根因未定**，疑高压 oneDNN 内核选择（化石跑 loadavg 6.75→4.05 · 今日复现拍 loadavg ~1 · 深层 + 长序列块才翻的形状与此吻合）。
+  ### 5.2 本刀新事实（探拍结果 · 照登）
+  - **oneDNN verbose 全局不可用**：`DNNL_VERBOSE=1 ONEDNN_VERBOSE=1` 对 bf16 matmul 零输出；f32 对照（matmul + nn.Linear · mkldnn.enabled=True）也只有 UserWarning 无 oneDNN 输出 ⇒ **内核对照腿（K-R/K-H）砍掉** —— 本刀机制台账只能到「负载相关」，到不了「内核名」（🚨照登不圆）。
+  ### 5.3 burner 与负载口径（跑前写死）
+  - burner = K=4 纯自旋进程（各 1 核 · 自限 3600 s 防孤儿 · argv[0] 标记 `k177_burner` · 跑前 pgrep 预查无残留（有 ⇒ 7 · 否则污染 R-0 空闲基线）· PID 落 `$RAW/burners.txt`（峰值）与 `$RAW/burners_after.txt`（杀后 · 空 = 净）· EXIT trap 必杀）
+  - 负载采样 = 每腿运行期间后台循环 5 s 采一条（`时刻 腿名 loadavg1 l3` → `$RAW/loads.txt` · 腿起/收注释行）· 中位 = 奇数中值 / 偶数中双均（bench awk+sort -n · agg numpy.median · 同式）
+  - ramp = burner 开后每 15 s 轮询 loadavg1 ≥ 3.0，最长 300 s；超时照进 H 腿（负载台账如实记 · 判定按实测落 C-C 或 C-B）
+  - 化石 meta 参照（对照凭据 · 只印不判）：loadavg 起 `6.75 6.39 4.96` 收 `4.05 5.49 5.04` · t_start 2026-12-09 21:50:39 → t_end 21:55:21 · peak_rss 27508300 KB
+  ### 5.4 派生声明（route177.py = route141.py 冻结 `a1dbcd61b15c` + 仅两处）
+  1. 文件头 docstring 与 `--random-init` help（纯说明文字 · 零代码路径）：标题 一百四十一→一百七十七 · agg141.py 引用 → agg177.py · 用法行 route141.py → route177.py 并加一行「本刀三腿调用与化石调用逐字同 · --full-ctx 保持 int 不做逗号列表」· help 包装件名 bench141.sh → bench177.sh
+  2. `meta.tool_shas` 字段（只影响身份凭据串）：印 route177.py / agg177.py 的 sha12
+  其余逐字节相同：变量名 `K141` 不改（自动指向本刀目录 ⇒ `tree_sha12` 自动登记本刀 tree.md）· `--full-ctx` 保持 int · 默认 threads=12。
+  ### 5.5 已排除清单（承第一百七十六刀 + 本刀新增）
+  已排除：代码（12/9 冒烟 D≡B≡C）/ 版本 / 权重（G8）/ 内核（同环境同 wheel）/ 重启 / tokenizer（tok_sha 六值全同）/ trace（trace_sha 同）/ 线程数（1≡12 逐位）/ 窗口路径（E≡归档 main/seg0）。本刀新增：oneDNN verbose 不可用 ⇒ 内核名级归因做不到（§5.2）。
+  
+  ## 6. 出口码（自造码一律不许出现）
+  - `0` = 出表（C-A/C-B/C-C 都是 0）｜`2` = 参数缺 ｜`3` = 单实例锁 ｜`4` = 崩（含未列码直通）
+  - `6` = 身份/缺件：文件缺 / 前件 md5 前 8 不等 / trace_sha 不等 / weights verdict 非绿 / tree sha12 不等 / 化石身份三查不过 / 腿 meta 身份不过 / 段数不等
+  - `7` = 装置红：R-0 复现守卫 / token 账 / 负载闸门 / burner 清洁 / 管线自证 / burner 跑前残留 任一不过
+  - `8` = 权重安全线（G8 跑前跑后 sha 不同）｜`9` = 落盘目标已存在（不覆盖不重跑）
+  
+  ## 7. 禁止（不许越）
+  - 本件与其表体**不许出现 u_e / 四规则 / KL 任何一个数**（那是解禁之后别的刀）
+  - **不许外推**：结论仅限 seg0 × 本装置（RTX 3060 12G · CPU bf16 · threads=12）× 真 MoE 档 full-ctx-cache 口径
+  - C-A/C-B/C-C 都是**读数**，不是红；跨运行比较只印不判（例外只有跑前写死的逐位硬门槛：R-0 复现守卫 / 管线自证 / 负载闸门 / burner 清洁）
+  - **判据跑后不改**（阈值、判序、出口后果、锚值一个数字都不许动）；实测明显超过预估 ⇒ 照登不圆；根因查不出 ⇒ 照登不圆
+  - route141.py / agg141.py / agg142.py / agg176.py 冻结不动；route177.py 只许 §5.4 声明的两处派生
+
+== 表1 · 三腿 × 化石数组对照（数组级 sha16 + np.array_equal）==
+
+| 腿 | 数组级 sha16 | n_tok | tok_sha | vs 化石 F0 | vs 今日基线 |
+|---|---|---|---|---|---|
+| R-0（空闲） | 1f32595a5999f2ef | 3043 | 6f5c7dc155b0 | False | True（复现守卫 ⇒ 7） |
+| H-1（高压） | 1f32595a5999f2ef | 3043 | 6f5c7dc155b0 | False | — |
+| H-2（高压） | 1f32595a5999f2ef | 3043 | 6f5c7dc155b0 | False | — |
+| F0（归档化石 · 12/9） | 4ae7ee9ae8300601 | 3043 | 6f5c7dc155b0 | —（自身） | False（化石事实） |
+
+两两矩阵（六对 · tree.md §2 跑前写死 · np.array_equal）：
+
+| 对 | array_equal |
+|---|---|
+| (R-0, H-1) | True |
+| (R-0, H-2) | True |
+| (H-1, H-2) | True |
+| (R-0, F0) | False |
+| (H-1, F0) | False |
+| (H-2, F0) | False |
+
+== 表2 · 漂移台账（每腿 vs 化石 F0 · G3 与 k176 同公式 · 只印不判）==
+
+| 腿 | n0f | token 翻（集合） | 集合翻率 | token 翻（含顺序） | 含顺序翻率 | 元素翻 | 元素翻率 | 首翻层 | 翻 token 范围 | 块归属 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R-0 vs F0 | 3043 | 58 | 0.019060 | 200 | 0.065725 | 863 | 0.002216 | 6 | 2761–3042 | 块 [5]（每块计数 {5: 200}） |
+| H-1 vs F0 | 3043 | 58 | 0.019060 | 200 | 0.065725 | 863 | 0.002216 | 6 | 2761–3042 | 块 [5]（每块计数 {5: 200}） |
+| H-2 vs F0 | 3043 | 58 | 0.019060 | 200 | 0.065725 | 863 | 0.002216 | 6 | 2761–3042 | 块 [5]（每块计数 {5: 200}） |
+
+- 逐层翻（含顺序 · 16 层）R-0 vs F0：[0, 0, 0, 0, 0, 0, 14, 25, 38, 26, 41, 56, 52, 60, 59, 35]
+- 逐层翻（含顺序 · 16 层）H-1 vs F0：[0, 0, 0, 0, 0, 0, 14, 25, 38, 26, 41, 56, 52, 60, 59, 35]
+- 逐层翻（含顺序 · 16 层）H-2 vs F0：[0, 0, 0, 0, 0, 0, 14, 25, 38, 26, 41, 56, 52, 60, 59, 35]
+- 化石签名（D4-① 登记 · 对照用）：逐层翻 = [0, 0, 0, 0, 0, 0, 14, 25, 38, 26, 41, 56, 52, 60, 59, 35] · 首翻层 = 6 · 范围 = 2761–3042 · 块归属 ⊆ {5}（块 5 内 200/483）
+- **管线自证（⇒7 已过）**：R-0 vs F0 现算 ≡ D4-① 登记值（tokflip=58 / ordtok=200 / elem=863 / 首翻层=6 / 逐层向量 / 范围=(2761, 3042) / 块 ⊆ {5}）⇒ agg177 台账代码与 k176 逐数一致
+- o(0) 重叠（ind/ov · 只印不判）：(R-0,F0) = 7.997987 ｜(H-1,F0) = 7.997987 ｜(H-2,F0) = 7.997987 ｜(H-1,H-2) = 8.000000
+
+== 表3 · 负载台账（loadavg1 · 每腿 5 s 采样 · 中位 = 奇数中值 / 偶数中双均 · bench awk+sort -n 与本件 numpy.median 同式）==
+
+| 相位 | 样本数 | 中位 | min | max | 判定（≥3.000000） |
+|---|---|---|---|---|---|
+| R-0 | 62 | 2.855000 | 0.630000 | 4.190000 | 参照（无闸门 · 空闲基线） |
+| H-1 | 93 | 11.290000 | 3.850000 | 14.710000 | 过 |
+| H-2 | 93 | 12.550000 | 8.590000 | 15.310000 | 过 |
+- 化石参照（只印不判）：12/9 化石腿 loadavg 起 6.75 6.39 4.96 收 4.05 5.49 5.04（meta 现算 · 见身份凭据）· 本刀 H 腿中位见上表
+
+== 自检（前置守卫 · 任一红本件不落盘 · 走到这里 = 全绿）==
+- G1 身份 = **绿**：四腿 trace_sha256 逐字同（f4c7d56265f4a799…）+ 化石文件级 sha256 逐字同 + 化石数组级 sha16 = 4ae7ee9ae8300601 + 化石 tok_sha = 6f5c7dc155b0 + 前件 md5 前 8 = a388cfc6
+- 腿 meta 身份 = **绿**：三新腿 mode=full-ctx-cache / threads=12 / attn=eager / random_init=false
+- R-0 复现守卫 = **绿**：R-0 数组级 sha16 = 1f32595a5999f2ef ≡ 今日基线
+- token 账 = **绿**：三新腿 n_tok=3043 / dropped=0 / raw_token_len=3043 / tok_sha=6f5c7dc155b0
+- 负载闸门 = **绿**：H-1 中位 11.290000 · H-2 中位 12.550000（均 ≥ 3.000000 · 表3）
+- burner 清洁 = **绿**：峰值 4 行 · 杀后 pgrep 空
+- 管线自证 = **绿**：R-0 vs F0 台账 ≡ D4-① 登记值（58/200/863/首翻层6/逐层向量/范围(2761, 3042)/块⊆{5}）
+
+== 判据（门槛一个数字未改 · 跑前写死于 tree.md §3）==
+
+- **C 判定**（判序 C-A → C-B → C-C · 先命中即停）：高压两腿与空闲基线彼此逐位相同（H-1≡H-2 = True · H-1≡R-0 = True）且 R-0 ≡ 今日基线 1f32595a5999f2ef（复现守卫保证）⇒ 排除负载 ⇒ 化石挂账改「跨日环境态变化 · 根因未定」照登不圆 ⇒ **C-B**
+- **机制台账**：本刀不产生机制主张（C-B/C-C · 照登）
+- **后果**（tree.md §3.2 跑前写死）：⇒ 负载假设排除 · 化石挂账改「跨日环境态变化 · 根因未定」· 台账在关刀回执记
+
+== 边界（tree.md §7）==
+- 结论仅限：seg0 × 本装置（RTX 3060 12G · CPU bf16 · threads=12）× 真 MoE 档 full-ctx-cache 口径；**不许外推**到 seg0 / 本装置 / 本档之外。
+- C-A/C-B/C-C 都是**读数**，不是红；跨运行比较只印不判（例外只有跑前写死的逐位硬门槛：R-0 复现守卫 / 管线自证 / 负载闸门 / burner 清洁）。
+- 本件**不含** u_e / 四规则 / KL 任何一个数；根因查不出 ⇒ 照登不圆；实测明显超过预估 ⇒ 照登不圆。
+
+== 自检行（进表体 · 进押数）==
+自检：口径 = R-0(空闲基线 · 复现今日基线 1f32595a5999f2ef) / H-1,H-2(高压 K=4 burner · 负载中位 ≥3.000000) / F0(归档化石 · 零新推理) ｜数组级 sha16 R-0=1f32595a5999f2ef H-1=1f32595a5999f2ef H-2=1f32595a5999f2ef F0=4ae7ee9ae8300601 ｜六对 array_equal = R-0H-1=/R-0H-2=/H-1H-2=/R-0F0≠/H-1F0≠/H-2F0≠ ｜C 判定 = C-B ｜G1/token账/负载闸门/burner/管线自证 全绿
+出口：C-B（排除负载 · 挂账改跨日环境态变化）
+表体 md5（押数，现算）= 6924352557f49193990bffd3e11030a1
