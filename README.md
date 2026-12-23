@@ -1,4 +1,14 @@
 # 异构 MoE 的单价判据放置：一台 12 核台式机上的度量、价签与一个负结果
+
+## 快速入口（外部复现）
+
+- CPU 最小复现（标准库 only，零权重、零 GPU）：`bash reproduce.sh`
+- CPU 测试：`python -m pytest`（解释器口径见 `requirements.txt`）
+- 主张与状态索引：[`docs/CLAIMS.md`](docs/CLAIMS.md)（未考核与已否证照登）
+- 研究日志索引：[`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md)（正本为 `OPTLOG.md`，只索引不改写）
+- 纯逻辑核：`src/hetero_moe/pricing.py`（`pricing_gap.py` 是薄入口）
+- GPU 与真权重档不在上述命令内：口径与硬约束见下文复现一节；依赖见 `requirements-gpu.txt`。
+
 > 英文首屏 = **`README.en.md`** ｜ 英文小论文 = **`writeups/paper_short_en.md`**（翻译件，与中文正本冲突时**以中文为准**；数字全部逐字照抄，机器断言见 `OPTLOG §5.2v`） ｜ **英文翻译件全套**（逐篇列在 `README.en.md` §4，此处不再列清单：列了就会随着下一件翻译件变陈旧）与中文正本逐段对译、冲突时以中文为准
 
 **主张**：在 CPU+GPU 异构机上跑 MoE，「哪几个专家常驻 GPU」这件事**该按单价 `u_e` 排，不该按热度、也不该按覆盖率排**。

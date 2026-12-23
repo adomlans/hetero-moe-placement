@@ -1,5 +1,14 @@
 # Unit-price expert placement for heterogeneous MoE — measurements, price tags and one negative result on a 12-thread desktop
 
+## Quick start (CPU only)
+
+- Minimal CPU reproduction (standard library only, no weights, no GPU): `bash reproduce.sh`
+- CPU tests: `python -m pytest` (interpreter notes in `requirements.txt`)
+- Claims and status index: [`docs/CLAIMS.md`](docs/CLAIMS.md) (unassessed and refuted items kept as-is)
+- Research-log index: [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md) (the authoritative log is `OPTLOG.md`; index only, never rewritten)
+- Pure-logic core: `src/hetero_moe/pricing.py` (`pricing_gap.py` is a thin entry point)
+- GPU and real-weight runs are not part of the commands above: caliber and hard constraints are in the reproduce section below; dependencies are in `requirements-gpu.txt`.
+
 > **English front page.** The authoritative text is Chinese (`README.md`, `writeups/paper_short.md`).
 > This page and `writeups/paper_short_en.md` are translations of those two, held to the same gates:
 > **every number below is copied verbatim from the Chinese text**, and every 8-hex code in backticks is the
