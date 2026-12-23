@@ -22,7 +22,7 @@ one i5-10400 + RTX3060, no team, no server, **everything checkable is in the rep
 
 ---
 
-## 1. A negative result: **four pre-registered, pre-committed decision trees, and not one of them ever passed the "ruler pre-check"** ⇒ dynamic expert placement **was never validly evaluated** (🚨this is **not** a claim that "it does not work")
+## 1. A negative result: **four pre-registered, pre-committed decision trees, and not one of them ever passed the "ruler pre-check"** ⇒ dynamic expert placement **was never validly evaluated** (🚨this is **not** a claim that "it does not work")【🚨Count note, knife one hundred ninety-six (correction knife · no measurement · criterion file kept out of the repo · no numbers recorded · no new archive item · old wording kept, not deleted): the count in this heading is the wording as registered at the time, not the current value — decision trees and bookings are three names for one and the same ledger (knife one hundred ninety-two settled this) ⇒ the current value and its history are governed by the count update already appended to the body below and must be recomputed, never copied as a dead number; 🚨old wording untouched (it is the wording the scope check recognises — changing it would break the old-wording rule and the same-line theme/scope co-occurrence) · this section's conclusion is unchanged · no positive claim · no archive item re-run】
 
 - Built a rig whose membership really does drift (7 arms × 3 blocks × 24 frames, with an **empty control** / a **positive control** / an **oracle upper-bound anchor**);
   **before each run** the pre-conditions, the question and the prediction were written into the docstring, and the landing is evaluated by code.
