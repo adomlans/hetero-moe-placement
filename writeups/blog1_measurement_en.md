@@ -252,7 +252,7 @@ The key design: **pre-checks separated from questions**. When a pre-check fails,
 however pretty they are — this is what blocks the most common self-deception, "the effect was not significant, let me re-read it
 against a different threshold". This project paid four unsettled bookings for that (`c299b2b9` K0, `96ecadf1` M0 second time,
 `48499173` M0″ third time, `1f69a7cb` M0‴ fourth time), and what it bought is: **the claim "adaptive" has still not been validly
-assessed once to this day** — that sentence has evidence behind it, it is not modesty.
+assessed once to this day** — that sentence has evidence behind it, it is not modesty. 【🚨Count note, knife one hundred ninety-seven (correction knife · no measurement · criterion file kept out of the repo · no numbers recorded · no new archive item · old wording kept, not deleted): the count at the head of this paragraph is the wording as registered when it was written — it lists only the unsettled bookings that had arrived then; subsequent arrivals are recorded in the following paragraphs and in the heading bracket below, so the present count is read from those and recomputed, never copied as a dead number; 🚨old wording untouched, including the short codes · this paragraph's conclusion is unchanged · no positive claim · no archive item re-run · the remaining count wording in this piece is a separate knife and is not touched here】
 The fifth booked table arrived on 2026-11-30 (`4e6c652d`, landing **M0⁗, fifth time**) ⇒ the sentence above **still holds today**, and
 it gained one more layer: on that round even the meta-question **why the ruler is unfit failed to get a verdict** (see the end of §9.2).
 
