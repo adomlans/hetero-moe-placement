@@ -298,7 +298,7 @@ per-block majority. 🚨The genuinely scientific output of this knife — the **
 cross-process scatter of `T` should collapse" — was judged **"not evaluated"**: landing on `M0⁗` triggers the mask, so `T` gets covered together
 with the question ⇒ **neither confirmed nor refuted**. So the conclusion of this piece does not change: **after five unsettled bookings "adaptive"
 still has not been validly assessed once**; and B6 = the sixth and last time the ruler is touched ⇒ it is consumed, and the only thing left on the
-table is changing the physical machine (B3, shelved).
+table is changing the physical machine (B3, shelved). 【🚨Correction note, knife one hundred ninety-eight (correction knife · no measurement · criterion file kept out of the repo · no numbers recorded · no new archive item · old wording kept, not deleted): the count wording in this paragraph, about unsettled bookings, is the wording as registered when it was written — it counts only the bookings that had arrived then; a further booking arrived in the next paragraph below, and the parenthetical about the other machine having been shelved has since expired: that machine was in fact run, as the correction below records; the conclusion of this piece is unchanged · no positive claim · no archive item re-run · old wording untouched, including the parenthetical】
 
 Added again 2026-12-02 (`e9b4e554` = **the sixth** booking, the single changed variable = **the machine**): this round **bought more than any round before it, yet the landing did not move one step**.
 `底_pair⁗` cross-process median went from `2.94%` to **`1.02%`** (the lowest of six rounds) and `滞后⁗` from `7.69%` to **`2.54%`** ⇒ **`c⁗` and `f⁗` are both green**, and threshold⁗ goes from `15.4%` to **`5.08%`**;
