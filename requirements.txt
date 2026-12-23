@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+#
+# 依赖清单（阶段 B 第 1 组 · 2026-12-23）
+#
+# 🚨 版本状态：本文件所有第三方版本均为「本机 dl_lab 环境实测观察值」，
+#    未在干净环境验证、未钉死、未做兼容性测试 ⇒ 一律标「TODO: 人工确认」。
+#    凡被注释掉的行 pip 不会安装；解开注释前请先人工确认版本与硬件口径。
+#
+# --- CPU 最小复现（reproduce.sh 的 toy 用例）---
+# pricing_gap.py --only scan 只用 Python 标准库（argparse / datetime /
+# hashlib / itertools / math / random / sys），无第三方依赖。
+# pytest 将随 tests/ 一并引入（阶段 B 第 2 组），届时在此放开并标注版本。
+#
+# --- GPU / 真权重档（外部不可复现 · 仅登记现状，不承诺可装）---
+# torch==2.15.0            # hetero_moe_int8.py / bench_*.py · 需 CUDA · TODO: 人工确认
+# transformers==5.22.1    # real_smollm.py · 需本地权重缓存（HF_HUB_OFFLINE=1）· TODO: 人工确认
+# triton==3.9.0           # triton_moe_kernel.py / bench_t11_* · TODO: 人工确认
+# safetensors==0.8.0      # 权重三片 sha 校验 · TODO: 人工确认
+# pillow==13.0.0          # writeups/make_ledger.py（六道闸门 ④）· TODO: 人工确认
