@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # 一键计时：把 llama.cpp 的 --n-cpu-moe 当唯一自变量，逐档测 pp / tg 两条腿，同窗口采显存与主机内存。
 # 只测量，不判定：不做任何「谁优于谁」的比较；表体由脚本末尾的 python 现算，不由人抄。
 # 用法：

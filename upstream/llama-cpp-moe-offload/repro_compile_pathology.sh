@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # 编译期两个现象的最小复现（只读源码树与构建目录，不改任何文件、不改任何编译开关）。
 #   用法 A  负载相关编译器内部错误：  MODE=ice  JOBS=8  N=96  bash repro_compile_pathology.sh
 #   用法 B  cicc 零进展挂死：         MODE=hang TU=mmq-instance-q8_0.cu TIMEOUT=1800 bash repro_compile_pathology.sh

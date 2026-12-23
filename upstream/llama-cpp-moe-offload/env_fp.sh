@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # 环境指纹采集：只读、不写盘，打到 stdout（调用方决定往哪落）。
 # 覆盖项：NVCC=<路径> PY=<python> LANG/LC_ALL 本脚本内部钉成 C（lscpu 摘要要可逐字比对）。
 LANG=C LC_ALL=C
