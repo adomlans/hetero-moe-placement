@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT
+# CPU-only CI：pytest + reproduce.sh。GPU / 真权重档不在 CI 内（需 CUDA 与本地权重缓存）。
+# 本文件只在本机静态写就，未在 GitHub Actions 上实跑验证 ⇒ 首次运行结果以 Actions 页面为准。
+name: cpu-ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run CPU tests
+        run: python -m pytest -q
+      - name: Minimal CPU reproduction
+        run: bash reproduce.sh

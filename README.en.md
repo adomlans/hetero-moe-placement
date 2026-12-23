@@ -7,6 +7,7 @@
 - Claims and status index: [`docs/CLAIMS.md`](docs/CLAIMS.md) (unassessed and refuted items kept as-is)
 - Research-log index: [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md) (the authoritative log is `OPTLOG.md`; index only, never rewritten)
 - Pure-logic core: `src/hetero_moe/pricing.py` (`pricing_gap.py` is a thin entry point)
+- Contributing: [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md); core entry functions in [`docs/core_entry.md`](docs/core_entry.md)
 - GPU and real-weight runs are not part of the commands above: caliber and hard constraints are in the reproduce section below; dependencies are in `requirements-gpu.txt`.
 
 > **English front page.** The authoritative text is Chinese (`README.md`, `writeups/paper_short.md`).

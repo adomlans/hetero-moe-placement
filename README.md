@@ -7,6 +7,7 @@
 - 主张与状态索引：[`docs/CLAIMS.md`](docs/CLAIMS.md)（未考核与已否证照登）
 - 研究日志索引：[`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md)（正本为 `OPTLOG.md`，只索引不改写）
 - 纯逻辑核：`src/hetero_moe/pricing.py`（`pricing_gap.py` 是薄入口）
+- 参与贡献：[`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)；核心入口函数见 [`docs/core_entry.md`](docs/core_entry.md)
 - GPU 与真权重档不在上述命令内：口径与硬约束见下文复现一节；依赖见 `requirements-gpu.txt`。
 
 > 英文首屏 = **`README.en.md`** ｜ 英文小论文 = **`writeups/paper_short_en.md`**（翻译件，与中文正本冲突时**以中文为准**；数字全部逐字照抄，机器断言见 `OPTLOG §5.2v`） ｜ **英文翻译件全套**（逐篇列在 `README.en.md` §4，此处不再列清单：列了就会随着下一件翻译件变陈旧）与中文正本逐段对译、冲突时以中文为准
