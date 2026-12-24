@@ -355,8 +355,7 @@ def phase_calibrate(a):
     path = os.path.join(a.out, "calibration_w256.jsonl")
     if os.path.exists(path) and not a.resume:
         sys.stderr.write("🚨已有标定件 %s，要续跑请加 --resume ⇒ rc=2\n" % path); return 2
-    if a.resume and not os.path.exists(path):
-        sys.stderr.write("🚨--resume 指到的件不存在 ⇒ rc=6\n"); return 6
+    # --resume = 有件就续跑、没有就新建（RUNBOOK 首跑即用 --resume，断点重跑同一条命令）
     have = {}
     for d in jsonl_read(path):
         have[(int(d["l"]), int(d["e"]))] = d
