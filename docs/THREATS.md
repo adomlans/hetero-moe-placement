@@ -37,16 +37,14 @@
 
 ## 3. 量化误差
 
-- CPU 腿为 int8 权重 + AVX2 kernel（`hetero_moe_int8.py`），单价
-  的误差分量建立在该 int8 CPU 腿口径上；换 dtype、换 kernel 或
+- `u_e` 的定义（`OPTLOG.md` P1-②c 定稿口径）：只把专家 e
+  放进 CPU 腿（`gc=E-1` 且钉在最后一个槽）时测到的 KL；
+  `kappa_e = u_e / 命中_e`。CPU 腿为 int8 权重 + AVX2
+  kernel（`hetero_moe_int8.py`）；换 dtype、换 kernel 或
   换量化方案后，价表须重新标定，不可沿用旧数。
 - 质量只报相对量：参照为同架构 8 选 2 的 fp32 稠密 MoE，不是原
   模型；语料为域外拼贴，没有 held-out ppl，绝对 ppl 无意义
   （`README.md` §4 口径 2）。
-- TODO: 人工确认 —— `kappa_e` 的单专家测量口径在本文件的措辞
-  是否与 `OPTLOG.md` P1-②c 的定稿口径逐字一致，确认前不作
-  进一步展开。
-
 ## 4. 传输开销建模
 
 - decode 侧搬运主导：D5-①（整件短码 `defd6ce3`）出口为搬运主导，
@@ -89,4 +87,3 @@
   与中文正本为准。
 - 任何把上文某条威胁「修好」的新实验都属新测量，须先过
   `docs/PROTOCOL.md` 的预注册判据，不得在本文件预写结论。
-- TODO: 人工确认 —— 第 3 节 `kappa_e` 测量口径措辞（见上）。

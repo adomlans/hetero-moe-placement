@@ -45,10 +45,16 @@
   `11b9432c`；末档字节墙实测 `92d872fd`）。注意其语义
   是前 N 层整层搬走、不是按专家挑，写时只能比读数、
   不比主张。
-- TODO: 人工确认 —— CARE-MoE、TriMoE、HetRoute 三个
-  名字在本仓全部检索通道（`writeups/related_work.md`
-  含未检得清单）均未检得。人工确认前不得写其标题、
-  编号、机制或任何数字；确认后补全引文与口径差。
+- 检索更新（arXiv API 标题面取证，2026-12-24）：TriMoE
+  检得 `2603.01058`（标题面：GPU + AMX CPU + DIMM-NDP
+  的高吞吐 MoE 推理卸载）；HetRoute 检得 `2608.00577`
+  （标题面：异构、成本感知协同路由的分布式边缘 MoE
+  推理）；CARE-MoE 在 arXiv 通道 `totalResults = 0`，
+  未检得。
+- TODO: 人工确认 —— 上述两篇的机制、venue / 中稿状态
+  与口径差须人工核实后才可写入正文；CARE-MoE 若在
+  arXiv 外存在，须人工另行核实出处。标题面取证不等于
+  可引用。
 
 ## 3. `u_e` 定义与度量方法
 
@@ -103,8 +109,8 @@
 - 直接引用 `docs/THREATS.md` 的六节：演示档外推、
   router 分布假设、量化误差、传输开销建模、单机
   vs 多机、seed 方差。
-- TODO: 人工确认 —— `docs/THREATS.md` 第 3 节
-  `kappa_e` 口径措辞确认后，再把本章写成定稿。
+- `docs/THREATS.md` 第 3 节 `kappa_e` 口径已与
+  `OPTLOG.md` P1-②c 定稿逐字对齐，可直接引用。
 
 ## 附录：复现命令
 
