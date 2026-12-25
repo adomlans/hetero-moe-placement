@@ -131,7 +131,7 @@ def main():
         h2d = _time_transfer(lambda w=w: (w.cuda(non_blocking=False),
                                          torch.cuda.synchronize()))
         gpu_w = w.cuda(non_blocking=False)
-        d2h = _time_transfer(lambda gpu_w=gpu_w: (gpu_w.cpu(non_blocking=False),
+        d2h = _time_transfer(lambda gpu_w=gpu_w: (gpu_w.to('cpu', non_blocking=False),
                                                  torch.cuda.synchronize()))
         del gpu_w
         torch.cuda.empty_cache()
