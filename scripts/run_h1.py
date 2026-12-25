@@ -123,6 +123,12 @@ def adjudicate_h1(per_layer, indiff=INDIFF, min_beats=MIN_DISAGREE_BEATS):
     }
 
 
+def self_sha12():
+    """本脚本（run_h1.py）自身的 sha256 前 12 位——勿用 rp.self_sha12()，
+    那读的是 run_protocol.py 的哈希。"""
+    return hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest()[:12]
+
+
 # ---------- 装置 ----------
 
 def load_seg1(a, tok):
@@ -190,7 +196,7 @@ def main():
         layerkl=os.path.abspath(a.layerkl),
         u_win_layers=sorted(U_WIN_LAYERS), heat_win_layers=sorted(HEAT_WIN_LAYERS),
         indiff=INDIFF, min_beats_required=MIN_DISAGREE_BEATS,
-        started=time.strftime("%F %T"), script_sha12=rp.self_sha12())},
+        started=time.strftime("%F %T"), script_sha12=self_sha12())},
         ensure_ascii=False) + "\n")
     fw.flush()
     per_layer = {s: [None] * L for s in ("u", "heat", "hybrid")}
@@ -215,7 +221,7 @@ def main():
             "keep_sets_complete": True, "loadavg_start_lt_0_8": True,
             "baseline_finite": True, "same_conditions": True}
         adj["loadavg_end"] = rp.loadavg1()
-        adj["script_sha12"] = rp.self_sha12()
+        adj["script_sha12"] = self_sha12()
         adj["layerkl_source"] = os.path.abspath(a.layerkl)
         with open(os.path.join(a.out, "adjudication_h1.json"), "w",
                   encoding="utf-8") as fh:
