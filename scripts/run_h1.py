@@ -10,6 +10,11 @@ keep 集直接复用仓外 run1 ``layerkl_w256.jsonl`` 落盘清单，混合集�
 低于两全局均值且两组分歧层各 ≥6/8 严格更低。无 % 门槛、无显著性
 检验。出口未触发时只写「H1 判据未触发」，不写「已否证」。
 
+双测守卫（2026-12-25 诊断后补 · 判据与 keep 集未动）：长跑中偶发
+单格前向污染（见 docs/H1_RESULT.md §7），故每格扰动→前向→恢复后
+逐位验恢复，再独立重测一次，KL 不一致即重试（最多 3 次），仍不
+一致则 rc=9 停——不许带病落盘。
+
 复用 ``scripts/run_protocol.py`` 的载入 / 扰动 / 基线 / KL 逻辑；
 本文件只做 seg1 加载、keep 集组装与 H1 判据。纯逻辑函数零 torch，
 可在 tests/ 里测。输出默认落仓外 ``~/.local/share/gv_k/protocol/h1``，
@@ -200,15 +205,31 @@ def main():
         ensure_ascii=False) + "\n")
     fw.flush()
     per_layer = {s: [None] * L for s in ("u", "heat", "hybrid")}
+    retries = 0
     t_all = time.time()
     for s in ("u", "heat", "hybrid"):
         for l in layers:
-            keep = []
-            rp.perturb_experts(named, emap, l,
-                               [e for e in range(E) if e not in arms[s][l]], keep)
-            lgq = rp.fwd_logits(model, x, torch)
-            rp.restore_in(named, keep)
-            kl = rp.kl_mean(lg0, lgq, torch)
+            non_keep = [e for e in range(E) if e not in arms[s][l]]
+            kls = []
+            for attempt in range(3):
+                keep = []
+                rp.perturb_experts(named, emap, l, non_keep, keep)
+                kl = rp.kl_mean(lg0, rp.fwd_logits(model, x, torch), torch)
+                rp.restore_in(named, keep)
+                if not all(torch.equal(named[n].data[e], w) for n, e, w in keep):
+                    sys.stderr.write("🚨%s l=%d 第 %d 次恢复后逐位校验失败 ⇒ rc=9\n"
+                                     % (s, l, attempt + 1)); fw.close(); return 9
+                kls.append(kl)
+                if len(kls) >= 2 and kls[-1] == kls[0]:
+                    break
+            else:
+                sys.stderr.write("🚨%s l=%d 双测 3 次 KL 仍不一致 %s ⇒ rc=9\n"
+                                 % (s, l, ["%.9e" % v for v in kls])); fw.close(); return 9
+            retries += len(kls) - 2
+            if len(kls) > 2:
+                print("  ⚠%s l=%d 双测不一致，已重测 %d 次后一致（KL=%.9e）"
+                      % (s, l, len(kls) - 2, kls[0]))
+            kl = kls[0]
             per_layer[s][l] = kl
             rec = {"strategy": s, "l": l, "keep": arms[s][l], "kl": kl}
             fw.write(json.dumps(rec, ensure_ascii=False) + "\n"); fw.flush()
@@ -226,6 +247,8 @@ def main():
         with open(os.path.join(a.out, "adjudication_h1.json"), "w",
                   encoding="utf-8") as fh:
             json.dump(adj, fh, ensure_ascii=False, indent=1)
+        adj["double_check_retries"] = retries
+        print("双测重测次数：%d（每格须两次独立扰动 KL 逐位一致才落盘）" % retries)
         print("分层 KL 均值：%s" % adj["means"])
         print("分歧层严格更低：vs u %d/8 · vs heat %d/8（门槛 %d/8）"
               % (adj["disagreement_beats_vs_u"], adj["disagreement_beats_vs_heat"],
