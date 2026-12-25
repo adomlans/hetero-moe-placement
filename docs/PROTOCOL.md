@@ -130,4 +130,4 @@ D1-③ Q3 的不可分阈值），不可分不计入「严格更低」。
 热度序相对 u_e 低 6.55% 但严格更低的层亦为 7/16，不否证；
 下标序相对 u_e 为负。支持与否证均未触发。前置四条全部通过
 （1024 格标定完整、开跑 loadavg < 0.8、基线 KL 有限、三策略条件
-相同）。延迟与显存为描述性指标，不进判据。 原始件 manifest 见 `docs/RUN1_ARCHIVE.md`。
+相同）。延迟与显存为描述性指标，不进判据。 原始件 manifest 见 `docs/RUN1_ARCHIVE.md`。 Post-mortem（诊断）见 `docs/POSTMORTEM_RUN1.md`。
