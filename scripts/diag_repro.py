@@ -57,6 +57,9 @@ def main():
     ap.add_argument("--reps", type=int, default=8)
     ap.add_argument("--threads", type=int, default=12)
     ap.add_argument("--attn", default="eager")
+    ap.add_argument("--seq", default="",
+                    help="顺序模式：逗号分隔 strategy:layer（如 u:0,u:1,u:5），"
+                         "每格扰动一次并打印 KL；不启用时跑单格重复模式")
     a = ap.parse_args()
     import torch
     import transformers
@@ -82,6 +85,30 @@ def main():
     non_keep = [e for e in range(E) if e not in keep_ids]
     print("格：strategy=%s l=%d keep=%s（前 6）扰动 %d 个专家"
           % (a.strategy, a.layer, keep_ids[:6], len(non_keep)))
+    if a.seq:
+        cells = []
+        for tok_s in a.seq.split(","):
+            st, ls = tok_s.split(":")
+            cells.append((st, int(ls)))
+        # 哨兵快照：每层 gate_up/down 的专家 0、1 行（廉价的跨层污染探针）
+        sentinel = {}
+        for l in range(L):
+            for n, _r in emap[l]:
+                sentinel[(n, 0)] = named[n].data[0].clone()
+                sentinel[(n, 1)] = named[n].data[1].clone()
+        for si, (st, l) in enumerate(cells):
+            keep_ids = arms[st][l]
+            non_keep = [e for e in range(E) if e not in keep_ids]
+            keep = []
+            rp.perturb_experts(named, emap, l, non_keep, keep)
+            kl = rp.kl_mean(lg0, rp.fwd_logits(model, x, torch), torch)
+            rp.restore_in(named, keep)
+            sent_ok = all(torch_equal(named[n].data[e], v)
+                          for (n, e), v in sentinel.items())
+            print("  seq %d %s l=%d KL=%.9e 哨兵逐位相同=%s"
+                  % (si, st, l, kl, sent_ok))
+        print("顺序模式结束（不进判据记录）")
+        return 0
     snap = layer_snapshot(named, emap, a.layer)
     print("扰动前快照：恢复校验基准已存（层 %d）" % a.layer)
     kls = []
