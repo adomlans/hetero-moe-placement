@@ -244,10 +244,10 @@ def main():
         adj["loadavg_end"] = rp.loadavg1()
         adj["script_sha12"] = self_sha12()
         adj["layerkl_source"] = os.path.abspath(a.layerkl)
+        adj["double_check_retries"] = retries
         with open(os.path.join(a.out, "adjudication_h1.json"), "w",
                   encoding="utf-8") as fh:
             json.dump(adj, fh, ensure_ascii=False, indent=1)
-        adj["double_check_retries"] = retries
         print("双测重测次数：%d（每格须两次独立扰动 KL 逐位一致才落盘）" % retries)
         print("分层 KL 均值：%s" % adj["means"])
         print("分歧层严格更低：vs u %d/8 · vs heat %d/8（门槛 %d/8）"
