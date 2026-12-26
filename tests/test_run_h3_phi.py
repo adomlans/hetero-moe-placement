@@ -66,6 +66,19 @@ def test_accepts_rejects_single_and_empty():
     assert h3._accepts([]) is False
 
 
-def test_accepts_rejects_last_two_differ():
-    assert h3._accepts([1.0, 2.0, 1.0]) is False
+def test_accepts_rejects_last_two_differ_without_duplicate():
     assert h3._accepts([1.0, 2.0]) is False
+    # [1.0, 2.0, 1.0] 首尾相同 ⇒ 多数表决采信 1.0（见上一条测试）
+
+
+def test_accepts_middle_polluted_first_and_third_identical():
+    # 实证形态（H2 layerkl 2026-12-26 19:44）：中间一次被污染，首尾一致
+    # ⇒ 应采信首尾共同值（「后两次连续一致」规则仍会误停）
+    assert h3._accepts([7.430529222e-04, 6.376876263e-04, 7.430529222e-04]) is True
+    assert h3._accepted_value(
+        [7.430529222e-04, 6.376876263e-04, 7.430529222e-04]) == 7.430529222e-04
+
+
+def test_accepts_first_two_identical():
+    assert h3._accepts([1.0, 1.0, 2.0]) is True
+    assert h3._accepted_value([1.0, 1.0, 2.0]) == 1.0
