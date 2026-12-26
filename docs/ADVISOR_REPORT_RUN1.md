@@ -2,6 +2,8 @@
 
 # 进展报告：真 MoE 上按 `u_e` 排常驻集的预注册验证（run1）
 
+> 注记：现行口径以 `docs/CLAIMS.md` 为准（本文为历史记录，原文不改）。
+
 - 仓库：`~/GV_public`（GitHub: `adomlans/hetero-moe-placement`），
   当前 HEAD `81e7779`（已 push，六道闸门全绿）。
 - 协议：`docs/PROTOCOL.md` P1–P6（2026-12-24 冻结，跑后未改判据与
