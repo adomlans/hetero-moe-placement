@@ -45,3 +45,27 @@ def test_adjudicate_phi_rejects_missing_strategy():
     except ValueError:
         return
     raise AssertionError("缺策略时未抛错")
+
+
+def test_accepts_two_identical():
+    assert h3._accepts([1.0, 1.0]) is True
+
+
+def test_accepts_first_polluted_last_two_identical():
+    # 实证形态：第一次被污染，后两次彼此一致 ⇒ 应采信（旧规则 kls[-1]==kls[0] 会误停）
+    assert h3._accepts([1.775465789e-03, 1.779995742e-03, 1.779995742e-03]) is True
+    assert h3._accepts([9.734685421e-01, 1.023720950e-02, 1.023720950e-02]) is True
+
+
+def test_accepts_rejects_all_distinct():
+    assert h3._accepts([1.0, 2.0, 3.0]) is False
+
+
+def test_accepts_rejects_single_and_empty():
+    assert h3._accepts([1.0]) is False
+    assert h3._accepts([]) is False
+
+
+def test_accepts_rejects_last_two_differ():
+    assert h3._accepts([1.0, 2.0, 1.0]) is False
+    assert h3._accepts([1.0, 2.0]) is False

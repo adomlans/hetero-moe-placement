@@ -79,8 +79,21 @@ def self_sha12():
     return hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest()[:12]
 
 
+def _accepts(kls):
+    """双测守卫采信规则（纯逻辑）：至少两次尝试，且最后两次逐位一致。
+
+    第一次被污染、后两次彼此一致的情形（如 [A, B, B]）应采信 B；
+    旧规则 ``kls[-1] == kls[0]`` 会误停。单次、或最后两次不同，均不采信。
+    """
+    return len(kls) >= 2 and kls[-1] == kls[-2]
+
+
 def _measure_cell(rp_mod, torch, named, emap, model, x, lg0, layer, non_keep):
-    """双测守卫：返回 (kl, extra_attempts)；恢复不逐位或 3 次不一致抛 RuntimeError。"""
+    """双测守卫：最多 3 次独立扰动，后两次逐位一致即采信。
+
+    返回 (kl, extra_attempts)（extra = 采信时尝试次数 - 2）；
+    恢复不逐位或 3 次仍无连续两次一致抛 RuntimeError。
+    """
     kls = []
     for attempt in range(3):
         keep = []
@@ -90,8 +103,8 @@ def _measure_cell(rp_mod, torch, named, emap, model, x, lg0, layer, non_keep):
         if not all(torch.equal(named[n].data[e], w) for n, e, w in keep):
             raise RuntimeError("l=%d 第 %d 次恢复后逐位校验失败" % (layer, attempt + 1))
         kls.append(kl)
-        if len(kls) >= 2 and kls[-1] == kls[0]:
-            return kls[0], len(kls) - 2
+        if _accepts(kls):
+            return kls[-1], len(kls) - 2
     raise RuntimeError("l=%d 双测 3 次 KL 仍不一致：%s"
                        % (layer, ["%.9e" % v for v in kls]))
 
