@@ -35,7 +35,7 @@ run1 延迟腿是纯 CPU 扰动档（CUDA 已分配 0 B）；H4 探针（`docs/H
 
 ## 6. 测量规程
 
-- 预热次数、正式重复次数：**待 pilot 修复重测后现算**（`docs/H4_POWER_ANALYSIS.md` §3 公式），不得沿用 H4 探针的「预热 2、正式 5 取中位」直接当判据规程。n 的下限为 5/臂，最终值 n = max(5, n_power_after_fix)（由修复后重测的 σ 现算；双峰持续或 σ 仍高时上调，不硬锁 5）。pilot（裁决 ⑤）只测四件事：每 token 延迟方差 σ（三策略 × keep ∈ {8,16,24,32}，每臂至少 5–10 个独立进程，取中位与 IQR）、三策略未命中率 δ 量级、W256 激活/KV 实际占用、本机 RAM 峰值；pilot 数据只用于定重复次数与资源估算，不进正式判据、不写 `docs/CLAIMS.md`，单独存档并注明「pilot-only，非判据数据」。
+- 预热次数、正式重复次数：**待 pilot 修复重测后现算**（`docs/H4_POWER_ANALYSIS.md` §3 公式），不得沿用 H4 探针的「预热 2、正式 5 取中位」直接当判据规程。n 的下限为 5/臂（已定），最终值 n = max(5, n_power_after_fix)（由修复后重测的 σ 现算；双峰持续或 σ 仍高时上调，不硬锁 5）；最终 n 待 decode 未命中解释后复核 σ 再确认——decode 未命中已补（`docs/H4_DECODE_MISS.md`，排序反转已由 prefill/decode 路由分布差异解释），但两批 σ 不一致（重测批 CV 0.40–1.19% vs decode 未命中批 CV 3.26–3.61%），故 5/臂只作下限、不得写成最终 n。pilot（裁决 ⑤）只测四件事：每 token 延迟方差 σ（三策略 × keep ∈ {8,16,24,32}，每臂至少 5–10 个独立进程，取中位与 IQR）、三策略未命中率 δ 量级、W256 激活/KV 实际占用、本机 RAM 峰值；pilot 数据只用于定重复次数与资源估算，不进正式判据、不写 `docs/CLAIMS.md`，单独存档并注明「pilot-only，非判据数据」。
 - 计时围栏 `torch.cuda.synchronize()`；三策略与 keep 的运行顺序在正式跑中用固定种子随机化，ORDER_SEED = 20261227（冻结前写定，跑后不改）。
 - Bootstrap 口径（冻结前写定，跑后不改）：重采样次数 B = 10,000；单一固定种子 BOOTSTRAP_SEED = 20261227（不为每个 arm 单独设种子）；重采样对象为**每 token 延迟的原始样本**（汇集该 arm 全部 run 的全部 decode token），取中位数分布的 2.5% / 97.5% 分位作为 95% CI——不先算每跑中位数再对中位数做 bootstrap。
 - 原始件落仓外 `~/.local/share/gv_k/protocol/h4_latency/`，不进仓库；结果回填新文档，数字现算自仓外件。
@@ -61,7 +61,7 @@ run1 延迟腿是纯 CPU 扰动档（CUDA 已分配 0 B）；H4 探针（`docs/H
 
 ## 未决 TODO
 
-- §6 预热 / 正式重复次数 n 与运行顺序（pilot 后现算）；§8 峰值内存与单次时长（pilot 实测）；pilot 脚本与 `docs/H4_PILOT_RESULT.md` 落盘。
+- §6 预热 / 正式重复次数 n（5/臂下限已定、最终值待两批 σ 复核）；§8 峰值内存与单次时长（pilot 实测）；pilot 脚本与 `docs/H4_PILOT_RESULT.md` 落盘。
 
 ## 需导师确认项
 
