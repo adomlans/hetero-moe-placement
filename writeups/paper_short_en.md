@@ -13,8 +13,9 @@
 On an 8-expert / top-2 SwiGLU MoE, with 3 experts resident on GPU and the rest resident on CPU as **int8 weights, fetched by
 routing**, on an i5-10400 (6C/12T, dual-channel DDR4, measured 42GB/s, 12MB L3, no AVX-VNNI) + RTX3060, we show:
 
-1. **Use "unit price", not "heat", as the placement criterion.** `u_e` = the KL measured when expert *e* alone is put on the CPU leg.
+1. **On the demo-shape caliber, use "unit price", not "heat".** `u_e` = the KL measured when expert *e* alone is put on the CPU leg.
    0 free parameters; on 3/3 corpus segments the resident set it selects **is** the measured-KL-minimal one (`2e7f1cb2`, `3ce6836d`).
+   On the **real MoE** the same criterion was put on pre-registered assessment slots with frozen criteria (§4.8): the KL criterion was **not triggered** (run1) and the end-to-end latency claim was **falsified** (H4, anchor keep=16). The positive claim is not supported on the real MoE; the demo-shape result above must not be cross-cited as one.
 2. **The CPU side has two walls and the crossover must be measured.** The byte wall (weight bytes / 42GB/s) and the compute wall
    (AVX2 `maddubs` ceiling) cross at ≈5 CPU-resident experts; the GPU side pays by weight bytes (`ebf87c3b`, `0bdd9f58`).
 3. **Zero-traffic experts still pay (the dense tax), and it can be removed.** After traffic-sparse batching:
@@ -30,6 +31,11 @@ routing**, on an i5-10400 (6C/12T, dual-channel DDR4, measured 42GB/s, 12MB L3, 
    **3.9x** the spacing between decision points; deciding needs `k≈47` = 329 resident instances = RSS 57.9GB = physically impossible),
    and what kills it is **not** the working set but the pair "cross-instance pairing + denominator inflation".
 
+5. **Headline negative result on the real MoE — a pre-registered evidence package, not an anecdote.** run1 (protocol `docs/PROTOCOL.md` §8, P1–P6, frozen before the run): support required `u_e` at least 5% below both controls on at least 12/16 layers; falsification was the symmetric condition for a control.
+   Result: `u_e` relative difference was +7.01% against heat order and −4.91% against index order.
+   Strictly lower on only 7/16 layers against either control ⇒ **criterion not triggered (PROTOCOL §6)** — the positive claim is not supported, and the falsification condition was not met either.
+   H4 (frozen protocol `ad2ca16`, 108/108 independent-process runs, two-level bootstrap): at the anchor keep=16, index order relative to `u_e` was −8.18% (95% CI upper bound −0.0772 < 0) ⇒ **falsified** by the frozen §7 criterion.
+   The KL residual and the latency falsification point the same way across calibers; where a frozen criterion did not fire, the result is written as not triggered, never as falsified; the index-order advantage's mechanism (expert numbering vs. hardware execution order) is **not excluded** — threat list, not claims. (§4.8; status index `docs/CLAIMS.md`.)
 🚨 **This paper contains no "adaptive placement works" claim.** Every citable gain comes from **one-shot placement at start-up**.
 
 ---
@@ -258,6 +264,41 @@ compresses it to **3.6 / 1.8us** (÷9.9 / ÷11.4), so the best `bs=1` cell is **
 - what it did not settle: "which rung hits which wall" is **not evaluated** in that file — the uniform routing (top-k=8 × the first N layers) is a written assumption, not a measurement (whole file `b7581835`)
 - the layer it cannot measure: to settle the sentence above by measuring host memory traffic directly, this machine in unprivileged mode cannot measure it — the four credentials are `perf_event_paranoid` at `4`, the matching uncore counter event name rejected as invalid, one package power domain and no memory domain, and a non-interactive `sudo` asking for a password (whole file `b7581835`)
 - **caliber ceiling**: single-request decode category · `Q4_K - Medium` · the tg leg of each rung is `3` independent calls averaged (table body `11b9432c`) ｜ **how it must not be used**: that file gives no A/d0 and contains no "which one is better" wording; it is the external-system decode category and may not share a figure or a sentence with the toy-weight or the real-MoE category (whole file `b7581835`)
+
+---
+
+### 4.8 Pre-registered assessment on the real MoE: the KL criterion not triggered (run1/H1), the end-to-end latency claim falsified (H4)
+
+§4.6 priced `u_e` on the real MoE; this section puts the **ordering claim itself** on frozen, pre-registered assessment slots. All criteria below were written before the runs and were not relaxed afterwards. Status index: `docs/CLAIMS.md`; full reports: `docs/H1_RESULT.md`, `docs/H2_RESULT.md`, `docs/H3_RESULT.md`, `docs/H4_LATENCY_RESULT.md`.
+
+#### 4.8.1 KL caliber: run1 and its diagnostics (criterion not triggered, not falsified)
+
+- **run1** (`docs/PROTOCOL.md` §8, P1–P6): OLMoE-1B-7B-0924-Instruct, revision `7f1c97f440f06ce36705e4f2b843edb5925f4498`, bf16, L=16, E=64, top_k=8; budget `phi=0.25`, 16 resident experts per layer; seg0, first 256 tokens (tok_sha `82e5898f1a2c`); three orderings — `u_e`, heat, index — same budget, same input, same seeds. Support: `u_e` at least 5% below both controls,
+  and strictly lower on at least 12/16 layers; falsification: the symmetric condition for a control.
+  Relative differences: +7.01% against heat order, −4.91% against index order.
+  Strictly lower on only 7/16 layers against either control ⇒ verdict: **criterion not triggered (PROTOCOL §6)** — the positive claim is not supported, and the falsification condition was not met either. "Criterion not triggered" is not "falsified".
+- **H1** (per-layer ordering, criterion from `docs/H1_PROTOCOL_DRAFT.md`, not PROTOCOL §6): hybrid mean strictly below both global means **and** at least 6/8 divergent layers strictly lower against each. Result: hybrid mean above the heat mean; strictly lower on 5/8 against `u_e` and 3/8 against heat ⇒ **criterion not triggered**. The mean comparison is a criterion sub-item, not a second criterion.
+- **H2** (diagnostic, no threshold): re-calibration on seg1 gave heat order a relative difference of −13.01% against `u_e` — direction consistent with seg0, descriptive only; no post-hoc test was added.
+- **H3** (pre-registered diagnostic, keep gradient): keep=8/16/24 heat order; keep=32 flips to `u_e` (9:7 layers). Non-monotone, descriptive only; the flip is not promoted to a claim without a new pre-registration and a power analysis, and no threshold may be set from this round's data.
+
+#### 4.8.2 End-to-end latency: H4 falsifies the claim on the frozen anchor
+
+- **Protocol** (frozen at `ad2ca16`, `docs/H4_PREREG_DRAFT.md`): same model and seg0/W256 input; RTX 3060 12 GiB; **static** resident sets only (dynamic replacement is a separate protocol); anchor keep=16; three orderings at the same budget; pre-heat 1 pass, decode 128 tokens; primary metric median per-token decode latency including all transfers, with a 95% bootstrap CI. `n=9` blocks per arm (conservative batch-variance upper bound, not a point-estimate power value), randomised blocks (`ORDER_SEED=20261227`), **two-level bootstrap** (B=10,000, `BOOTSTRAP_SEED=20261227`: resample blocks, then tokens within blocks, relative differences paired by block); token-only CIs as a sensitivity check only. The 5% threshold is an engineering-perceptibility threshold for **latency**, independent of run1's 5% KL criterion and of all run1/H1–H5 data.
+- **Runs**: 108/108 independent processes (4 keeps × 9 blocks × 3 orderings), all rc=0, script `scripts/run_h4_latency.py` (script_sha12 `592648878ae0`); raw records outside the repo.
+- **Anchor keep=16 verdict — falsified**: median per-token decode latency (s/token), index 0.263245, `u_e` 0.286688, heat 0.303185. Index order relative to `u_e`: relative difference −0.0818, two-level 95% CI [−0.0870, −0.0772] (upper bound −0.0772 < 0, magnitude at least 5%) ⇒ the symmetric falsification condition fires. (`u_e` vs heat: relative difference −0.0544, two-level CI upper bound −0.0437 < 0, but support requires both controls.)
+- **Descriptive results, all keeps** (no threshold set, not part of the verdict): latency medians and decode miss-rate medians share one ordering at every keep — index, then `u_e`, then heat:
+
+| keep | `u_e` latency / miss rate | heat latency / miss rate | index latency / miss rate |
+|---|---|---|---|
+| 8 | 0.308639 / 0.9156 | 0.315948 / 0.9417 | 0.296508 / 0.8851 |
+| 16 (anchor) | 0.286688 / 0.8226 | 0.303185 / 0.8690 | 0.263245 / 0.7583 |
+| 24 | 0.254325 / 0.6982 | 0.280074 / 0.7680 | 0.229426 / 0.6313 |
+| 32 | 0.218373 / 0.5814 | 0.240488 / 0.6210 | 0.195198 / 0.5091 |
+
+Per-arm two-level CIs are in the `arms` section of `latency_analysis.json`. Decode miss rate is a descriptive accompanying metric, not in the verdict.
+- **Threats and boundaries**: single model / single input segment / single GPU; static-resident caliber only; decode miss-rate ordering is the reverse of prefill's, so the ordering must not be transferred to prefill-dominated settings; the index-order advantage's mechanism (expert numbering aligned with hardware execution order / memory layout) is **not excluded**. H4 falsifies "ranking the resident set by `u_e` beats heat and index order on end-to-end latency **under this caliber**" — it does not show `u_e` is ineffective under every caliber.
+
+**Cross-caliber reading**: the KL residual (run1/H1, criterion not triggered) and the latency falsification (H4) point the same way, against the positive claim; only H4 fired a frozen falsification criterion. Reported as it is: one not triggered, one falsified, diagnostics descriptive.
 
 ---
 
