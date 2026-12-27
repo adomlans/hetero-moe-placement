@@ -17,6 +17,7 @@
 """
 import argparse
 import hashlib
+import subprocess
 import json
 import os
 import statistics
@@ -97,6 +98,24 @@ def self_sha12():
         return hashlib.sha256(fh.read()).hexdigest()[:12]
 
 
+def gpu_clocks():
+    """诊断用 GPU 时钟/温度/功耗快照；nvidia-smi 不可用时返回 None。"""
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=clocks.sm,clocks.mem,temperature.gpu,power.draw,clocks_throttle_reasons.active",
+             "--format=csv,noheader"], capture_output=True, text=True, timeout=10)
+        if out.returncode != 0:
+            return None
+        parts = [x.strip() for x in out.stdout.strip().split(",")]
+        if len(parts) != 5:
+            return None
+        return {"clocks_sm_mhz": parts[0], "clocks_mem_mhz": parts[1],
+                "temperature_c": parts[2], "power_draw_w": parts[3],
+                "throttle_reasons_active": parts[4]}
+    except Exception:
+        return None
+
+
 def load_seg(a, tok, idx):
     """取 segments.json 第 idx 段前 WIN 个 token；seg0 沿用 rp.load_seg0 强校验。"""
     if idx == 0:
@@ -116,9 +135,9 @@ def load_seg(a, tok, idx):
 class HeteroState:
     def __init__(self, torch):
         self.torch = torch
-        self.resident_pos = {}      # layer -> {expert: pos}
-        self.gpu_gate = {}          # layer -> GPU 常驻 gate_up 副本 [keep, 2I, H]
-        self.gpu_down = {}          # layer -> GPU 常驻 down 副本 [keep, H, I]
+        self.resident_pos = {}      # layer -> {expert: 0}（仅作常驻判据）
+        self.gpu_gate = {}          # layer -> {expert: 逐专家连续 GPU 副本}
+        self.gpu_down = {}          # layer -> {expert: 逐专家连续 GPU 副本}
         self.scratch_gate = None    # [2I, H] GPU 复用缓冲
         self.scratch_down = None    # [H, I] GPU 复用缓冲
         self.reset()
@@ -131,9 +150,8 @@ class HeteroState:
 
     def _resolve(self, layer, which, expert):
         torch = self.torch
-        pos = self.resident_pos[layer].get(expert)
-        if pos is not None:
-            return (self.gpu_gate[layer] if which == "gate" else self.gpu_down[layer])[pos]
+        if expert in self.resident_pos[layer]:
+            return (self.gpu_gate[layer] if which == "gate" else self.gpu_down[layer])[expert]
         master = self._master[layer][which]
         scratch = self.scratch_gate if which == "gate" else self.scratch_down
         t0 = time.perf_counter()
@@ -160,15 +178,17 @@ def place_hetero(model, sets, strategy, torch):
         experts = layer.mlp.experts
         keep_ids = sets[strategy][l]
         state.resident_pos[l] = position_map(keep_ids)
-        state.gpu_gate[l] = torch.stack(
-            [experts.gate_up_proj[e].detach().clone() for e in keep_ids]).cuda()
-        state.gpu_down[l] = torch.stack(
-            [experts.down_proj[e].detach().clone() for e in keep_ids]).cuda()
+        # 逐专家连续张量：堆叠下标取视图为非连续张量，疑似触发内部连续化
+        # 拷贝使常驻路径变慢（见 docs/H4_PILOT_RESULT.md §3），故逐个 clone
+        state.gpu_gate[l] = {e: experts.gate_up_proj[e].detach().clone().cuda().contiguous()
+                             for e in keep_ids}
+        state.gpu_down[l] = {e: experts.down_proj[e].detach().clone().cuda().contiguous()
+                             for e in keep_ids}
         state._master[l] = {"gate": experts.gate_up_proj.detach(),
                             "down": experts.down_proj.detach()}
         if state.scratch_gate is None:
-            state.scratch_gate = torch.empty_like(state.gpu_gate[l][0]).cuda()
-            state.scratch_down = torch.empty_like(state.gpu_down[l][0]).cuda()
+            state.scratch_gate = torch.empty_like(next(iter(state.gpu_gate[l].values()))).cuda()
+            state.scratch_down = torch.empty_like(next(iter(state.gpu_down[l].values()))).cuda()
 
         def make_forward(layer_idx, experts_mod, state):
             def hetero_forward(self, hidden_states, top_k_index, top_k_weights):
@@ -237,6 +257,7 @@ def run_one(a):
     sets = rp.resident_sets(U, H, a.keep)
     state = place_hetero(model, sets, a.strategy, torch)
     model.eval()
+    gpu_start = gpu_clocks()
     # (a) prefill：数未命中率与搬运代价
     state.reset()
     x = torch.tensor([ids], dtype=torch.long, device="cuda")
@@ -272,7 +293,8 @@ def run_one(a):
            "decode_median_s": summ["median"], "decode_iqr_s": (summ["q3"] - summ["q1"]) if summ["q1"] is not None else None,
            "tokens_per_s": a.gen / elapsed if elapsed else None,
            "cuda_max_memory_allocated": int(torch.cuda.max_memory_allocated()),
-           "peak_rss_kb": rp.peak_rss_kb(), "threads": a.threads, "attn": a.attn,
+           "peak_rss_kb": rp.peak_rss_kb(), "gpu_clocks_start": gpu_start,
+           "gpu_clocks_end": gpu_clocks(), "threads": a.threads, "attn": a.attn,
            "torch": torch.__version__, "cuda": torch.version.cuda,
            "script_sha12": self_sha12(), "started": time.strftime("%F %T"),
            "note": "pilot-only，非判据数据；只用于定重复次数 n 与资源估算"}
