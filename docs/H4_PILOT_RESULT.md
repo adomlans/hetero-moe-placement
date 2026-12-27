@@ -97,5 +97,6 @@ u/keep16 为 4、u/keep32 为 2。**但该公式针对均值，正式判据用
 ## 需导师确认项
 
 - 是否批准「修复存储 + keep=16 重测 pilot」后再定 n 与冻结协议；
-  n 下限是否取 5/臂；正式判据的 bootstrap 重采样次数与随机种子
-  口径（冻结前写定）。
+  n 下限是否取 5/臂（最终 n = max(5, n_power_after_fix)）；
+  bootstrap 口径已由导师裁决（B=10,000、种子 20261227、token 级样本
+  重采样），已写入 `docs/H4_PREREG_DRAFT.md` §6。
