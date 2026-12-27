@@ -33,3 +33,8 @@ def test_aggregate_groups_and_medians():
     assert agg["0/u/keep16"]["runs"] == 2
     assert agg["0/u/keep16"]["decode_median_s_across_runs"]["median"] == 0.11
     assert agg["0/u/keep16"]["prefill_miss_rate_median"] == 0.55
+
+
+def test_decode_total_hits():
+    assert ph.decode_total_hits(128, 16, 8) == 16384
+    assert ph.decode_total_hits(1, 16, 8) == 128

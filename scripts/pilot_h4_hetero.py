@@ -51,6 +51,11 @@ def miss_rate(misses, total_hits):
     return (misses / total_hits) if total_hits else 0.0
 
 
+def decode_total_hits(gen, L, KK):
+    """decode 阶段总命中事件数：gen 个 token × L 层 × 每 token top_k 个专家。"""
+    return gen * L * KK
+
+
 def _percentile(sorted_vals, q):
     if not sorted_vals:
         return None
@@ -274,11 +279,20 @@ def run_one(a):
                "miss_rate": miss_rate(state.misses, total_hits),
                "transfer_bytes": state.transfer_bytes, "transfer_s": state.transfer_s,
                "per_layer_misses": per_layer}
-    # (b) decode：可选预热（不计）+ 计时一遍
+    # (b) decode：可选预热（不计）+ 计时一遍；计时段单独清零计数，
+    #     使 decode 未命中率与 decode 延迟同进程、同段可比（pilot-only）
     if a.warmup:
         decode_loop(model, torch, a.gen, timed=False)
         print("预热 decode 完成（不计入记录）")
+    state.reset()
     steps = decode_loop(model, torch, a.gen, timed=True)
+    d_total = decode_total_hits(a.gen, L, KK)
+    d_per_layer = {l: state.per_layer_misses.count(l) for l in range(L)}
+    decode_miss = {"misses": state.misses, "total_hits": d_total,
+                   "miss_rate": miss_rate(state.misses, d_total),
+                   "transfer_bytes": state.transfer_bytes,
+                   "transfer_s": state.transfer_s,
+                   "per_layer_misses": d_per_layer}
     elapsed = sum(steps)
     summ = summarize(steps)
     os.makedirs(a.out, exist_ok=True)
@@ -289,6 +303,10 @@ def run_one(a):
            "prefill": prefill, "prefill_miss_rate": prefill["miss_rate"],
            "prefill_transfer_bytes": prefill["transfer_bytes"],
            "prefill_transfer_s": prefill["transfer_s"],
+           "decode": decode_miss, "decode_miss_rate": decode_miss["miss_rate"],
+           "decode_misses": state.misses, "decode_total_hits": d_total,
+           "decode_transfer_bytes": state.transfer_bytes,
+           "decode_transfer_s": state.transfer_s,
            "decode_elapsed_s": elapsed, "per_token_latency_s": steps,
            "decode_median_s": summ["median"], "decode_iqr_s": (summ["q3"] - summ["q1"]) if summ["q1"] is not None else None,
            "tokens_per_s": a.gen / elapsed if elapsed else None,
@@ -301,9 +319,11 @@ def run_one(a):
     fname = "pilot_seg%d_%s_keep%d_rep%d.json" % (a.seg, a.strategy, a.keep, a.rep)
     with open(os.path.join(a.out, fname), "w", encoding="utf-8") as fh:
         json.dump(rec, fh, ensure_ascii=False, indent=1)
-    print("prefill 未命中率 %.4f（%d/%d）搬运 %d B / %.3fs ｜decode %.3fs 中位 %.4fs/token ｜峰值 GPU %d B RSS %s KB ｜已落盘 %s"
+    print("prefill 未命中率 %.4f（%d/%d）搬运 %d B / %.3fs ｜decode %.3fs 中位 %.4fs/token decode 未命中率 %.4f（%d/%d）搬运 %d B / %.3fs ｜峰值 GPU %d B RSS %s KB ｜已落盘 %s"
           % (prefill["miss_rate"], prefill["misses"], total_hits, prefill["transfer_bytes"],
              prefill["transfer_s"], elapsed, summ["median"] or 0.0,
+             decode_miss["miss_rate"], decode_miss["misses"], d_total,
+             decode_miss["transfer_bytes"], decode_miss["transfer_s"],
              rec["cuda_max_memory_allocated"], rec["peak_rss_kb"], fname))
     return 0
 
