@@ -70,9 +70,9 @@ CPU 最小复现：`bash reproduce.sh`（标准库 only，零权重、零 GPU）
 ## 未决 TODO
 
 - 下标序胜出机制未排除；H3 keep=32 翻转暂缓；二者均须新预注册 + 功效分析，当前不做。
-- 本报告的英文版与 arXiv/workshop 投稿形式待确认（见 `docs/SUBMISSION_PREP.md`）。
+- 本报告英文版已落盘 `docs/RESEARCH_REPORT_H4_en.md`（1:1 对译，闸门 ②③ 过）；arXiv/workshop 投稿形式待确认（见 `docs/SUBMISSION_PREP.md`）。
 
 ## 需导师确认项
 
 - 本报告口径与 `docs/CLAIMS.md`、`docs/H4_LATENCY_RESULT.md` 是否一致；
-- 是否按本报告作为 arXiv/workshop 的底稿，还是先做英文版。
+- 是否按本报告中英文双版作为 arXiv/workshop 的底稿。

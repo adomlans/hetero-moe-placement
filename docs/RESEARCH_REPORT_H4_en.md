@@ -82,7 +82,7 @@ On the real MoE, the positive claim for `u_e` is not supported: KL criterion not
 ## Unresolved TODOs
 
 - The mechanism behind the index-order win is unexcluded; the H3 keep=32 flip is deferred; both need a new pre-registration plus a power analysis and are not done now.
-- The English version of this report and the arXiv/workshop submission form are to be confirmed (see `docs/SUBMISSION_PREP.md`).
+- The English version of this report has been written to `docs/RESEARCH_REPORT_H4_en.md` (1:1 translation, gates ②③ pass); the arXiv/workshop submission form is to be confirmed (see `docs/SUBMISSION_PREP.md`).
 
 ## Advisor confirmation items
 
